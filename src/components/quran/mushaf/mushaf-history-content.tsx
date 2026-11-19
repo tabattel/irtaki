@@ -308,7 +308,7 @@ function journalEventDetails(event: MushafActionJournalEvent): string {
   return details || "—";
 }
 
-function ActionJournalContent({ surahs }: { surahs: HistorySurah[] }) {
+export function ActionJournalContent({ surahs }: { surahs: HistorySurah[] }) {
   const [events, setEvents] = useState<MushafActionJournalEvent[]>([]);
 
   useEffect(() => {

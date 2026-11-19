@@ -5,8 +5,9 @@ import { reconstructMissingPageLineMetadata } from "@/lib/mushaf/reconstruct-pag
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BackCloseNav } from "@/components/layout/back-close-nav";
+import { ActionJournalContent } from "@/components/quran/mushaf/mushaf-history-content";
 
-type HistoryView = "ayahs" | "pages" | "activity" | "day";
+type HistoryView = "ayahs" | "pages" | "activity" | "day" | "action";
 
 type LearnerOption = {
   id: string;
@@ -58,6 +59,7 @@ const VIEWS: { id: HistoryView; label: string }[] = [
   { id: "ayahs", label: "آيات" },
   { id: "pages", label: "صفحات" },
   { id: "activity", label: "النشاط" },
+  { id: "action", label: "الإجراء" },
   { id: "day", label: "اليوم" },
 ];
 
@@ -234,6 +236,7 @@ export default function HistoryPage() {
       requestedView === "pages" ||
       requestedView === "ayahs" ||
       requestedView === "activity" ||
+      requestedView === "action" ||
       requestedView === "day"
     ) {
       setView(requestedView);
@@ -713,7 +716,11 @@ export default function HistoryPage() {
         </p>
       )}
 
-      {learnerId && !recordsLoading && !error && (
+      {view === "action" && (
+        <ActionJournalContent surahs={surahs} />
+      )}
+
+      {view !== "action" && learnerId && !recordsLoading && !error && (
         <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
           <table className="w-full min-w-[480px] border-collapse text-right text-xs md:min-w-[600px] md:text-sm">
             <thead>

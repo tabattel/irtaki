@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BackCloseNav } from "@/components/layout/back-close-nav";
+import { ActionJournalContent } from "@/components/quran/mushaf/mushaf-history-content";
 
 import type {
   StatisticsAction,
@@ -1233,8 +1234,14 @@ export default function StatisticsPage() {
                 )}
               </section>
 
-              <section className="rounded-2xl border border-[var(--border)] p-4 text-sm text-[var(--muted)]">
-                {activeLearner ? (null) : null}
+              <section className="space-y-4 rounded-2xl border border-[var(--border)] p-4 sm:p-5">
+                <div>
+                  <h2 className="text-lg font-bold">الإجراء</h2>
+                  <p className="mt-1 text-sm text-[var(--muted)]">
+                    سجل إجراءات المصحف: التلوين والتسطير والتظليل والتعليق.
+                  </p>
+                </div>
+                <ActionJournalContent surahs={[]} />
               </section>
             </>
           ) : null}
