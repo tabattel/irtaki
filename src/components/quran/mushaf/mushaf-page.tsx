@@ -1,5 +1,7 @@
 "use client";
 
+import { MushafModeTrackingPanel } from "./mushaf-mode-tracking-panel";
+import { MushafSilentTrackingControl } from "./mushaf-silent-tracking-control";
 import { createPortal } from "react-dom";
 import { MushafIcon, type MushafIconName } from "./mushaf-icon";
 
@@ -210,6 +212,20 @@ const QURAN_ACTIVITY_MODES = new Set<SecondaryMode>([
   "tarteel1",
   "tarteel2",
 ]);
+
+// Mode d'activité de la page -> action proposée par défaut dans la fenêtre Tarteel.
+const MODE_TO_PROGRESS_ACTION: Partial<Record<SecondaryMode, string>> = {
+  qiraa: "qiraa",
+  listening: "listen",
+  recitation: "recite",
+  talqin: "talkin",
+  memorization: "memorize",
+  tathbit: "tathbit",
+  review: "revise",
+  tadabbur: "tadabbur",
+  khatma: "khatma",
+  tahajjud: "tahajjud",
+};
 
 
 type UnderlineStyle = "single" | "double" | "wavy" | "double-wavy";
@@ -628,9 +644,12 @@ export function MushafPage({
 
         for (const [key, value] of Object.entries(local)) {
           if (
+            key === "irtaki.mushaf.personalization.v1" ||
             key.startsWith("irtaki.mushaf.mode.") ||
             key.startsWith("irtaki.mushaf.position.")
           ) {
+            // Les réglages explicitement sauvegardés par l'utilisateur
+            // ne doivent pas être écrasés par une ancienne valeur cloud.
             merged[key] = value;
           }
         }
@@ -910,6 +929,7 @@ export function MushafPage({
     }));
   const tarteelCursorRef = useRef(0);
   const tarteelGlobalAyahsRef = useRef<AyahDto[]>([]);
+  const activeTarteelModeRef = useRef<"tarteel1" | "tarteel2" | null>(null);
   const tarteelGlobalTargetsRef = useRef<
     Array<{ key: string; text: string }>
   >([]);
@@ -1113,7 +1133,7 @@ export function MushafPage({
         !detail ||
         !detail.sessionId ||
         (detail.mode !== "tarteel1" && detail.mode !== "tarteel2") ||
-        detail.mode !== secondaryModeRef.current ||
+        detail.mode !== activeTarteelModeRef.current ||
         !Number.isInteger(detail.sequence) ||
         detail.sequence < 0 ||
         !detail.text
@@ -1615,8 +1635,8 @@ export function MushafPage({
     tarteelPendingNavigationKeyRef.current = null;
     setSelectedAyahId(targetAyah.id);
 
-    const pendingMode = secondaryModeRef.current;
-    if (pendingMode !== "tarteel1" && pendingMode !== "tarteel2") {
+    const pendingMode = activeTarteelModeRef.current;
+    if (pendingMode === null) {
       return;
     }
 
@@ -1914,6 +1934,33 @@ export function MushafPage({
     pageNumber === 605 ? "history" : "listening",
   );
 
+  const [lastActivityMode, setLastActivityMode] =
+    useState<SecondaryMode | null>(null);
+
+  if (
+    secondaryMode !== "tarteel1" &&
+    secondaryMode !== "tarteel2" &&
+    QURAN_ACTIVITY_MODES.has(secondaryMode) &&
+    lastActivityMode !== secondaryMode
+  ) {
+    setLastActivityMode(secondaryMode);
+  }
+
+  // Barre Tarteel : s'ouvre au-dessus du mode courant, sans le changer.
+  const [tarteelBarMode, setTarteelBarMode] = useState<
+    "tarteel1" | "tarteel2" | null
+  >(null);
+
+  const activeTarteelMode: "tarteel1" | "tarteel2" | null =
+    tarteelBarMode ??
+    (secondaryMode === "tarteel1" || secondaryMode === "tarteel2"
+      ? secondaryMode
+      : null);
+
+  useEffect(() => {
+    activeTarteelModeRef.current = activeTarteelMode;
+  }, [activeTarteelMode]);
+
   const modeInitializationContextRef = useRef<string | null>(null);
   const positionInitializationReadyContextRef = useRef<string | null>(null);
 
@@ -2103,6 +2150,198 @@ export function MushafPage({
   // Menu secondaire : barre repliée (1 ligne) / fenêtre complète
   const [menuExpanded, setMenuExpanded] = useState(false);
 
+  // ── Barres réduites (menu principal et menu secondaire) ──────────────
+  // Masquées au repos (mobile). Un appui sur l'écran les affiche 2 s, puis elles
+  // disparaissent ; un nouvel appui les masque tout de suite. Si un menu de mot,
+  // de sélection ou d'ayah est affiché, l'appui le ferme sans afficher les barres.
+  const [barsVisible, setBarsVisible] = useState(false);
+  const barsVisibleRef = useRef(false);
+  const barsTimerRef = useRef<number | null>(null);
+  const barsStateRef = useRef<{ menu: MenuState; menuExpanded: boolean }>({
+    menu: null,
+    menuExpanded: false,
+  });
+  const menuChangedAtRef = useRef(0);
+  const BARS_VISIBLE_MS = 2000;
+
+  function clearBarsTimer() {
+    if (barsTimerRef.current !== null) {
+      window.clearTimeout(barsTimerRef.current);
+      barsTimerRef.current = null;
+    }
+  }
+
+  // Les barres restent affichées tant qu'une feuille, le menu principal ou une
+  // fenêtre modale est ouvert.
+  function barsAreHeld(): boolean {
+    if (barsStateRef.current.menuExpanded) return true;
+    return (
+      document.querySelector(
+        "header.sticky.top-0.z-50 [aria-expanded='true'], [role='dialog'][aria-modal='true']",
+      ) !== null
+    );
+  }
+
+  function armBarsTimer() {
+    clearBarsTimer();
+    barsTimerRef.current = window.setTimeout(() => {
+      barsTimerRef.current = null;
+      if (barsAreHeld()) {
+        armBarsTimer();
+        return;
+      }
+      barsVisibleRef.current = false;
+      setBarsVisible(false);
+    }, BARS_VISIBLE_MS);
+  }
+
+  function showBars() {
+    barsVisibleRef.current = true;
+    setBarsVisible(true);
+    armBarsTimer();
+  }
+
+  function hideBars() {
+    clearBarsTimer();
+    barsVisibleRef.current = false;
+    setBarsVisible(false);
+  }
+
+  // Appelée aussi par handleDoubleClick.
+  function hideSecondaryMenus() {
+    hideBars();
+    setMenuExpanded(false);
+  }
+
+  useEffect(() => {
+    barsStateRef.current = { menu, menuExpanded };
+  });
+
+  useEffect(() => {
+    menuChangedAtRef.current = performance.now();
+  }, [menu]);
+
+  // Le menu principal (hors de ce composant) lit cet attribut en CSS.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.mushafBars = barsVisible || menuExpanded ? "on" : "off";
+    return () => {
+      delete root.dataset.mushafBars;
+    };
+  }, [barsVisible, menuExpanded]);
+
+  useEffect(() => {
+    let down: { id: number; x: number; y: number; t: number } | null = null;
+    let lastTap: { t: number; x: number; y: number } | null = null;
+    const BAR_SELECTOR = ".mushaf-bottom-menu, header.sticky.top-0.z-50";
+
+    function isControl(target: EventTarget | null): boolean {
+      if (!(target instanceof Element)) return true;
+      const article = document.querySelector("[data-mushaf-page]");
+      // Dans le texte : tout appui compte, sauf liens et champs.
+      if (article && article.contains(target)) {
+        // Les menus contextuels sont rendus dans l'article.
+        // Ne pas les traiter comme des taps sur le texte :
+        // cela fermerait le menu avant l'exécution du onClick React.
+        if (target.closest("[role='dialog'], [data-menu-sheet]")) {
+          return true;
+        }
+        return target.closest("a, input, textarea, select") !== null;
+      }
+      if (
+        target.closest(
+          "button, a, input, textarea, select, label, [role='button'], [role='menu'], [role='dialog'], [role='toolbar'], [role='slider'], [data-menu-sheet]",
+        )
+      ) {
+        return true;
+      }
+      // Barres, panneaux et fenêtres : tout élément fixe ou collant.
+      for (let el: Element | null = target; el; el = el.parentElement) {
+        const position = window.getComputedStyle(el).position;
+        if (
+          (position === "fixed" || position === "sticky") &&
+          !(article && el.contains(article))
+        ) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function onDown(event: PointerEvent) {
+      if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) {
+        down = null;
+        return;
+      }
+      down = { id: event.pointerId, x: event.clientX, y: event.clientY, t: performance.now() };
+      // Toucher une barre prolonge son affichage.
+      if (
+        barsVisibleRef.current &&
+        event.target instanceof Element &&
+        event.target.closest(BAR_SELECTOR)
+      ) {
+        armBarsTimer();
+      }
+    }
+
+    function onUp(event: PointerEvent) {
+      const start = down;
+      down = null;
+      if (!start || start.id !== event.pointerId) return;
+      const now = performance.now();
+      // Glissement ou appui long : ce n'est pas un tap.
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) return;
+      if (now - start.t > 400) return;
+      if (isControl(event.target)) return;
+
+      // Deuxième appui d'un double appui : laissé à handleDoubleClick.
+      const previous = lastTap;
+      if (
+        previous &&
+        now - previous.t < 350 &&
+        Math.hypot(event.clientX - previous.x, event.clientY - previous.y) < 30
+      ) {
+        lastTap = null;
+        return;
+      }
+      lastTap = { t: now, x: event.clientX, y: event.clientY };
+
+      // Un menu vient de s'ouvrir : ne pas le refermer aussitôt.
+      if (now - menuChangedAtRef.current < 350) return;
+
+      const state = barsStateRef.current;
+      if (state.menu !== null) {
+        setMenu(null);
+        hideBars();
+        return;
+      }
+      if (state.menuExpanded) {
+        setMenuExpanded(false);
+        hideBars();
+        return;
+      }
+      if (barsVisibleRef.current) {
+        hideBars();
+        return;
+      }
+      showBars();
+    }
+
+    function onCancel() {
+      down = null;
+    }
+
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("pointerup", onUp, true);
+    document.addEventListener("pointercancel", onCancel, true);
+    return () => {
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("pointerup", onUp, true);
+      document.removeEventListener("pointercancel", onCancel, true);
+      clearBarsTimer();
+    };
+  }, []);
+
   // ── Menu secondaire : feuille glissable ─────────────────────────────
   // Barre réduite toujours en haut ; dessous : choix du mode (modePickerOpen)
   // et/ou détails (moreMenuOpen). Les deux peuvent être ouverts ensemble :
@@ -2124,12 +2363,8 @@ export function MushafPage({
           ? "details"
           : "tools";
 
-  // Rien d'ouvert => la feuille se referme
-  useEffect(() => {
-    if (menuExpanded && !modePickerOpen && !moreMenuOpen && !menuTools) {
-      setMenuExpanded(false);
-    }
-  }, [menuExpanded, modePickerOpen, moreMenuOpen, menuTools]);
+  // Le menu reste ouvert après la sélection d'un sous-menu.
+  // Sa fermeture est déclenchée uniquement par une action explicite.
 
   useEffect(() => {
     if (!menuExpanded) setMenuTools(false);
@@ -3016,6 +3251,111 @@ export function MushafPage({
     };
   }, []);
 
+  async function copyContextText(
+    target: "ayah" | "word" | "selection",
+  ): Promise<void> {
+    if (!menu || menu.type !== target) return;
+
+    let text = "";
+
+    if (target === "ayah") {
+      const ayahId = menu.ayahId ?? selectedAyahId;
+      const ayah = ayahs.find((item) => item.id === ayahId);
+
+      if (!ayah) {
+        setContextMenuMessage("تعذر تحديد نص الآية");
+        return;
+      }
+
+      text = ayah.text.trim();
+    } else {
+      const requestedKeys = menu.wordKeys?.length
+        ? menu.wordKeys
+        : [...selectedWords];
+
+      const uniqueKeys = [...new Set(requestedKeys)];
+      const keys = target === "word" ? uniqueKeys.slice(0, 1) : uniqueKeys;
+
+      if (keys.length === 0 || (target === "word" && keys.length !== 1)) {
+        setContextMenuMessage("لا توجد كلمة محددة للنسخ");
+        return;
+      }
+
+      const selectedKeys = new Set(keys);
+      const wordElements = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          "[data-mushaf-word][data-word-key]",
+        ),
+      ).filter((element) => {
+        const key = element.dataset.wordKey;
+        return Boolean(key && selectedKeys.has(key));
+      });
+
+      if (wordElements.length !== keys.length) {
+        setContextMenuMessage("تعذر استرجاع كامل النص المحدد");
+        return;
+      }
+
+      // querySelectorAll conserve l'ordre réel d'affichage dans le Mushaf.
+      // textContent conserve les signes diacritiques du texte coranique.
+      text = wordElements
+        .map((element) => element.textContent?.replace(/\s+/g, " ").trim() ?? "")
+        .filter(Boolean)
+        .join(" ");
+    }
+
+    if (!text) {
+      setContextMenuMessage("لا يوجد نص متاح للنسخ");
+      return;
+    }
+
+    let copied = false;
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch {
+      // Le navigateur peut refuser Clipboard API hors contexte sécurisé.
+    }
+
+    if (!copied) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.top = "0";
+      textarea.style.left = "0";
+      textarea.style.opacity = "0";
+      textarea.style.pointerEvents = "none";
+
+      document.body.appendChild(textarea);
+
+      try {
+        textarea.focus();
+        textarea.select();
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      } finally {
+        textarea.remove();
+      }
+    }
+
+    if (copied) {
+      setContextMenuMessage(
+        target === "ayah"
+          ? "تم نسخ الآية"
+          : target === "word"
+            ? "تم نسخ الكلمة"
+            : "تم نسخ التحديد",
+      );
+    } else {
+      setContextMenuMessage("تعذر النسخ؛ تحقق من صلاحية الحافظة في المتصفح");
+    }
+  }
+
   function getTaskAyahIds(): number[] {
     if (!menu) return [];
 
@@ -3598,16 +3938,22 @@ export function MushafPage({
   }
 
   function handleDoubleClick(event: ReactPointerEvent<HTMLElement>) {
-    const word = getWordFromPoint(event.clientX, event.clientY);
+    hideSecondaryMenus();
+    const ayah = getAyahFromPoint(event.clientX, event.clientY);
 
-    if (!word) {
+    if (!ayah) {
       return;
     }
 
     event.preventDefault();
     event.stopPropagation();
 
-    selectWord(word);
+    setSelectedAyahId(ayah.id);
+    setSelectedWords(new Set());
+    setMenu({
+      type: "ayah",
+      ayahId: ayah.id,
+    });
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLElement>) {
@@ -3732,52 +4078,13 @@ export function MushafPage({
 
     /*
      * ----------------------------------------------------
-     * DOUBLE CLIC
-     * ----------------------------------------------------
-     *
-     * Le deuxième pointer-up porte normalement detail=2.
-     * On donne alors priorité au mot.
-     */
-    if (event.detail >= 2 && state.currentKey) {
-      const word = getWordFromPoint(event.clientX, event.clientY);
-
-      if (word) {
-        selectWord(word);
-      }
-
-      state.mode = "idle";
-      state.pointerId = -1;
-      state.currentKey = undefined;
-
-      return;
-    }
-
-    /*
-     * ----------------------------------------------------
-     * APPUI COURT
-     * ----------------------------------------------------
-     */
-    if (state.mode === "possible-tap") {
-      const ayah = getAyahFromPoint(event.clientX, event.clientY);
-
-      if (ayah) {
-        setSelectedAyahId(ayah.id);
-
-        setSelectedWords(new Set());
-
-        setMenu({
-          type: "ayah",
-          ayahId: ayah.id,
-        });
-      }
-    }
-
-    /*
-     * ----------------------------------------------------
      * SWIPE
      * ----------------------------------------------------
+     *
+     * Un appui simple ne sélectionne plus l'ayah.
+     * La sélection de l'ayah est traitée par handleDoubleClick.
      */
-    else if (state.mode === "swipe") {
+    if (state.mode === "swipe") {
       const dx = event.clientX - state.startX;
 
       const dy = event.clientY - state.startY;
@@ -5152,6 +5459,14 @@ export function MushafPage({
   }, [mushafId, riwayaId]);
 
   function selectSecondaryMode(mode: SecondaryMode) {
+    // Tarteel s'ouvre comme une barre au-dessus du mode courant.
+    if (mode === "tarteel1" || mode === "tarteel2") {
+      setTarteelBarMode((current) => (current === mode ? null : mode));
+      setModePickerOpen(false);
+      setReciterPickerOpen(false);
+      return;
+    }
+
     const previousMode = secondaryModeRef.current;
 
     const currentPageIsValid =
@@ -6130,7 +6445,7 @@ export function MushafPage({
   return (
     <>
         <article
-      className={`mx-auto max-w-3xl ${"touch-none"} rounded-xl border border-[var(--border)] bg-[var(--background)] p-2 pb-[45dvh] select-none sm:p-8 sm:pb-[45dvh]`}
+      className="mx-auto max-w-3xl rounded-xl border border-[var(--border)] bg-[var(--background)] p-2 pb-[45dvh] select-none sm:p-8 sm:pb-[45dvh]" style={{ touchAction: "pan-y pinch-zoom" }}
       dir="rtl"
       data-mushaf-page={pageNumber}
       onPointerDown={handlePointerDown}
@@ -6211,16 +6526,16 @@ export function MushafPage({
               selectedAyahId={selectedAyahId}
               selectedWords={selectedWords}
               tarteelMatchedWords={
-                secondaryMode === "tarteel1"
+                activeTarteelMode === "tarteel1"
                   ? tarteelCorrectWordsByMode.tarteel1
-                  : secondaryMode === "tarteel2"
+                  : activeTarteelMode === "tarteel2"
                     ? tarteelCorrectWordsByMode.tarteel2
                     : undefined
               }
               tarteelRecentWords={
-                secondaryMode === "tarteel1"
+                activeTarteelMode === "tarteel1"
                   ? tarteelRecentWordsByMode.tarteel1
-                  : secondaryMode === "tarteel2"
+                  : activeTarteelMode === "tarteel2"
                     ? tarteelRecentWordsByMode.tarteel2
                     : undefined
               }
@@ -6264,15 +6579,24 @@ export function MushafPage({
                 <button
                   type="button"
                   className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  aria-label="نسخ الآية"
+                  title="نسخ الآية"
+                  onClick={() => void copyContextText("ayah")}
+                >
+                  نسخ
+                </button>
+                <button
+                  type="button"
+                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
                   aria-expanded={contextAudioTarget === "ayah"}
                   aria-haspopup="true"
                   onClick={() => toggleContextAudioControls("ayah")}
                 >
                   <MushafIcon name="audio" size={16} /> استماع
                 </button>
-                {tilawaUiStatus === "idle" && renderTilawaMainButton("التلاوة")}
                 <button
                   type="button"
+                  hidden
                   className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
                   aria-expanded={taskMenuOpen}
                   aria-haspopup="true"
@@ -6451,6 +6775,15 @@ export function MushafPage({
                 <button
                   type="button"
                   className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  aria-label="نسخ الكلمة"
+                  title="نسخ الكلمة"
+                  onClick={() => void copyContextText("word")}
+                >
+                  نسخ
+                </button>
+                <button
+                  type="button"
+                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
                   aria-expanded={contextAudioTarget === "word"}
                   aria-haspopup="true"
                   onClick={() => toggleContextAudioControls("word")}
@@ -6570,15 +6903,24 @@ export function MushafPage({
                 <button
                   type="button"
                   className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  aria-label="نسخ التحديد"
+                  title="نسخ التحديد"
+                  onClick={() => void copyContextText("selection")}
+                >
+                  نسخ
+                </button>
+                <button
+                  type="button"
+                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
                   aria-expanded={contextAudioTarget === "selection"}
                   aria-haspopup="true"
                   onClick={() => toggleContextAudioControls("selection")}
                 >
                   <MushafIcon name="audio" size={16} /> استماع
                 </button>
-                {tilawaUiStatus === "idle" && renderTilawaMainButton("التلاوة")}
                 <button
                   type="button"
+                  hidden
                   className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
                   aria-expanded={taskMenuOpen}
                   aria-haspopup="true"
@@ -6810,10 +7152,12 @@ export function MushafPage({
       )}
     </article>
       <div
+  hidden={!menuExpanded && !barsVisible}
         role="region"
         aria-label="القائمة الثانوية للمصحف"
         dir="rtl"
         data-expanded={menuExpanded ? "true" : "false"}
+        data-bars={barsVisible || menuExpanded ? "on" : "off"}
         data-view={menuView}
         data-snap={menuSnap}
         onClickCapture={(e) => {
@@ -6867,6 +7211,22 @@ export function MushafPage({
         }}
       >
         <style>{`
+          /* ── Barres réduites : masquées au repos, affichées 2 s après un appui (mobile) ── */
+          @media (max-width: 767px) {
+            .mushaf-bottom-menu {
+              transition: opacity .18s ease, visibility 0s linear 0s;
+            }
+            .mushaf-bottom-menu[data-bars="off"] {
+              opacity: 0;
+              visibility: hidden;
+              pointer-events: none;
+              transition: opacity .18s ease, visibility 0s linear .18s;
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .mushaf-bottom-menu { transition: none !important; }
+          }
+
           /* ── Feuille ── */
           [data-menu-sheet] { transition: max-height .2s ease; }
           [data-expanded="false"] [data-menu-sheet] { height: auto; max-height: none; }
@@ -6902,25 +7262,129 @@ export function MushafPage({
           }
           [data-expanded="true"][data-view="tools"] [data-menu-toolbar] { order: 10; margin-top: auto; }
 
-          /* ── Barre réduite : une ligne, centrée, condensée ── */
+          /* ── Barre secondaire réduite : boutons agrandis, une seule ligne ── */
           [data-menu-toolbar] {
-            --mh: 30px; justify-content: center; justify-content: safe center;
-            scrollbar-width: none; min-height: 0;
+            --mh: 46px;
+            display: flex;
+            flex-wrap: nowrap !important;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px !important;
+            min-height: 54px;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            padding: 4px 6px 8px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
           }
-          [data-menu-toolbar]::-webkit-scrollbar { display: none; }
-          [data-menu-toolbar] > * { flex-shrink: 0; }
-          [data-menu-toolbar] [role="toolbar"] { flex-shrink: 0 !important; overflow-y: hidden !important; gap: 4px !important; }
+
+          [data-menu-toolbar]::-webkit-scrollbar {
+            display: none;
+          }
+
+          [data-menu-toolbar] > * {
+            flex: 0 0 auto !important;
+          }
+
+          [data-menu-toolbar] [role="toolbar"] {
+            display: flex;
+            flex-wrap: nowrap !important;
+            align-items: center;
+            flex-shrink: 0 !important;
+            gap: 8px !important;
+            overflow-x: visible !important;
+            overflow-y: hidden !important;
+          }
+
           [data-menu-toolbar] button {
-            height: var(--mh) !important; min-height: 0 !important; min-width: 0 !important;
-            padding: 0 8px !important; font-size: 12px !important; line-height: 1 !important;
-            white-space: nowrap; flex-shrink: 0;
+            box-sizing: border-box;
+            height: var(--mh) !important;
+            min-height: var(--mh) !important;
+            min-width: 46px !important;
+            padding: 0 12px !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-size: 14px !important;
+            line-height: 1.2 !important;
+            white-space: nowrap;
+            flex: 0 0 auto !important;
+            touch-action: manipulation;
           }
-          [data-menu-toolbar] button.w-10 { width: var(--mh) !important; padding: 0 !important; }
-          [data-menu-toolbar] button.rounded-full { width: var(--mh) !important; height: var(--mh) !important; padding: 0 !important; }
-          [data-menu-toolbar] [style*="68px"] { width: calc(var(--mh) + 6px) !important; height: calc(var(--mh) + 6px) !important; }
-          [data-menu-toolbar] .h-10 { height: var(--mh) !important; min-height: 0 !important; }
-          [data-menu-toolbar] [role="toolbar"] [aria-live] { min-width: 6rem !important; max-width: 9rem !important; padding: 0 6px !important; font-size: 11px !important; }
-          [data-menu-toolbar] [aria-label="المزيد من الخيارات"] { font-size: 16px !important; padding: 0 6px !important; }
+
+          [data-menu-toolbar] button svg {
+            width: 22px !important;
+            height: 22px !important;
+            flex: 0 0 22px;
+          }
+
+          [data-menu-toolbar] button.w-10,
+          [data-menu-toolbar] button.rounded-full {
+            width: 46px !important;
+            min-width: 46px !important;
+            height: 46px !important;
+            padding: 0 !important;
+          }
+
+          [data-menu-toolbar] .h-10 {
+            height: 46px !important;
+            min-height: 46px !important;
+          }
+
+          [data-menu-toolbar] [role="toolbar"] [aria-live] {
+            min-width: 6rem !important;
+            max-width: 9rem !important;
+            padding: 0 8px !important;
+            font-size: 12px !important;
+          }
+
+          [data-menu-toolbar] [aria-label="المزيد من الخيارات"] {
+            min-width: 46px !important;
+            font-size: 22px !important;
+            padding: 0 !important;
+          }
+          /* ── Verrouillage barre secondaire sur une seule ligne ── */
+          [data-menu-toolbar] {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            justify-content: flex-start !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            white-space: nowrap !important;
+          }
+
+          [data-menu-toolbar] > *,
+          [data-menu-toolbar] [role="toolbar"],
+          [data-menu-toolbar] [role="toolbar"] > * {
+            flex-shrink: 0 !important;
+            white-space: nowrap !important;
+          }
+
+          [data-menu-toolbar] [role="toolbar"] {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            width: max-content !important;
+            max-width: none !important;
+          }
+
+          [data-menu-toolbar] [class*="flex-wrap"] {
+            flex-wrap: nowrap !important;
+          }
+
+          [data-menu-toolbar] button,
+          [data-menu-toolbar] [role="button"] {
+            flex-shrink: 0 !important;
+            white-space: nowrap !important;
+          }
+
+          /* ── Masquer uniquement l'icône du compte ── */
+          [role="button"][aria-label="فتح لوحة الحساب"] > svg:first-child {
+            display: none !important;
+          }
+
 
           /* ── Choix du mode : tuiles tactiles ── */
           [data-mode-picker] {
@@ -7058,48 +7522,116 @@ export function MushafPage({
                   
                 </button>
 
+                <button
+                  type="button"
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${
+                    listeningAyahsHidden
+                      ? "bg-[var(--foreground)] text-[var(--background)]"
+                      : ""
+                  }`}
+                  aria-label={
+                    listeningAyahsHidden
+                      ? "إظهار آيات الصفحة"
+                      : "إخفاء آيات الصفحة"
+                  }
+                  title={
+                    listeningAyahsHidden
+                      ? "إظهار آيات الصفحة"
+                      : "إخفاء آيات الصفحة"
+                  }
+                  aria-pressed={listeningAyahsHidden}
+                  onClick={toggleGlobalTextVisibility}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" />
+                    {!listeningAyahsHidden && (
+                      <circle cx="12" cy="12" r="3" />
+                    )}
+                    {listeningAyahsHidden && <path d="M3 3l18 18" />}
+                  </svg>
+                </button>
+
+                {activeTarteelMode === null &&
+                  QURAN_ACTIVITY_MODES.has(secondaryMode) &&
+                  secondaryMode !== "listening" && (
+                    <MushafSilentTrackingControl
+                      key={`${mushafId}.${riwayaId}`}
+                      mode={secondaryMode}
+                      modeLabel={
+                        SECONDARY_MODES.find(
+                          (item) => item.id === secondaryMode,
+                        )?.label ?? secondaryMode
+                      }
+                      mushafId={mushafId}
+                      pageNumber={pageNumber}
+                      pageAyahs={ayahs}
+                      surahNames={surahs.map((surah) => ({
+                        number: surah.number,
+                        name: surah.name,
+                      }))}
+                      riwayaId={riwayaId}
+                      getLearnerId={getStoredActiveLearnerId}
+                      readPreference={getMushafStorageItem}
+                      writePreference={setMushafStorageItem}
+                    />
+                  )}
+
+              {secondaryMode !== "listening" && (
+                <>
+                  <button
+                    type="button"
+                    data-tarteel-quick-mode="tarteel1"
+                    aria-label="Tarteel 1"
+                    title="Tarteel 1"
+                    aria-pressed={activeTarteelMode === "tarteel1"}
+                    className={
+                      activeTarteelMode === "tarteel1"
+                        ? "rounded-lg border border-[var(--jannah-green)] bg-[var(--jannah-green)] px-2 py-2 text-xs text-white"
+                        : "rounded-lg border px-2 py-2 text-xs"
+                    }
+                    onClick={() => {
+                      selectSecondaryMode("tarteel1");
+                      setMoreMenuOpen(false);
+                      setModePickerOpen(false);
+                      setReciterPickerOpen(false);
+                    }}
+                  >
+                    🎙️ ترتيل ١
+                  </button>
+
+                  <button
+                    type="button"
+                    data-tarteel-quick-mode="tarteel2"
+                    aria-label="Tarteel 2"
+                    title="Tarteel 2"
+                    aria-pressed={activeTarteelMode === "tarteel2"}
+                    className={
+                      activeTarteelMode === "tarteel2"
+                        ? "rounded-lg border border-[var(--jannah-green)] bg-[var(--jannah-green)] px-2 py-2 text-xs text-white"
+                        : "rounded-lg border px-2 py-2 text-xs"
+                    }
+                    onClick={() => {
+                      selectSecondaryMode("tarteel2");
+                      setMoreMenuOpen(false);
+                      setModePickerOpen(false);
+                      setReciterPickerOpen(false);
+                    }}
+                  >
+                    🗣️ ترتيل ٢
+                  </button>
+                </>
+              )}
                 {secondaryMode === "listening" && (
                   <>
-                    <button
-                      type="button"
-                      className={`flex h-10 w-10 items-center justify-center rounded-lg border ${
-                        listeningAyahsHidden
-                          ? "bg-[var(--foreground)] text-[var(--background)]"
-                          : ""
-                      }`}
-                      aria-label={
-                        listeningAyahsHidden
-                          ? "إظهار آيات الصفحة"
-                          : "إخفاء آيات الصفحة"
-                      }
-                      title={
-                        listeningAyahsHidden
-                          ? "إظهار آيات الصفحة"
-                          : "إخفاء آيات الصفحة"
-                      }
-                      aria-pressed={listeningAyahsHidden}
-                      onClick={() =>
-                        setListeningAyahsHidden((hidden) => !hidden)
-                      }
-                    >
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 24 24"
-                        className="h-5 w-5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" />
-                        {!listeningAyahsHidden && (
-                          <circle cx="12" cy="12" r="3" />
-                        )}
-                        {listeningAyahsHidden && <path d="M3 3l18 18" />}
-                      </svg>
-                    </button>
-
                     <button
                       type="button"
                       className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
@@ -7452,9 +7984,9 @@ export function MushafPage({
                   secondaryMode !== "tarteel2" ? (
                   <>
                     {[
+                      { id: "highlight", label: "تظليل", icon: "🖍️" },
                       { id: "colors", label: "تلوين", icon: "🎨" },
                       { id: "underline", label: "تسطير", icon: "〰️" },
-                      { id: "highlight", label: "تظليل", icon: "🖍️" },
                     ].map((option) => {
                       const key = `${secondaryMode}:${option.id}`;
                       const previewingOriginal =
@@ -7543,21 +8075,26 @@ export function MushafPage({
                 </button>
               </div>
 
-              {(secondaryMode === "tarteel1" ||
-                secondaryMode === "tarteel2") && (
+              {activeTarteelMode !== null && (
                 <div data-tarteel-ctl
-                  key={secondaryMode}
+                  key={activeTarteelMode}
                   className="w-full min-w-0 border-t border-[var(--border)] pt-2"
                 >
                   <MushafTarteelController
-                    key={secondaryMode}
-                    mode={secondaryMode}
+                    key={activeTarteelMode}
+                    mode={activeTarteelMode}
                     mushafId={mushafId}
                     ayahsHidden={listeningAyahsHidden}
                     onToggleAyahsHidden={toggleGlobalTextVisibility}
                     riwayaId={riwayaId}
                     readPreference={getMushafStorageItem}
                     writePreference={setMushafStorageItem}
+                    defaultProgressAction={
+                      MODE_TO_PROGRESS_ACTION[secondaryMode] ??
+                      (lastActivityMode
+                        ? (MODE_TO_PROGRESS_ACTION[lastActivityMode] ?? null)
+                        : null)
+                    }
                   />
                 </div>
               )}
@@ -8059,6 +8596,30 @@ export function MushafPage({
                       </ul>
                     )}
                   </div>
+
+                  {[
+                    "qiraa",
+                    "listening",
+                    "recitation",
+                    "talqin",
+                    "memorization",
+                    "tathbit",
+                    "review",
+                    "tadabbur",
+                    "khatma",
+                    "tahajjud",
+                  ].includes(secondaryMode) && (
+                    <MushafModeTrackingPanel
+                      mode={secondaryMode}
+                      riwayaId={riwayaId}
+                      getLearnerId={getStoredActiveLearnerId}
+                      startSurah={audioStartSurah}
+                      startAyah={audioStartAyah}
+                      endSurah={audioEndSurah}
+                      endAyah={audioEndAyah}
+                    />
+                  )}
+
                 </>
               )}
 
