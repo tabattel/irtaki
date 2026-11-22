@@ -341,6 +341,13 @@ export const ActivityScalarFieldEnum = {
   riwayaId: 'riwayaId',
   tariqId: 'tariqId',
   wajhId: 'wajhId',
+  mushafMode: 'mushafMode',
+  rangeStartSurah: 'rangeStartSurah',
+  rangeStartAyah: 'rangeStartAyah',
+  rangeEndSurah: 'rangeEndSurah',
+  rangeEndAyah: 'rangeEndAyah',
+  nachat: 'nachat',
+  tikrar: 'tikrar',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

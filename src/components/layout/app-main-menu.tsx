@@ -1,6 +1,7 @@
 "use client";
 
-import { MushafContextHeader } from "./mushaf-context-header";
+import { MushafBarHeader } from "./mushaf-context-header";
+import { MushafPersonalizationPanel } from "@/components/quran/mushaf/mushaf-personalization-panel";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -523,7 +524,8 @@ export function AppMainMenu() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[var(--border)] bg-[var(--background)] shadow-sm" dir="rtl">
+    <>
+      <header className="fixed inset-x-0 top-0 z-50 w-full border-b border-[var(--border)] bg-[var(--background)] shadow-sm" dir="rtl">
       <div className="w-full max-w-[100vw] min-w-0">
         <div className="relative mx-auto w-full max-w-7xl min-w-0 px-2 py-1.5 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center justify-between gap-1">
@@ -532,7 +534,7 @@ export function AppMainMenu() {
               aria-label="فتح القائمة"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((v) => !v)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--foreground)] transition hover:bg-[var(--surface)] md:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--foreground)] transition hover:bg-[var(--surface)]"
             >
               <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 {mobileOpen ? (
@@ -549,10 +551,11 @@ export function AppMainMenu() {
                 )}
               </svg>
             </button>
+            <MushafBarHeader />
 
             <nav
               aria-label="القائمة الرئيسية"
-              className="hidden md:flex h-12 min-w-0 flex-1 flex-nowrap items-center gap-0 overflow-x-auto sm:h-14"
+              className="hidden"
             >
               <MainMenuLink href="/" label="الرئيسية" onClick={closeMenu}>
                 <HomeIcon />
@@ -613,7 +616,7 @@ export function AppMainMenu() {
                   type="button"
                   onClick={closeMenu}
                   aria-label="إغلاق"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[var(--foreground)] transition hover:bg-[var(--surface)] md:hidden"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[var(--foreground)] transition hover:bg-[var(--surface)]"
                 >
                   <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                     <path d="M6 6l12 12M18 6L6 18" />
@@ -629,6 +632,11 @@ export function AppMainMenu() {
                     إعدادات التطبيق والقراءة والصوت والمظهر.
                   </p>
 
+                  <MushafPersonalizationPanel
+                    open={panel === "settings"}
+                    onSaved={closeMenu}
+                  />
+
                   <div className="grid gap-2">
                     <PanelButton>المظهر</PanelButton>
                     <PanelButton>إعدادات القراءة</PanelButton>
@@ -643,14 +651,12 @@ export function AppMainMenu() {
     {mobileOpen && (
           <>
             <div
-              className="fixed inset-0 z-40 bg-black/40 md:hidden"
+              className="fixed inset-0 z-40 bg-black/40"
               onClick={closeMenu}
               aria-hidden="true"
             />
-            <div className="absolute left-0 right-0 top-full z-50 max-h-[85dvh] overflow-y-auto border-b border-[var(--border)] bg-[var(--background)] shadow-lg md:hidden">
+            <div className="absolute left-0 right-0 top-full z-50 max-h-[85dvh] overflow-y-auto border-b border-[var(--border)] bg-[var(--background)] shadow-lg">
               <nav className="flex flex-col p-2" aria-label="القائمة الرئيسية - الهاتف">
-                <MushafContextHeader />
-
                                 <CollapsibleSection title="الحساب" paths={["/coran/compte"]}>
                   <MobileCompteMenuLink onClick={closeMenu} />
                 </CollapsibleSection>
@@ -680,6 +686,8 @@ export function AppMainMenu() {
           </>
         )}
       </header>
+      <div aria-hidden="true" className="h-[57px] md:h-[69px]" />
+    </>
   );
 }
 

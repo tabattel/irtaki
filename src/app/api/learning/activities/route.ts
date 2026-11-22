@@ -27,6 +27,45 @@ const FINAL_STATUSES = ["completed", "partial", "failed", "skipped"] as const;
 type TaskAction = (typeof TASK_ACTIONS)[number];
 type FinalStatus = (typeof FINAL_STATUSES)[number];
 
+type MushafTrackingMode =
+  | "qiraa"
+  | "listening"
+  | "recitation"
+  | "talqin"
+  | "memorization"
+  | "tathbit"
+  | "review"
+  | "tadabbur"
+  | "khatma"
+  | "tahajjud";
+
+const MUSHAF_TRACKING_ACTIONS: Record<MushafTrackingMode, TaskAction> = {
+  qiraa: "qiraa",
+  listening: "listen",
+  recitation: "recite",
+  talqin: "talkin",
+  memorization: "memorize",
+  tathbit: "tathbit",
+  review: "revise",
+  tadabbur: "tadabbur",
+  khatma: "khatma",
+  tahajjud: "tahajjud",
+};
+
+const MUSHAF_TRACKING_NACHAT = [
+  "tarteel1",
+  "tarteel2",
+  "silent",
+] as const;
+
+function isPositiveInteger(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value > 0
+  );
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -156,6 +195,83 @@ function respondToError(error: unknown) {
   return NextResponse.json({ error: "INTERNAL_SERVER_ERROR" }, { status: 500 });
 }
 
+
+export async function GET(request: Request) {
+  try {
+    const user = await getAuthenticatedUserFromRequest(request);
+
+    if (!user) {
+      return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+    }
+
+    const url = new URL(request.url);
+    const learnerId = url.searchParams.get("learnerId");
+    const modeValue = url.searchParams.get("mode");
+    const riwayaId = Number(url.searchParams.get("riwayaId"));
+
+    if (
+      !learnerId ||
+      !modeValue ||
+      !Object.prototype.hasOwnProperty.call(
+        MUSHAF_TRACKING_ACTIONS,
+        modeValue,
+      ) ||
+      !Number.isInteger(riwayaId) ||
+      riwayaId <= 0
+    ) {
+      return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 });
+    }
+
+    const engine = createLearningEngine();
+    const learners = await engine.getHistoryLearners(user.id);
+
+    if (!learners.some((learner) => learner.id === learnerId)) {
+      return NextResponse.json(
+        { error: "LEARNER_NOT_FOUND" },
+        { status: 404 },
+      );
+    }
+
+    const records = await prisma.activity.findMany({
+      where: {
+        learnerId,
+        mushafMode: modeValue,
+        riwayaId,
+      },
+      orderBy: { startedAt: "desc" },
+      take: 200,
+      select: {
+        id: true,
+        startedAt: true,
+        rangeStartSurah: true,
+        rangeStartAyah: true,
+        rangeEndSurah: true,
+        rangeEndAyah: true,
+        riwayaId: true,
+        tariqId: true,
+        nachat: true,
+        tikrar: true,
+      },
+    });
+
+    const turuq = await prisma.tariq.findMany({
+      where: { riwayaId },
+      select: { id: true, name: true },
+      orderBy: { id: "asc" },
+    });
+
+    return NextResponse.json({
+      records: records.map((record) => ({
+        ...record,
+        startedAt: record.startedAt.toISOString(),
+      })),
+      turuq,
+    });
+  } catch (error) {
+    return respondToError(error);
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const user = await getAuthenticatedUserFromRequest(request);
@@ -171,7 +287,328 @@ export async function POST(request: Request) {
     const body = parsed;
     const engine = createLearningEngine();
 
+
+    if (body.intent === "track-mushaf-range") {
+      const modeValue = body.mode;
+
+      if (
+        typeof body.learnerId !== "string" ||
+        body.learnerId.length === 0 ||
+        body.learnerId.length > 128 ||
+        typeof modeValue !== "string" ||
+        !Object.prototype.hasOwnProperty.call(
+          MUSHAF_TRACKING_ACTIONS,
+          modeValue,
+        )
+      ) {
+        return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 });
+      }
+
+      const mode = modeValue as MushafTrackingMode;
+      const startSurah = body.startSurah;
+      const startAyah = body.startAyah;
+      const endSurah = body.endSurah;
+      const endAyah = body.endAyah;
+      const riwayaId = body.riwayaId;
+      const tikrar = body.tikrar;
+      const nachat = body.nachat;
+      const requestedDurationMs = body.durationMs;
+      const requestedStartedAt = body.startedAt;
+
+      if (
+        !isPositiveInteger(startSurah) ||
+        startSurah > 114 ||
+        !isPositiveInteger(endSurah) ||
+        endSurah > 114 ||
+        !isPositiveInteger(startAyah) ||
+        !isPositiveInteger(endAyah) ||
+        !isPositiveInteger(riwayaId) ||
+        typeof tikrar !== "number" ||
+        !Number.isInteger(tikrar) ||
+        tikrar < 1 ||
+        tikrar > 99 ||
+        typeof nachat !== "string" ||
+        !MUSHAF_TRACKING_NACHAT.includes(
+          nachat as (typeof MUSHAF_TRACKING_NACHAT)[number],
+        )
+      ) {
+        return NextResponse.json(
+          { error: "INVALID_TRACKING_DATA" },
+          { status: 400 },
+        );
+      }
+
+      let startedAt = new Date();
+      let silentDurationSec: number | undefined;
+
+      const hasTimedSilentData =
+        nachat === "silent" &&
+        (requestedDurationMs !== undefined ||
+          requestedStartedAt !== undefined);
+
+      if (hasTimedSilentData) {
+        if (
+          typeof requestedDurationMs !== "number" ||
+          !Number.isSafeInteger(requestedDurationMs) ||
+          requestedDurationMs < 0 ||
+          typeof requestedStartedAt !== "string" ||
+          !Number.isFinite(Date.parse(requestedStartedAt))
+        ) {
+          return NextResponse.json(
+            { error: "INVALID_SILENT_DURATION" },
+            { status: 400 },
+          );
+        }
+
+        startedAt = new Date(requestedStartedAt);
+        silentDurationSec = Math.floor(requestedDurationMs / 1000);
+      }
+
+      if (
+        startSurah > endSurah ||
+        (startSurah === endSurah && startAyah > endAyah)
+      ) {
+        return NextResponse.json(
+          { error: "INVALID_AYAH_RANGE" },
+          { status: 400 },
+        );
+      }
+
+      let tariqId: number | undefined;
+
+      if (body.tariqId !== undefined && body.tariqId !== null) {
+        if (!isPositiveInteger(body.tariqId)) {
+          return NextResponse.json(
+            { error: "INVALID_TARIQ_ID" },
+            { status: 400 },
+          );
+        }
+
+        tariqId = body.tariqId;
+
+        const matchingTariq = await prisma.tariq.findFirst({
+          where: { id: tariqId, riwayaId },
+          select: { id: true },
+        });
+
+        if (!matchingTariq) {
+          return NextResponse.json(
+            { error: "TARIQ_RIWAYA_MISMATCH" },
+            { status: 400 },
+          );
+        }
+      }
+
+      let wajhId: number | undefined;
+
+      if (body.wajhId !== undefined && body.wajhId !== null) {
+        if (!isPositiveInteger(body.wajhId)) {
+          return NextResponse.json(
+            { error: "INVALID_WAJH_ID" },
+            { status: 400 },
+          );
+        }
+
+        if (tariqId === undefined) {
+          return NextResponse.json(
+            { error: "TARIQ_REQUIRED_FOR_WAJH" },
+            { status: 400 },
+          );
+        }
+
+        wajhId = body.wajhId;
+
+        const matchingWajh = await prisma.wajh.findFirst({
+          where: {
+            id: wajhId,
+            tariqId,
+          },
+          select: { id: true },
+        });
+
+        if (!matchingWajh) {
+          return NextResponse.json(
+            { error: "WAJH_TARIQ_MISMATCH" },
+            { status: 400 },
+          );
+        }
+      }
+
+      const created = await engine.startActivity(user.id, {
+        learnerId: body.learnerId,
+        action: MUSHAF_TRACKING_ACTIONS[mode],
+        startedAt,
+        riwayaId,
+        ...(tariqId !== undefined ? { tariqId } : {}),
+        ...(wajhId !== undefined ? { wajhId } : {}),
+      });
+
+      const activityId = (created as { id?: unknown } | null)?.id;
+
+      if (typeof activityId !== "string" || activityId.length === 0) {
+        throw new Error("Mushaf tracking activity creation failed");
+      }
+
+      await prisma.activity.update({
+        where: { id: activityId },
+        data: {
+          mushafMode: mode,
+          rangeStartSurah: startSurah,
+          rangeStartAyah: startAyah,
+          rangeEndSurah: endSurah,
+          rangeEndAyah: endAyah,
+          nachat,
+          tikrar,
+          ...(wajhId !== undefined ? { wajhId } : {}),
+        },
+      });
+
+      await engine.finishActivity(user.id, {
+        learnerId: body.learnerId,
+        activityId,
+        status: "completed",
+      });
+
+      // finishActivity calcule la fin de l'activite.
+      // Pour le mode chronometre, on remplace sa duree murale
+      // par la duree active reelle, sans compter les pauses.
+      if (silentDurationSec !== undefined) {
+        await prisma.activity.update({
+          where: { id: activityId },
+          data: { durationSec: silentDurationSec },
+        });
+      }
+
+      return NextResponse.json(
+        {
+          activityId,
+          learnerId: body.learnerId,
+          mode,
+          startedAt: startedAt.toISOString(),
+          status: "completed",
+        },
+        { status: 201 },
+      );
+    }
+
+    if (body.intent === "tag-mushaf-tracking") {
+      const modeValue = body.mode;
+      const learnerId = body.learnerId;
+      const activityId = body.activityId;
+
+      if (
+        typeof learnerId !== "string" ||
+        learnerId.length === 0 ||
+        learnerId.length > 128 ||
+        typeof activityId !== "string" ||
+        activityId.length === 0 ||
+        activityId.length > 128 ||
+        typeof modeValue !== "string" ||
+        !Object.prototype.hasOwnProperty.call(
+          MUSHAF_TRACKING_ACTIONS,
+          modeValue,
+        )
+      ) {
+        return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 });
+      }
+
+      const mode = modeValue as MushafTrackingMode;
+      const startSurah = body.startSurah;
+      const startAyah = body.startAyah;
+      const endSurah = body.endSurah;
+      const endAyah = body.endAyah;
+      const riwayaId = body.riwayaId;
+      const tikrar = body.tikrar;
+      const nachat = body.nachat;
+
+      if (
+        !isPositiveInteger(startSurah) ||
+        startSurah > 114 ||
+        !isPositiveInteger(endSurah) ||
+        endSurah > 114 ||
+        !isPositiveInteger(startAyah) ||
+        !isPositiveInteger(endAyah) ||
+        !isPositiveInteger(riwayaId) ||
+        typeof tikrar !== "number" ||
+        !Number.isInteger(tikrar) ||
+        tikrar < 1 ||
+        tikrar > 99 ||
+        typeof nachat !== "string" ||
+        !MUSHAF_TRACKING_NACHAT.includes(
+          nachat as (typeof MUSHAF_TRACKING_NACHAT)[number],
+        )
+      ) {
+        return NextResponse.json(
+          { error: "INVALID_TRACKING_DATA" },
+          { status: 400 },
+        );
+      }
+
+      if (
+        startSurah > endSurah ||
+        (startSurah === endSurah && startAyah > endAyah)
+      ) {
+        return NextResponse.json(
+          { error: "INVALID_AYAH_RANGE" },
+          { status: 400 },
+        );
+      }
+
+      const ownedLearners = await engine.getHistoryLearners(user.id);
+
+      if (!ownedLearners.some((learner) => learner.id === learnerId)) {
+        return NextResponse.json(
+          { error: "LEARNER_NOT_FOUND" },
+          { status: 404 },
+        );
+      }
+
+      // Étiquette l'activité déjà créée : aucune nouvelle activité, aucun doublon.
+      const tagged = await prisma.activity.updateMany({
+        where: {
+          id: activityId,
+          learnerId,
+          riwayaId,
+          action: MUSHAF_TRACKING_ACTIONS[mode],
+          mushafMode: null,
+        },
+        data: {
+          mushafMode: mode,
+          rangeStartSurah: startSurah,
+          rangeStartAyah: startAyah,
+          rangeEndSurah: endSurah,
+          rangeEndAyah: endAyah,
+          nachat,
+          tikrar,
+        },
+      });
+
+      if (tagged.count !== 1) {
+        return NextResponse.json(
+          { error: "ACTIVITY_NOT_FOUND" },
+          { status: 404 },
+        );
+      }
+
+      return NextResponse.json({ activityId, mode, tagged: true });
+    }
+
     if (body.intent === "start" || body.intent === "complete") {
+      const alsoTrackAction = body.alsoTrackAction;
+
+      if (
+        alsoTrackAction !== undefined &&
+        (
+          body.intent !== "complete" ||
+          (alsoTrackAction !== "tarteel1" && alsoTrackAction !== "tarteel2")
+        )
+      ) {
+        return NextResponse.json(
+          { error: "INVALID_ADDITIONAL_TARTEEL_ACTION" },
+          { status: 400 },
+        );
+      }
+
       if (
         typeof body.learnerId !== "string" ||
         body.learnerId.length === 0 ||
@@ -358,9 +795,47 @@ export async function POST(request: Request) {
         }
       }
 
+      let additionalActivityId: string | null = null;
+
+      // Deuxième activité indépendante :
+      // le suivi Tarteel reste distinct du mode pédagogique sélectionné.
+      if (
+        body.intent === "complete" &&
+        (alsoTrackAction === "tarteel1" || alsoTrackAction === "tarteel2")
+      ) {
+        const additionalCreated = await engine.startActivity(user.id, {
+          learnerId: body.learnerId,
+          action: alsoTrackAction,
+          startedAt,
+        });
+
+        const additionalId =
+          (additionalCreated as { id?: unknown } | null)?.id;
+
+        if (typeof additionalId !== "string" || additionalId.length === 0) {
+          throw new Error("Additional Tarteel activity creation failed");
+        }
+
+        additionalActivityId = additionalId;
+
+        await engine.recordActivityAyahTraces(user.id, {
+          learnerId: body.learnerId,
+          activityId: additionalId,
+          ayahIds,
+        });
+
+        await engine.finishActivity(user.id, {
+          learnerId: body.learnerId,
+          activityId: additionalId,
+          status: "completed",
+        });
+      }
+
       return NextResponse.json(
         {
           activityId,
+          additionalActivityId,
+          additionalAction: additionalActivityId ? alsoTrackAction : null,
           learnerId: body.learnerId,
           action: body.action,
           goalId: selectedGoal?.id ?? null,

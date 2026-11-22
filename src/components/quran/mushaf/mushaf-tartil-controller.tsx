@@ -1048,26 +1048,18 @@ export function MushafTartilController({
       <div className="flex justify-end">
         <button
           type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-lg border"
+          className="flex h-22 w-22 items-center justify-center"
           aria-label={ayahsHidden ? "إظهار آيات الصفحة" : "إخفاء آيات الصفحة"}
           title={ayahsHidden ? "إظهار آيات الصفحة" : "إخفاء آيات الصفحة"}
           aria-pressed={ayahsHidden}
           onClick={onToggleAyahsHidden}
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="h-5 w-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" />
-            {!ayahsHidden && <circle cx="12" cy="12" r="3" />}
-            {ayahsHidden && <path d="M3 3l18 18" />}
-          </svg>
+          <img
+              src={ayahsHidden ? "/icons/boutons/cacher.png" : "/icons/boutons/afficher.png"}
+              alt=""
+              aria-hidden="true"
+              className="h-20 w-20 object-contain"
+            />
         </button>
       </div>
 

@@ -1331,7 +1331,7 @@ export function MushafTilawaRecorder() {
     <>
       {/* Afficheur sonore miniature : chronomètre + forme d'onde */}
       <div
-        className="inline-flex h-10 min-w-[5.75rem] select-none items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2"
+        className="hidden inline-flex h-10 min-w-[5.75rem] select-none items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2"
         role="img"
         aria-label={`${statusLabel[status]} · ${formatDuration(durationMs)}`}
         title={statusLabel[status]}
@@ -1479,7 +1479,7 @@ export function MushafTilawaRecorder() {
       {/* Bibliothèque */}
       <button
         type="button"
-        className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border px-3 py-2 text-sm"
+        className="hidden inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border px-3 py-2 text-sm"
         aria-label="التسجيلات المحفوظة"
         aria-expanded={libraryOpen}
         title="التسجيلات المحفوظة"

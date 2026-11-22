@@ -9,7 +9,7 @@ import {
 } from "./mushaf-tilawa-recorder";
 
 type Props = {
-  mode: "tarteel1" | "tarteel2";
+  mode: "tarteel1" | "tarteel2" | "tartil";
   riwayaId: number;
   mushafId: number;
 };
@@ -120,7 +120,9 @@ export function MushafTarteelRecordingsTable({
       .then((items) => {
         if (!cancelled) {
           setRecordings(items.filter((item) =>
-            item.mode === mode &&
+            (mode === "tartil"
+              ? item.mode === "tarteel1" || item.mode === "tarteel2"
+              : item.mode === mode) &&
             item.riwayaId === riwayaId &&
             (item.mushafId === mushafId || item.mushafId == null)
           ));
@@ -330,6 +332,7 @@ export function MushafTarteelRecordingsTable({
             <thead>
               <tr className="border-b bg-[var(--muted)]/20">
                 <th className="px-1.5 py-1">التاريخ</th>
+                <th className="px-1.5 py-1">النمط</th>
                 <th className="px-1.5 py-1">التحديد</th>
                 <th className="px-1.5 py-1">الطريق / الوجه</th>
                 <th className="px-1.5 py-1">التسجيل</th>
@@ -354,6 +357,10 @@ export function MushafTarteelRecordingsTable({
                       <div className="text-[var(--muted-foreground)]">
                         {new Intl.DateTimeFormat("fr-FR", { timeStyle: "short" }).format(new Date(item.createdAt))}
                       </div>
+                    </td>
+
+                    <td className="whitespace-nowrap px-1.5 py-1">
+                      {item.mode === "tarteel1" ? "ترتيل سريع" : "ترتيل محكم"}
                     </td>
 
                     <td className="min-w-44 px-1.5 py-1">

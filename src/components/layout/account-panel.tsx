@@ -349,9 +349,9 @@ async function handleOwnerNameSubmit(event: FormEvent<HTMLFormElement>) {
               {busy ? "جارٍ التنفيذ..." : "تسجيل الخروج"}
             </button>
           </section>
-          <ChildAccountsPanel />
-        <RolesPanel />
           <AccountActiveLearnerSwitcher />
+          <ChildAccountsPanel />
+          <RolesPanel />
         </div>
       ) : (
         <div className="space-y-3 sm:space-y-4">

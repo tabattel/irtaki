@@ -21,6 +21,34 @@ import {
   WAJH_KEY_PREFIX,
 } from "@/application/recitation/tariq-selection";
 type TarteelMode = "tarteel1" | "tarteel2";
+
+// Actions proposées dans la fenêtre de confirmation (hors Tarteel).
+const PROGRESS_TARGET_ACTIONS: readonly string[] = [
+  "qiraa",
+  "listen",
+  "recite",
+  "talkin",
+  "memorize",
+  "tathbit",
+  "revise",
+  "tadabbur",
+  "khatma",
+  "tahajjud",
+];
+
+// Action choisie dans la fenêtre -> mode du tableau de suivi.
+const PROGRESS_ACTION_TO_TRACKING_MODE: Record<string, string> = {
+  qiraa: "qiraa",
+  listen: "listening",
+  recite: "recitation",
+  talkin: "talqin",
+  memorize: "memorization",
+  tathbit: "tathbit",
+  revise: "review",
+  tadabbur: "tadabbur",
+  khatma: "khatma",
+  tahajjud: "tahajjud",
+};
 type DetectedAyah = {
   id: number;
   surahNumber: number;
@@ -97,6 +125,7 @@ type Props = {
   riwayaId: number;
   readPreference: (key: string) => string | null;
   writePreference: (key: string, value: string) => void;
+  defaultProgressAction?: string | null;
 };
 
 function createSessionId(): string {
@@ -189,6 +218,7 @@ export function MushafTarteelController({
   riwayaId,
   readPreference,
   writePreference,
+  defaultProgressAction = null,
 }: Props) {
   const streamRef = useRef<MediaStream | null>(null);
   const trackRef = useRef<MediaStreamTrack | null>(null);
@@ -208,10 +238,37 @@ export function MushafTarteelController({
   const recordedDurationRef = useRef(0);
   const [pendingAudio, setPendingAudio] = useState<{
     blob: Blob;
+
+
+
     durationMs: number;
     transcript: string;
     clientSessionId: string;
   } | null>(null);
+
+  const [progressTargetMode, setProgressTargetMode] = useState<
+    | ""
+    | "memorize"
+    | "tathbit"
+    | "revise"
+    | "khatma"
+    | "qiraa"
+    | "listen"
+    | "recite"
+    | "talkin"
+    | "tadabbur"
+    | "tahajjud"
+  >("");
+
+  // Valeur par défaut : dernier mode d'activité visité avant Tarteel.
+  const defaultProgressTarget =
+    defaultProgressAction !== null &&
+    PROGRESS_TARGET_ACTIONS.includes(defaultProgressAction)
+      ? defaultProgressAction
+      : "";
+  const effectiveProgressMode = (progressTargetMode ||
+    defaultProgressTarget) as typeof progressTargetMode;
+
   const [canonicalAyahs, setCanonicalAyahs] = useState<
     Array<{ id: number; number: number; surahNumber: number; text: string }>
   >([]);
@@ -282,12 +339,9 @@ export function MushafTarteelController({
   const [transcriptHidden, setTranscriptHidden] = useState(false);
   const [levels, setLevels] = useState<number[]>(INITIAL_LEVELS);
   const [showTarteel2Dialog, setShowTarteel2Dialog] = useState(false);
-  const [dialogPortalRoot, setDialogPortalRoot] = useState<HTMLElement | null>(null);
+  const dialogPortalRoot =
+    typeof document !== "undefined" ? document.body : null;
   const tarteel2SelectionRef = useRef<Tarteel2Selection | null>(null);
-
-  useEffect(() => {
-    setDialogPortalRoot(document.body);
-  }, []);
 
   useEffect(() => {
     function handleDetectedAyahs(event: Event) {
@@ -331,20 +385,29 @@ export function MushafTarteelController({
   // Slot portail : barre Tarteel inline avec Tarteel X et ⋮
   const [inlineSlot, setInlineSlot] = useState<HTMLElement | null>(null);
   useEffect(() => {
+    setInlineSlot(null);
     let cancelled = false;
+
+    const slotId =
+      mode === "tarteel1"
+        ? "irtaki-tarteel-inline-slot-tarteel1"
+        : "irtaki-tarteel-inline-slot-tarteel2";
+
     const tryFind = () => {
-      const el = document.getElementById("irtaki-tarteel-inline-slot");
+      const el = document.getElementById(slotId);
       if (el) {
         if (!cancelled) setInlineSlot(el);
         return;
       }
       if (!cancelled) requestAnimationFrame(tryFind);
     };
+
     tryFind();
+
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [mode]);
 
   // Mapping vers le bouton talk
   const talkState: TarteelTalkState =
@@ -837,7 +900,6 @@ export function MushafTarteelController({
     modeRef.current = mode;
 
     if (mode !== "tarteel2") {
-      setShowTarteel2Dialog(false);
       tarteel2SelectionRef.current = null;
     }
 
@@ -860,6 +922,13 @@ export function MushafTarteelController({
 
   async function confirmSaveTarteelAudio() {
     if (!pendingAudio || !editableRange || savingTarteelAudio) return;
+
+    const selectedProgressAction = effectiveProgressMode;
+
+    if (!selectedProgressAction) {
+      setSaveError("اختر وضع تسجيل التقدم أولاً");
+      return;
+    }
 
     const startPosition =
       editableRange.startSurah * 1000 + editableRange.startAyah;
@@ -903,8 +972,6 @@ export function MushafTarteelController({
 
     setSavingTarteelAudio(true);
     setSaveError(null);
-    setPendingAudio(null);
-    setEditableRange(null);
     try {
       if (!savedLocalRecordingIdRef.current) {
         savedLocalRecordingIdRef.current = await saveTarteelRecordingLocally({
@@ -1015,7 +1082,8 @@ export function MushafTarteelController({
         body: JSON.stringify({
           intent: "complete",
           learnerId,
-          action: mode ?? "tarteel1",
+          action: selectedProgressAction,
+          alsoTrackAction: mode ?? "tarteel1",
           riwayaId,
           ...(mode === "tarteel2" && tarteel2SelectionRef.current?.tariqId
             ? { tariqId: tarteel2SelectionRef.current.tariqId }
@@ -1027,17 +1095,88 @@ export function MushafTarteelController({
         }),
       });
 
-      if (!activityResponse.ok) {
-        setMessage("تم حفظ الصوت محلياً، لكن تعذر تحديث سجل التعلم.");
+      const activityResult = (await activityResponse.json().catch(() => null)) as
+        | {
+            activityId?: unknown;
+            action?: unknown;
+            additionalActivityId?: unknown;
+            additionalAction?: unknown;
+            error?: unknown;
+          }
+        | null;
+
+      if (
+        !activityResponse.ok ||
+        typeof activityResult?.activityId !== "string" ||
+        activityResult.action !== selectedProgressAction ||
+        typeof activityResult.additionalActivityId !== "string" ||
+        activityResult.additionalAction !== (mode ?? "tarteel1")
+      ) {
+        const reason =
+          typeof activityResult?.error === "string"
+            ? activityResult.error
+            : `HTTP ${activityResponse.status}`;
+
+        setMessage(
+          `تعذر تسجيل التقدم في النشاطين (${reason}). التسجيل الصوتي محفوظ، ويمكن إعادة المحاولة.`
+        );
         return;
       }
 
+      let trackingWarning = "";
+      const trackingMode =
+        PROGRESS_ACTION_TO_TRACKING_MODE[selectedProgressAction];
+
+      if (trackingMode) {
+        try {
+          const trackingResponse = await fetch("/api/learning/activities", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              intent: "tag-mushaf-tracking",
+              learnerId,
+              activityId: activityResult?.activityId,
+              mode: trackingMode,
+              startSurah: editableRange.startSurah,
+              startAyah: editableRange.startAyah,
+              endSurah: editableRange.endSurah,
+              endAyah: editableRange.endAyah,
+              riwayaId,
+              nachat: mode ?? "tarteel1",
+              tikrar: 1,
+            }),
+          });
+
+          if (trackingResponse.ok) {
+            window.dispatchEvent(
+              new CustomEvent("irtaki:mushaf-tracking-changed", {
+                detail: { mode: trackingMode },
+              }),
+            );
+          } else {
+            const trackingResult = (await trackingResponse
+              .json()
+              .catch(() => null)) as { error?: unknown } | null;
+            const trackingCode =
+              typeof trackingResult?.error === "string"
+                ? trackingResult.error
+                : String(trackingResponse.status);
+            trackingWarning = `تم حفظ التقدم، لكن تعذر ربطه بجدول متابعة النشاط (${trackingCode}).`;
+          }
+        } catch {
+          trackingWarning =
+            "تم حفظ التقدم، لكن تعذر ربطه بجدول متابعة النشاط.";
+        }
+      }
+
+      // Les deux activités ont été confirmées par le serveur.
       savedLocalRecordingIdRef.current = null;
       setPendingAudio(null);
       setDetectedAyahs([]);
       detectedAyahsRef.current = [];
       setEditableRange(null);
-      setMessage(serverNotice);
+      setProgressTargetMode("");
+      setMessage(trackingWarning || serverNotice);
     } catch (error) {
       console.error("[TARTEEL] save workflow failed:", error);
       const reason = error instanceof Error ? error.message : String(error);
@@ -1163,95 +1302,186 @@ export function MushafTarteelController({
               role="dialog"
               aria-modal="true"
               aria-labelledby="tarteel-save-title"
-              className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-[var(--background)] p-5 shadow-xl"
+              className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/10 bg-background p-5 shadow-2xl"
               dir="rtl"
+              style={{
+                backgroundColor: "var(--background)",
+                color: "var(--foreground)",
+              }}
             >
-              <h2 id="tarteel-save-title" className="text-lg font-bold">
-                تأكيد حفظ تسجيل الترتيل
-              </h2>
-              <p className="mt-2 text-sm text-[var(--muted)]">
-                راجع نطاق التلاوة المكتشف وعدّله قبل الحفظ على جهاز المتعلم.
-              </p>
-              <div className="mt-4 space-y-4">
-                <fieldset className="rounded-lg border p-3">
-                  <legend className="px-1 font-semibold">البداية</legend>
-                  <label className="block text-sm">
-                    أول آية — {surahNames[editableRange.startSurah] ?? ""}
-
-                    <input
-                      type="number"
-                      min={1}
-                      max={canonicalAyahs
-                        .filter((item) => item.surahNumber === editableRange.startSurah)
-                        .reduce((maximum, item) => Math.max(maximum, item.number), 1)}
-                      className="mt-1 w-full rounded-lg border bg-transparent p-2"
-                      value={editableRange.startAyah}
-                      disabled={canonicalAyahs.length === 0}
-                      onChange={(event) => {
-                        const ayah = Number(event.target.value);
-                        setEditableRange((range) =>
-                          range ? { ...range, startAyah: ayah } : range,
-                        );
-                      }}
-                    />
-
-                  </label>
-
-                  <p className="mt-2 text-sm">
-                    {(
-                      canonicalAyahs.find((ayah) =>
-                        ayah.surahNumber === editableRange.startSurah &&
-                        ayah.number === editableRange.startAyah
-                      )?.text ??
-                      detectedAyahs.find((ayah) =>
-                        ayah.surahNumber === editableRange.startSurah &&
-                        ayah.ayahNumber === editableRange.startAyah
-                      )?.text
-                    )?.split(/\s+/u).slice(0, 5).join(" ") ?? "لا يوجد نص لهذه الآية"}
-                  </p>
-
-                </fieldset>
-
-                <fieldset className="rounded-lg border p-3">
-                  <legend className="px-1 font-semibold">النهاية</legend>
-                  <label className="block text-sm">
-                    آخر آية — {surahNames[editableRange.endSurah] ?? ""}
-
-                    <input
-                      type="number"
-                      min={1}
-                      max={canonicalAyahs
-                        .filter((item) => item.surahNumber === editableRange.endSurah)
-                        .reduce((maximum, item) => Math.max(maximum, item.number), 1)}
-                      className="mt-1 w-full rounded-lg border bg-transparent p-2"
-                      value={editableRange.endAyah}
-                      disabled={canonicalAyahs.length === 0}
-                      onChange={(event) => {
-                        const ayah = Number(event.target.value);
-                        setEditableRange((range) =>
-                          range ? { ...range, endAyah: ayah } : range,
-                        );
-                      }}
-                    />
-
-                  </label>
-
-                  <p className="mt-2 text-sm">
-                    {(
-                      canonicalAyahs.find((ayah) =>
-                        ayah.surahNumber === editableRange.endSurah &&
-                        ayah.number === editableRange.endAyah
-                      )?.text ??
-                      detectedAyahs.find((ayah) =>
-                        ayah.surahNumber === editableRange.endSurah &&
-                        ayah.ayahNumber === editableRange.endAyah
-                      )?.text
-                    )?.split(/\s+/u).slice(-5).join(" ") ?? "لا يوجد نص لهذه الآية"}
-                  </p>
-
-                </fieldset>
+              <div className="mb-5">
+                <h2 id="tarteel-save-title" className="text-lg font-semibold">
+                  تأكيد حفظ تسجيل الترتيل
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  راجع نطاق التلاوة المكتشف وعدّله قبل الحفظ على جهاز المتعلم.
+                </p>
               </div>
-              <p className="mt-3 text-xs text-[var(--muted)]">
+
+              <fieldset className="mt-4 rounded-xl border border-[var(--border)] p-3">
+                <legend className="px-1 font-semibold">
+                  وضع تسجيل التقدم
+                </legend>
+
+                <p className="mb-3 text-sm text-muted-foreground">
+                  سيظل التسجيل الصوتي محفوظاً في الترتيل، بينما يُسجَّل تقدم الآيات في النشاط الذي تختاره.
+                </p>
+
+                <label className="block text-sm">
+                  اختر النشاط المستهدف
+
+                  <select
+                    required
+                    value={effectiveProgressMode}
+                    className="mt-1 min-h-10 w-full rounded-xl border border-[var(--border)] bg-background px-3 py-2 text-sm"
+                    onChange={(event) =>
+                      setProgressTargetMode(
+                        event.target.value as typeof progressTargetMode
+                      )
+                    }
+                  >
+                    <option value="" disabled>
+                      اختر وضع تسجيل التقدم
+                    </option>
+                    <option value="qiraa">القراءة</option>
+                    <option value="listen">الاستماع</option>
+                    <option value="recite">التلاوة</option>
+                    <option value="talkin">التلقين</option>
+                    <option value="memorize">الحفظ</option>
+                    <option value="tathbit">التثبيت</option>
+                    <option value="revise">المراجعة</option>
+                    <option value="tadabbur">التدبر</option>
+                    <option value="khatma">الختمة</option>
+                    <option value="tahajjud">التهجد</option>
+                  </select>
+                </label>
+              </fieldset>
+
+              <div className="mb-4 grid grid-cols-2 gap-2">
+                <div className="col-span-2 text-sm font-semibold">
+                  البداية
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-[var(--border)] p-3">
+                  <span className="text-xs text-muted-foreground">
+                    السورة
+                  </span>
+                  <span className="text-sm font-semibold">
+                    {surahNames[editableRange.startSurah] ?? "اسم السورة غير متاح"}
+                  </span>
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-[var(--border)] p-3">
+                  <span className="text-xs text-muted-foreground">
+                    الآية
+                  </span>
+
+                  <input
+                    type="number"
+                    min={1}
+                    max={canonicalAyahs
+                      .filter(
+                        (item) =>
+                          item.surahNumber === editableRange.startSurah,
+                      )
+                      .reduce(
+                        (maximum, item) => Math.max(maximum, item.number),
+                        1,
+                      )}
+                    className="mt-1 min-h-10 w-full rounded-lg border border-[var(--border)] bg-background px-3 py-2 text-sm"
+                    value={editableRange.startAyah}
+                    disabled={canonicalAyahs.length === 0}
+                    onChange={(event) => {
+                      const ayah = Number(event.target.value);
+
+                      setEditableRange((range) =>
+                        range ? { ...range, startAyah: ayah } : range,
+                      );
+                    }}
+                  />
+
+                  <p className="mt-2 rounded-lg bg-muted/30 p-2 text-sm leading-7">
+                    {(
+                      canonicalAyahs.find(
+                        (ayah) =>
+                          ayah.surahNumber === editableRange.startSurah &&
+                          ayah.number === editableRange.startAyah,
+                      )?.text ??
+                      detectedAyahs.find(
+                        (ayah) =>
+                          ayah.surahNumber === editableRange.startSurah &&
+                          ayah.ayahNumber === editableRange.startAyah,
+                      )?.text
+                    )
+                      ?.split(/\s+/u)
+                      .slice(0, 5)
+                      .join(" ") ?? "لا يوجد نص لهذه الآية"}
+                  </p>
+                </div>
+
+                <div className="col-span-2 text-sm font-semibold">
+                  النهاية
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-[var(--border)] p-3">
+                  <span className="text-xs text-muted-foreground">
+                    السورة
+                  </span>
+                  <span className="text-sm font-semibold">
+                    {surahNames[editableRange.endSurah] ?? "اسم السورة غير متاح"}
+                  </span>
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-[var(--border)] p-3">
+                  <span className="text-xs text-muted-foreground">
+                    الآية
+                  </span>
+
+                  <input
+                    type="number"
+                    min={1}
+                    max={canonicalAyahs
+                      .filter(
+                        (item) =>
+                          item.surahNumber === editableRange.endSurah,
+                      )
+                      .reduce(
+                        (maximum, item) => Math.max(maximum, item.number),
+                        1,
+                      )}
+                    className="mt-1 min-h-10 w-full rounded-lg border border-[var(--border)] bg-background px-3 py-2 text-sm"
+                    value={editableRange.endAyah}
+                    disabled={canonicalAyahs.length === 0}
+                    onChange={(event) => {
+                      const ayah = Number(event.target.value);
+
+                      setEditableRange((range) =>
+                        range ? { ...range, endAyah: ayah } : range,
+                      );
+                    }}
+                  />
+
+                  <p className="mt-2 rounded-lg bg-muted/30 p-2 text-sm leading-7">
+                    {(
+                      canonicalAyahs.find(
+                        (ayah) =>
+                          ayah.surahNumber === editableRange.endSurah &&
+                          ayah.number === editableRange.endAyah,
+                      )?.text ??
+                      detectedAyahs.find(
+                        (ayah) =>
+                          ayah.surahNumber === editableRange.endSurah &&
+                          ayah.ayahNumber === editableRange.endAyah,
+                      )?.text
+                    )
+                      ?.split(/\s+/u)
+                      .slice(0, 5)
+                      .join(" ") ?? "لا يوجد نص لهذه الآية"}
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-3 text-xs text-muted-foreground">
                 عدد الآيات في النطاق: {Math.max(0, editableRange.endAyah - editableRange.startAyah + 1)}
               </p>
               {saveError && (
@@ -1260,19 +1490,20 @@ export function MushafTarteelController({
               <div className="mt-5 flex gap-2">
                 <button
                   type="button"
-                  className="min-h-10 flex-1 rounded-lg border px-3"
+                  className="min-h-11 flex-1 rounded-xl border border-[var(--border)] px-4 py-3 text-sm"
                   disabled={savingTarteelAudio}
                   onClick={() => {
                     setPendingAudio(null);
                     setEditableRange(null);
                     setSaveError(null);
+                    setProgressTargetMode("");
                   }}
                 >
                   حذف التسجيل
                 </button>
                 <button
                   type="button"
-                  className="min-h-10 flex-1 rounded-lg bg-[var(--foreground)] px-3 text-[var(--background)]"
+                  className="min-h-11 flex-1 rounded-xl bg-[var(--foreground)] px-4 py-3 text-sm text-[var(--background)]"
                   disabled={savingTarteelAudio || canonicalAyahs.length === 0}
                   onClick={() => void confirmSaveTarteelAudio()}
                 >
@@ -1291,36 +1522,6 @@ export function MushafTarteelController({
           role="toolbar"
           aria-label="أدوات الترتيل المباشر"
         >
-          <button
-            type="button"
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${
-              ayahsHidden
-                ? "bg-[var(--foreground)] text-[var(--background)]"
-                : ""
-            }`}
-            aria-label={ayahsHidden ? "إظهار آيات الصفحة" : "إخفاء آيات الصفحة"}
-            aria-pressed={ayahsHidden}
-            title={ayahsHidden ? "إظهار آيات الصفحة" : "إخفاء آيات الصفحة"}
-            onClick={onToggleAyahsHidden}
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" />
-              {ayahsHidden ? (
-                <path d="M3 3l18 18" />
-              ) : (
-                <circle cx="12" cy="12" r="3" />
-              )}
-            </svg>
-          </button>
 
           <MushafTarteelTalkButton
             state={talkState}
@@ -1328,26 +1529,12 @@ export function MushafTarteelController({
             onToggle={toggleRecording}
             onStop={stopSession}
             compact
+            iconSrc={
+              mode === "tarteel1"
+                ? "/icons/boutons/microgris.png"
+                : "/icons/boutons/microvert.png"
+            }
           />
-
-          {!transcriptHidden && (
-            <div
-              className="flex h-10 min-w-40 max-w-72 shrink-0 items-center overflow-hidden rounded-lg border px-3"
-              dir="rtl"
-              aria-live="polite"
-              aria-label="آخر خمس كلمات متعرف عليها"
-            >
-              {lastWords.length > 0 ? (
-                <span className="truncate text-sm">
-                  {lastWords.join(" ")}
-                </span>
-              ) : (
-                <span className="text-xs text-[var(--muted)]">
-                  الكلمات المتعرف عليها ستظهر هنا
-                </span>
-              )}
-            </div>
-          )}
         </div>,
             inlineSlot
           )

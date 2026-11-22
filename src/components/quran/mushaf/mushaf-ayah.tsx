@@ -60,7 +60,7 @@ function renderAyahMarker(number: string) {
     <span
       aria-hidden="true"
       data-mushaf-ayah-marker
-      className="mx-1 inline-flex min-w-[1.4em] items-center justify-center px-1 align-middle text-[1.15em] leading-normal font-semibold"
+      className="inline-flex items-center justify-center align-middle text-[1.15em] leading-normal font-semibold"
     >
       {number}
     </span>
@@ -156,7 +156,8 @@ export function MushafAyah({
         type="button"
         onClick={() => onAyahClick?.(ayah)}
         className={[
-          "inline rounded-md px-1 text-right leading-[1.7] transition sm:leading-[1.9]",
+          "inline rounded-md text-right leading-[1.7] transition sm:leading-[1.9]",
+          markerWord ? "" : "px-1",
         ].join(" ")}
         aria-label={`آية ${ayah.number}`}
       >

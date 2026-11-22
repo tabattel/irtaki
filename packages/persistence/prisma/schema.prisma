@@ -284,8 +284,9 @@ model Goal {
   riwayaId            Int?
   tariqId             Int?
   wajhId              Int?
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   learner    Learner          @relation(fields: [learnerId], references: [id], onDelete: Cascade)
   parentGoal Goal?            @relation("GoalHierarchy", fields: [parentGoalId], references: [id], onDelete: SetNull)
@@ -332,8 +333,17 @@ model Activity {
   riwayaId    Int?
   tariqId     Int?
   wajhId      Int?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+
+  // Suivi spécifique du mode Mushaf.
+  mushafMode      String?
+  rangeStartSurah Int?
+  rangeStartAyah  Int?
+  rangeEndSurah   Int?
+  rangeEndAyah    Int?
+  nachat          String?
+  tikrar          Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   learner  Learner          @relation(fields: [learnerId], references: [id], onDelete: Cascade)
   goal     Goal?            @relation(fields: [goalId], references: [id], onDelete: SetNull)
@@ -352,6 +362,7 @@ model Activity {
   @@index([tariqId])
   @@index([wajhId])
   @@index([startedAt])
+  @@index([learnerId, mushafMode, startedAt])
 }
 
 model ActivityResult {

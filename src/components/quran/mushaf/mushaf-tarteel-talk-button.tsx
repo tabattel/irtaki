@@ -14,6 +14,7 @@ type Props = {
   onToggle: () => void;
   onStop: () => void;
   compact?: boolean;
+  iconSrc?: string;
 };
 
 function clampLevel(value: number): number {
@@ -27,6 +28,7 @@ export function MushafTarteelTalkButton({
   onToggle,
   onStop,
   compact = false,
+  iconSrc,
 }: Props) {
   const isActive = state === "listening" || state === "transcribing";
   const isPaused = state === "paused";
@@ -92,20 +94,26 @@ export function MushafTarteelTalkButton({
           style={{
             width: buttonSize,
             height: buttonSize,
-            backgroundColor: isActive || isPaused || isError
-              ? isError ? "#DC2626" : talkColor
-              : "var(--background)",
+            backgroundColor: iconSrc
+              ? "transparent"
+              : isActive || isPaused || isError
+                ? isError ? "#DC2626" : talkColor
+                : "var(--background)",
             color: isActive || isPaused || isError
               ? "#FFFFFF"
               : "var(--foreground)",
-            borderColor: isActive || isPaused
-              ? "rgba(255,255,255,0.75)"
-              : isError
-                ? "#DC2626"
-                : "var(--border)",
-            boxShadow: isActive
-              ? `0 0 ${5 + level * 13}px ${talkColor}55`
-              : "none",
+            borderColor: iconSrc
+              ? "transparent"
+              : isActive || isPaused
+                ? "rgba(255,255,255,0.75)"
+                : isError
+                  ? "#DC2626"
+                  : "var(--border)",
+            boxShadow: iconSrc
+              ? "none"
+              : isActive
+                ? `0 0 ${5 + level * 13}px ${talkColor}55`
+                : "none",
           }}
         >
           {isLoading ? (
@@ -154,6 +162,13 @@ export function MushafTarteelTalkButton({
             >
               <path d="M8 5.5v13l10-6.5z" />
             </svg>
+          ) : iconSrc ? (
+            <img
+              src={iconSrc}
+              alt=""
+              aria-hidden="true"
+              className="h-10 w-10 object-contain"
+            />
           ) : (
             <svg
               viewBox="0 0 24 24"

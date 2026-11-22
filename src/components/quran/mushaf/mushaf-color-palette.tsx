@@ -176,19 +176,31 @@ export function MushafColorPalette({
     setEditingColorId(null);
   }
 
-  const buttonLabel = action === "colors" ? "🎨 تلوين" : "🖍️ تظليل";
+  const buttonLabel = action === "colors" ? "تلوين" : "تظليل";
+  const buttonIcon =
+    action === "colors"
+      ? "/icons/boutons/talwin-on.png"
+      : "/icons/boutons/tadlil-on.png";
 
   return (
     <div className="relative inline-flex">
       <button
         type="button"
-        className="rounded-lg border px-3 py-2"
+        className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+        aria-label={buttonLabel}
+        title={buttonLabel}
         aria-expanded={open}
         aria-haspopup="true"
         aria-pressed={open}
         onClick={onToggle}
       >
-        {buttonLabel}
+        <img
+          src={buttonIcon}
+          alt=""
+          aria-hidden="true"
+          className="h-10 w-10 object-contain"
+        />
+        <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">{buttonLabel}</span>
       </button>
 
       {open && (
@@ -203,15 +215,15 @@ export function MushafColorPalette({
             const specification =
               labels[
                 `${mode}.${selectionType}.${action}.${option.id}`
-              ]?.trim() ??
-              labels[`${selectionType}.${action}.${option.id}`]?.trim() ??
-              labels[option.id]?.trim() ??
-              "";
+              ]?.trim() ||
+              labels[`${selectionType}.${action}.${option.id}`]?.trim() ||
+              labels[option.id]?.trim() ||
+              `سبب ${index + 1}`;
 
             return (
               <div
                 key={option.id}
-                className="relative h-16 min-w-0 overflow-hidden rounded-lg border border-black/30 shadow-sm"
+                className="relative h-[50px] min-w-0 overflow-hidden rounded-lg border border-black/30 shadow-sm"
                 style={{ backgroundColor: color }}
               >
                 {/* Cliquer sur le rectangle applique sa couleur. */}
@@ -223,7 +235,7 @@ export function MushafColorPalette({
                   onClick={() => onSelect(color)}
                 >
                   {specification ? (
-                    <span className="pointer-events-none absolute inset-x-1 top-8 bottom-1 line-clamp-2 text-center text-[10px] leading-tight font-semibold break-words text-black">
+                    <span className="pointer-events-none absolute inset-x-1 top-6 bottom-1 line-clamp-2 text-center text-xs leading-tight font-semibold break-words text-black">
                       {specification}
                     </span>
                   ) : null}

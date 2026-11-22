@@ -159,6 +159,7 @@ type SecondaryMode =
   | "qiraa"
   | "listening"
   | "recitation"
+  | "tartil"
   | "talqin"
   | "memorization"
   | "tathbit"
@@ -181,7 +182,7 @@ const SECONDARY_MODES: Array<{
 }> = [
   { id: "qiraa", label: "القراءة", icon: "📖" },
   { id: "listening", label: "الاستماع", icon: "🎧" },
-  { id: "recitation", label: "التلاوة", icon: "🎙️" },
+  { id: "tartil", label: "ترتيل", icon: "🎙️" },
   { id: "talqin", label: "التلقين", icon: "🗣️" },
   { id: "memorization", label: "الحفظ", icon: "🧠" },
   { id: "tathbit", label: "التثبيت", icon: "📌" },
@@ -189,14 +190,23 @@ const SECONDARY_MODES: Array<{
   { id: "tadabbur", label: "التدبر", icon: "👓" },
   { id: "khatma", label: "الختمة", icon: "📿" },
   { id: "tahajjud", label: "التهجد", icon: "🌙" },
-  { id: "tarteel1", label: "Tarteel 1", icon: "🎙️" },
-  { id: "tarteel2", label: "Tarteel 2", icon: "🗣️" },
-  { id: "progress", label: "المتابعة", icon: "📊" },
-  { id: "goals", label: "الأهداف", icon: "🎯" },
-  { id: "history", label: "السجل", icon: "📅" },
-  { id: "exercises", label: "التمارين", icon: "🧠" },
-  { id: "data", label: "البيانات", icon: "💾" },
 ];
+
+const MODE_BUTTON_IMAGES: Record<string, string> = {
+  qiraa: "/icons/boutons/qiraa.png",
+  listening: "/icons/boutons/istima3.png",
+  recitation: "/icons/boutons/tilawa.png",
+  tartil: "/icons/boutons/tartil.png",
+  talqin: "/icons/boutons/telkine.png",
+  memorization: "/icons/boutons/hifd.png",
+  tathbit: "/icons/boutons/tathbit.png",
+  review: "/icons/boutons/moraja3a.png",
+  tadabbur: "/icons/boutons/tadabor.png",
+  khatma: "/icons/boutons/khatma.jpg",
+  tahajjud: "/icons/boutons/tahajod.png",
+  tarteel1: "/icons/boutons/tarteel1.png",
+  tarteel2: "/icons/boutons/tarteel2.png",
+};
 
 const QURAN_ACTIVITY_MODES = new Set<SecondaryMode>([
   "qiraa",
@@ -6578,21 +6588,35 @@ export function MushafPage({
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
                   aria-label="نسخ الآية"
                   title="نسخ الآية"
                   onClick={() => void copyContextText("ayah")}
                 >
-                  نسخ
+                  <img
+                    src="/icons/boutons/copier.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">نسخ الآية</span>
                 </button>
                 <button
                   type="button"
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+                  aria-label="استماع"
+                  title="استماع"
                   aria-expanded={contextAudioTarget === "ayah"}
                   aria-haspopup="true"
                   onClick={() => toggleContextAudioControls("ayah")}
                 >
-                  <MushafIcon name="audio" size={16} /> استماع
+                  <img
+                    src="/icons/boutons/istima3.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">استماع</span>
                 </button>
                 <button
                   type="button"
@@ -6648,18 +6672,26 @@ export function MushafPage({
                 <div className="relative inline-flex">
                   <button
                     type="button"
+                    aria-label="تسطير"
+                    title="تسطير"
                     aria-expanded={openUnderlinePalette}
                     aria-haspopup="true"
                     aria-pressed={UNDERLINE_STYLE_OPTIONS.some((option) =>
                       isContextTextActionEnabled(option.action),
                     )}
-                    className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                    className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
                     onClick={() => {
                       setOpenColorPaletteAction(null);
                       setOpenUnderlinePalette((current) => !current);
                     }}
                   >
-                    〰️ تسطير
+                    <img
+                      src="/icons/boutons/tastir-on.png"
+                      alt=""
+                      aria-hidden="true"
+                      className="h-10 w-10 object-contain"
+                    />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">تسطير</span>
                   </button>
                   {openUnderlinePalette && (
                     <div
@@ -6689,23 +6721,43 @@ export function MushafPage({
                 </div>
                 <button
                   type="button"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+                  aria-label={isContextTextActionEnabled("hidden") ? "إظهار" : "إخفاء"}
+                  title={isContextTextActionEnabled("hidden") ? "إظهار" : "إخفاء"}
                   aria-pressed={isContextTextActionEnabled("hidden")}
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
                   onClick={() => toggleContextTextAction("hidden")}
                 >
-                  {isContextTextActionEnabled("hidden") ? "إظهار" : "إخفاء"}
+                  <img
+                    src={isContextTextActionEnabled("hidden")
+                      ? "/icons/boutons/afficher.png"
+                      : "/icons/boutons/cacher.png"}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">{isContextTextActionEnabled("hidden") ? "إظهار" : "إخفاء"}</span>
                 </button>
                 <button
                   type="button"
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+                  aria-label="تعليق"
+                  title="تعليق"
                   onClick={() => void openAnnotations(contextAyahId())}
                 >
-                  💬 تعليق
+                  <img
+                    src="/icons/boutons/notes.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">تعليق</span>
                 </button>
 
                 <button
                   type="button"
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+                  aria-label="تفسير"
+                  title="تفسير"
                   onClick={() => {
                     const ayahId = contextAyahId();
 
@@ -6718,11 +6770,19 @@ export function MushafPage({
                     setTafsirAyahId(ayahId);
                   }}
                 >
-                  تفسير
+                  <img
+                    src="/icons/boutons/tafsir.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">تفسير</span>
                 </button>
                 <button
                   type="button"
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+                  aria-label="متشابهات"
+                  title="متشابهات"
                   onClick={() => {
                     const ayahId = contextAyahId();
                     const ayah = ayahs.find((item) => item.id === ayahId);
@@ -6739,11 +6799,19 @@ export function MushafPage({
                     });
                   }}
                 >
-                  متشابهات
+                  <img
+                    src="/icons/boutons/similaire.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">متشابهات</span>
                 </button>
                 <button
                   type="button"
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+                  aria-label="قراءات"
+                  title="قراءات"
                   onClick={() => {
                     const ayahId = contextAyahId();
                     const ayah = ayahs.find((item) => item.id === ayahId);
@@ -6760,7 +6828,13 @@ export function MushafPage({
                     });
                   }}
                 >
-                  قراءات
+                  <img
+                    src="/icons/boutons/qiraat.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">قراءات</span>
                 </button>
               </div>
               {contextAudioTarget === "ayah" && renderContextAudioControls()}
@@ -6774,21 +6848,35 @@ export function MushafPage({
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
                   aria-label="نسخ الكلمة"
                   title="نسخ الكلمة"
                   onClick={() => void copyContextText("word")}
                 >
-                  نسخ
+                  <img
+                    src="/icons/boutons/copier.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">نسخ الكلمة</span>
                 </button>
                 <button
                   type="button"
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+                  aria-label="استماع"
+                  title="استماع"
                   aria-expanded={contextAudioTarget === "word"}
                   aria-haspopup="true"
                   onClick={() => toggleContextAudioControls("word")}
                 >
-                  <MushafIcon name="audio" size={16} /> استماع
+                  <img
+                    src="/icons/boutons/istima3.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">استماع</span>
                 </button>
                 <MushafColorPalette
                   action="colors"
@@ -6831,18 +6919,26 @@ export function MushafPage({
                 <div className="relative inline-flex">
                   <button
                     type="button"
+                    aria-label="تسطير"
+                    title="تسطير"
                     aria-expanded={openUnderlinePalette}
                     aria-haspopup="true"
                     aria-pressed={UNDERLINE_STYLE_OPTIONS.some((option) =>
                       isContextTextActionEnabled(option.action),
                     )}
-                    className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                    className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
                     onClick={() => {
                       setOpenColorPaletteAction(null);
                       setOpenUnderlinePalette((current) => !current);
                     }}
                   >
-                    〰️ تسطير
+                    <img
+                      src="/icons/boutons/tastir-on.png"
+                      alt=""
+                      aria-hidden="true"
+                      className="h-10 w-10 object-contain"
+                    />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">تسطير</span>
                   </button>
                   {openUnderlinePalette && (
                     <div
@@ -6872,18 +6968,36 @@ export function MushafPage({
                 </div>
                 <button
                   type="button"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+                  aria-label={isContextTextActionEnabled("hidden") ? "إظهار" : "إخفاء"}
+                  title={isContextTextActionEnabled("hidden") ? "إظهار" : "إخفاء"}
                   aria-pressed={isContextTextActionEnabled("hidden")}
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
                   onClick={() => toggleContextTextAction("hidden")}
                 >
-                  {isContextTextActionEnabled("hidden") ? "إظهار" : "إخفاء"}
+                  <img
+                    src={isContextTextActionEnabled("hidden")
+                      ? "/icons/boutons/afficher.png"
+                      : "/icons/boutons/cacher.png"}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">{isContextTextActionEnabled("hidden") ? "إظهار" : "إخفاء"}</span>
                 </button>
                 <button
                   type="button"
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+                  aria-label="تعليق"
+                  title="تعليق"
                   onClick={() => void openAnnotations(contextAyahId())}
                 >
-                  💬 تعليق
+                  <img
+                    src="/icons/boutons/notes.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">تعليق</span>
                 </button>
               </div>
               {contextAudioTarget === "word" && renderContextAudioControls()}
@@ -6902,21 +7016,35 @@ export function MushafPage({
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
                   aria-label="نسخ التحديد"
                   title="نسخ التحديد"
                   onClick={() => void copyContextText("selection")}
                 >
-                  نسخ
+                  <img
+                    src="/icons/boutons/copier.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">نسخ التحديد</span>
                 </button>
                 <button
                   type="button"
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+                  aria-label="استماع"
+                  title="استماع"
                   aria-expanded={contextAudioTarget === "selection"}
                   aria-haspopup="true"
                   onClick={() => toggleContextAudioControls("selection")}
                 >
-                  <MushafIcon name="audio" size={16} /> استماع
+                  <img
+                    src="/icons/boutons/istima3.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">استماع</span>
                 </button>
                 <button
                   type="button"
@@ -6972,18 +7100,26 @@ export function MushafPage({
                 <div className="relative inline-flex">
                   <button
                     type="button"
+                    aria-label="تسطير"
+                    title="تسطير"
                     aria-expanded={openUnderlinePalette}
                     aria-haspopup="true"
                     aria-pressed={UNDERLINE_STYLE_OPTIONS.some((option) =>
                       isContextTextActionEnabled(option.action),
                     )}
-                    className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                    className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
                     onClick={() => {
                       setOpenColorPaletteAction(null);
                       setOpenUnderlinePalette((current) => !current);
                     }}
                   >
-                    〰️ تسطير
+                    <img
+                      src="/icons/boutons/tastir-on.png"
+                      alt=""
+                      aria-hidden="true"
+                      className="h-10 w-10 object-contain"
+                    />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">تسطير</span>
                   </button>
                   {openUnderlinePalette && (
                     <div
@@ -7013,18 +7149,36 @@ export function MushafPage({
                 </div>
                 <button
                   type="button"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+                  aria-label={isContextTextActionEnabled("hidden") ? "إظهار" : "إخفاء"}
+                  title={isContextTextActionEnabled("hidden") ? "إظهار" : "إخفاء"}
                   aria-pressed={isContextTextActionEnabled("hidden")}
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
                   onClick={() => toggleContextTextAction("hidden")}
                 >
-                  {isContextTextActionEnabled("hidden") ? "إظهار" : "إخفاء"}
+                  <img
+                    src={isContextTextActionEnabled("hidden")
+                      ? "/icons/boutons/afficher.png"
+                      : "/icons/boutons/cacher.png"}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">{isContextTextActionEnabled("hidden") ? "إظهار" : "إخفاء"}</span>
                 </button>
                 <button
                   type="button"
-                  className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                  className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+                  aria-label="تعليق"
+                  title="تعليق"
                   onClick={() => void openAnnotations(contextAyahId())}
                 >
-                  💬 تعليق
+                  <img
+                    src="/icons/boutons/notes.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-10 w-10 object-contain"
+                  />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">تعليق</span>
                 </button>
               </div>
               {contextAudioTarget === "selection" &&
@@ -7135,7 +7289,7 @@ export function MushafPage({
               >
                 {annotationStatus}
               </p>
-              <button
+              <button data-toolbar-labeled="true"
                 type="submit"
                 disabled={
                   annotationBusy ||
@@ -7145,7 +7299,8 @@ export function MushafPage({
                 className="rounded-lg border px-4 py-2 disabled:opacity-50"
               >
                 حفظ الملاحظة
-              </button>
+                <span data-toolbar-label>{SECONDARY_MODES.find((mode) => mode.id === secondaryMode)?.label}</span>
+</button>
             </div>
           </form>
         </div>
@@ -7233,7 +7388,20 @@ export function MushafPage({
           [data-expanded="true"] [data-menu-sheet] { height: auto; }
           [data-expanded="true"][data-snap="half"] [data-menu-sheet] { max-height: 60dvh; }
           [data-expanded="true"][data-snap="full"] [data-menu-sheet] { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px); }
-          [data-expanded="true"][data-view="tools"] [data-menu-sheet] { max-height: none; min-height: 15rem; }
+          [data-expanded="true"][data-view="tools"] [data-menu-sheet] {
+            box-sizing: border-box;
+            height: 100px;
+            min-height: 100px;
+            max-height: 100px;
+          }
+          [data-expanded="true"][data-view="tools"] [data-sheet-body] {
+            box-sizing: border-box;
+            flex: 0 0 56px;
+            height: 56px;
+            min-height: 56px;
+            padding: 0;
+            overflow: hidden;
+          }
           [data-expanded="true"] [data-sheet-body] {
             flex: 1 0 auto;
             padding-bottom: calc(env(safe-area-inset-bottom, 0px) + .75rem);
@@ -7264,7 +7432,7 @@ export function MushafPage({
 
           /* ── Barre secondaire réduite : boutons agrandis, une seule ligne ── */
           [data-menu-toolbar] {
-            --mh: 46px;
+            --mh: 40px;
             display: flex;
             flex-wrap: nowrap !important;
             align-items: center;
@@ -7300,10 +7468,11 @@ export function MushafPage({
 
           [data-menu-toolbar] button {
             box-sizing: border-box;
+            width: var(--mh) !important;
+            min-width: var(--mh) !important;
             height: var(--mh) !important;
             min-height: var(--mh) !important;
-            min-width: 46px !important;
-            padding: 0 12px !important;
+            padding: 0 !important;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -7316,22 +7485,31 @@ export function MushafPage({
           }
 
           [data-menu-toolbar] button svg {
-            width: 22px !important;
-            height: 22px !important;
-            flex: 0 0 22px;
+            width: 20px !important;
+            height: 20px !important;
+            flex: 0 0 20px;
+          }
+
+          [data-menu-toolbar] button img {
+            width: 40px !important;
+            height: 40px !important;
+            max-width: 40px !important;
+            max-height: 40px !important;
+            object-fit: contain !important;
           }
 
           [data-menu-toolbar] button.w-10,
           [data-menu-toolbar] button.rounded-full {
-            width: 46px !important;
-            min-width: 46px !important;
-            height: 46px !important;
+            width: 40px !important;
+            min-width: 40px !important;
+            height: 40px !important;
+            min-height: 40px !important;
             padding: 0 !important;
           }
 
           [data-menu-toolbar] .h-10 {
-            height: 46px !important;
-            min-height: 46px !important;
+            height: 40px !important;
+            min-height: 40px !important;
           }
 
           [data-menu-toolbar] [role="toolbar"] [aria-live] {
@@ -7342,7 +7520,10 @@ export function MushafPage({
           }
 
           [data-menu-toolbar] [aria-label="المزيد من الخيارات"] {
-            min-width: 46px !important;
+            width: 40px !important;
+            min-width: 40px !important;
+            height: 40px !important;
+            min-height: 40px !important;
             font-size: 22px !important;
             padding: 0 !important;
           }
@@ -7380,6 +7561,53 @@ export function MushafPage({
             white-space: nowrap !important;
           }
 
+          /* ── Titres des boutons de la barre secondaire réduite ── */
+          [data-menu-toolbar] button[data-toolbar-labeled="true"] {
+            width: max-content !important;
+            min-width: 48px !important;
+            height: 58px !important;
+            min-height: 58px !important;
+            padding: 0 2px !important;
+            display: inline-flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 0 !important;
+          }
+
+          [data-menu-toolbar] button[data-toolbar-labeled="true"] img {
+            width: 40px !important;
+            height: 40px !important;
+            min-width: 40px !important;
+            min-height: 40px !important;
+            max-width: 40px !important;
+            max-height: 40px !important;
+            object-fit: contain !important;
+            flex: 0 0 40px !important;
+          }
+
+          [data-menu-toolbar] [data-toolbar-label] {
+            display: block;
+            max-width: 110px;
+            font-size: 13px;
+            line-height: 16px;
+            font-weight: 500;
+            text-align: center;
+            white-space: nowrap;
+          }
+
+          [data-expanded="true"] [data-menu-toolbar] button[data-toolbar-labeled="true"] {
+            width: 40px !important;
+            min-width: 40px !important;
+            height: 40px !important;
+            min-height: 40px !important;
+            padding: 0 !important;
+          }
+
+          [data-expanded="true"] [data-menu-toolbar] [data-toolbar-label] {
+            display: none !important;
+          }
+
           /* ── Masquer uniquement l'icône du compte ── */
           [role="button"][aria-label="فتح لوحة الحساب"] > svg:first-child {
             display: none !important;
@@ -7396,7 +7624,7 @@ export function MushafPage({
           [data-mode-picker] .flex-wrap,
           [data-mode-picker] [role="menu"] {
             display: grid !important;
-            grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+            grid-template-columns: repeat(auto-fit, 64px) !important;
             gap: .5rem;
           }
           [data-mode-picker] button {
@@ -7461,11 +7689,11 @@ export function MushafPage({
           >
             <span className="pointer-events-none absolute start-3 text-xs font-semibold text-[var(--muted-foreground)]">
               {menuView === "modes"
-                ? "اختيار الوضع"
+                ? "اختيار النشاط"
                 : menuView === "details"
-                  ? "خيارات الوضع"
+                  ? "خيارات النشاط"
                   : menuView === "both"
-                    ? "الوضع والخيارات"
+                    ? "النشاط والخيارات"
                     : "أدوات"}
             </span>
             <div className="pointer-events-none h-1.5 w-12 rounded-full bg-[var(--muted-foreground)] opacity-60" />
@@ -7507,7 +7735,19 @@ export function MushafPage({
                     SECONDARY_MODES.find((mode) => mode.id === secondaryMode)
                       ?.label
                   }
-                  className="rounded-lg border border-[var(--jannah-green)] bg-[var(--jannah-green)] px-2 py-1.5 text-xs text-white"
+                  style={{
+                    width: 72,
+                    height: 72,
+                    minWidth: 72,
+                    minHeight: 72,
+                    padding: 0,
+                    border: 0,
+                    borderRadius: 0,
+                    background: "transparent",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
                   aria-expanded={modePickerOpen}
                   aria-haspopup="menu"
                   onClick={() => {
@@ -7515,20 +7755,23 @@ export function MushafPage({
                     setReciterPickerOpen(false);
                   }}
                 >
-                  {
-                    SECONDARY_MODES.find((mode) => mode.id === secondaryMode)
-                      ?.icon
-                  }
-                  
+                  <img
+                    src={MODE_BUTTON_IMAGES[secondaryMode]}
+                    alt=""
+                    aria-hidden="true"
+                    width={72}
+                    height={72}
+                    style={{
+                      width: 72,
+                      height: 72,
+                      objectFit: "contain",
+                    }}
+                  />
                 </button>
 
-                <button
+                <button data-toolbar-labeled="true"
                   type="button"
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${
-                    listeningAyahsHidden
-                      ? "bg-[var(--foreground)] text-[var(--background)]"
-                      : ""
-                  }`}
+                  className="flex h-22 w-22 shrink-0 items-center justify-center"
                   aria-label={
                     listeningAyahsHidden
                       ? "إظهار آيات الصفحة"
@@ -7542,26 +7785,16 @@ export function MushafPage({
                   aria-pressed={listeningAyahsHidden}
                   onClick={toggleGlobalTextVisibility}
                 >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    className="h-5 w-5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" />
-                    {!listeningAyahsHidden && (
-                      <circle cx="12" cy="12" r="3" />
-                    )}
-                    {listeningAyahsHidden && <path d="M3 3l18 18" />}
-                  </svg>
-                </button>
+                  <img
+              src={listeningAyahsHidden ? "/icons/boutons/cacher.png" : "/icons/boutons/afficher.png"}
+              alt=""
+              aria-hidden="true"
+              className="h-20 w-20 object-contain"
+            />
+                  <span data-toolbar-label>{listeningAyahsHidden ? "إظهار" : "إخفاء"}</span>
+</button>
 
-                {activeTarteelMode === null &&
-                  QURAN_ACTIVITY_MODES.has(secondaryMode) &&
+                {QURAN_ACTIVITY_MODES.has(secondaryMode) &&
                   secondaryMode !== "listening" && (
                     <MushafSilentTrackingControl
                       key={`${mushafId}.${riwayaId}`}
@@ -7587,17 +7820,13 @@ export function MushafPage({
 
               {secondaryMode !== "listening" && (
                 <>
-                  <button
+                  <button data-toolbar-labeled="true"
                     type="button"
                     data-tarteel-quick-mode="tarteel1"
                     aria-label="Tarteel 1"
                     title="Tarteel 1"
                     aria-pressed={activeTarteelMode === "tarteel1"}
-                    className={
-                      activeTarteelMode === "tarteel1"
-                        ? "rounded-lg border border-[var(--jannah-green)] bg-[var(--jannah-green)] px-2 py-2 text-xs text-white"
-                        : "rounded-lg border px-2 py-2 text-xs"
-                    }
+                    className="flex h-[72px] w-[72px] shrink-0 items-center justify-center border-0 bg-transparent p-0"
                     onClick={() => {
                       selectSecondaryMode("tarteel1");
                       setMoreMenuOpen(false);
@@ -7605,20 +7834,29 @@ export function MushafPage({
                       setReciterPickerOpen(false);
                     }}
                   >
-                    🎙️ ترتيل ١
-                  </button>
+                    <img
+                      src="/icons/boutons/tarteel1.png"
+                      alt=""
+                      aria-hidden="true"
+                      width={72}
+                      height={72}
+                      className="h-[72px] w-[72px] object-contain"
+                    />
+                    <span data-toolbar-label>ترتيل سريع</span>
+</button>
 
-                  <button
+                  <div
+                    id="irtaki-tarteel-inline-slot-tarteel1"
+                    style={{ display: "contents" }}
+                  />
+
+                  <button data-toolbar-labeled="true"
                     type="button"
                     data-tarteel-quick-mode="tarteel2"
                     aria-label="Tarteel 2"
                     title="Tarteel 2"
                     aria-pressed={activeTarteelMode === "tarteel2"}
-                    className={
-                      activeTarteelMode === "tarteel2"
-                        ? "rounded-lg border border-[var(--jannah-green)] bg-[var(--jannah-green)] px-2 py-2 text-xs text-white"
-                        : "rounded-lg border px-2 py-2 text-xs"
-                    }
+                    className="flex h-[72px] w-[72px] shrink-0 items-center justify-center border-0 bg-transparent p-0"
                     onClick={() => {
                       selectSecondaryMode("tarteel2");
                       setMoreMenuOpen(false);
@@ -7626,10 +7864,25 @@ export function MushafPage({
                       setReciterPickerOpen(false);
                     }}
                   >
-                    🗣️ ترتيل ٢
-                  </button>
+                    <img
+                      src="/icons/boutons/tarteel2.png"
+                      alt=""
+                      aria-hidden="true"
+                      width={72}
+                      height={72}
+                      className="h-[72px] w-[72px] object-contain"
+                    />
+                    <span data-toolbar-label>ترتيل محكم</span>
+</button>
+
+                  <div
+                    id="irtaki-tarteel-inline-slot-tarteel2"
+                    style={{ display: "contents" }}
+                  />
                 </>
               )}
+
+
                 {secondaryMode === "listening" && (
                   <>
                     <button
@@ -7784,8 +8037,11 @@ export function MushafPage({
                   </>
                 )}
 
-                {secondaryMode === "recitation" &&
-                  renderTilawaMainButton("التسجيل")}
+                {secondaryMode === "recitation" && (
+                  <div className="hidden">
+                    {renderTilawaMainButton("التسجيل")}
+                  </div>
+                )}
 
                 <div
                   id="irtaki-tilawa-toolbar-slot"
@@ -7797,7 +8053,7 @@ export function MushafPage({
                 {secondaryMode === "recitation" && (
                   <button
                     type="button"
-                    className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
+                    className="hidden rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
                     aria-label="تشغيل المرجع"
                     aria-pressed={isPlaying}
                     title={isPlaying ? "إيقاف المرجع" : "تشغيل المرجع"}
@@ -7810,7 +8066,7 @@ export function MushafPage({
                 {secondaryMode === "recitation" && (
                   <button
                     type="button"
-                    className="min-h-10 rounded-lg border px-3 py-2 text-sm"
+                    className="hidden min-h-10 rounded-lg border px-3 py-2 text-sm"
                     aria-label={
                       listeningAyahsHidden
                         ? "إظهار نص الآيات"
@@ -7830,108 +8086,8 @@ export function MushafPage({
                   </button>
                 )}
 
-                {secondaryMode === "memorization" && (
-                  <>
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label="إظهار وإخفاء"
-                      onClick={toggleGlobalTextVisibility}
-                    >
-                      👁
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label="السابق"
-                      onClick={() => navigateAyah(-1)}
-                    >
-                      ⏮
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label="التالي"
-                      onClick={() => navigateAyah(1)}
-                    >
-                      ⏭
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label="استماع"
-                      onClick={togglePlayback}
-                    >
-                      {isPlaying ? <MushafIcon name="pause" size={18} /> : <MushafIcon name="play" size={18} />}
-                    </button>
-                  </>
-                )}
 
-                {secondaryMode === "review" && (
-                  <>
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label="مستوى المراجعة"
-                      onClick={() => showSecondaryMessage("مستوى المراجعة")}
-                    >
-                      <MushafIcon name="star" size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label="تمييز"
-                      onClick={() => showSecondaryMessage("تمييز")}
-                    >
-                      🖍️
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label="إظهار وإخفاء"
-                      onClick={toggleGlobalTextVisibility}
-                    >
-                      👁
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label="استماع"
-                      onClick={togglePlayback}
-                    >
-                      {isPlaying ? <MushafIcon name="pause" size={18} /> : <MushafIcon name="play" size={18} />}
-                    </button>
-                  </>
-                )}
 
-                {secondaryMode === "tadabbur" && (
-                  <>
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label="تمييز"
-                      onClick={() => showSecondaryMessage("تمييز")}
-                    >
-                      🖍️
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label="اللون"
-                      onClick={() => showSecondaryMessage("اختيار اللون")}
-                    >
-                      <MushafIcon name="palette" size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label="ملاحظة"
-                      onClick={() => showSecondaryMessage("إضافة ملاحظة")}
-                    >
-                      📝
-                    </button>
-                  </>
-                )}
 
                 {secondaryMode === "progress" && <></>}
 
@@ -7961,7 +8117,7 @@ export function MushafPage({
                           aria-checked={visible}
                           aria-pressed={visible}
                           aria-label={`${item.label}: ${visible ? "إخفاء التعديلات" : "إظهار التعديلات"}`}
-                          title={`${item.label}: ${visible ? "إخفاء تعديلات الوضع" : "إظهار تعديلات الوضع"}`}
+                          title={`${item.label}: ${visible ? "إخفاء تعديلات النشاط" : "إظهار تعديلات النشاط"}`}
                           className={
                             visible
                               ? "shrink-0 rounded-lg border bg-[var(--foreground)] px-2 py-2 text-sm text-[var(--background)]"
@@ -7994,20 +8150,42 @@ export function MushafPage({
                       const enabled = !previewingOriginal;
 
                       return (
-                        <button
+                        <button data-toolbar-labeled="true"
                           key={option.id}
                           type="button"
                           aria-label={`اختصار سريع: ${option.label}`}
                           title={`${option.label}: ${previewingOriginal ? "الأصل معروض" : "عرض الأصل"}`}
                           aria-pressed={previewingOriginal}
                           className={
-                            enabled
-                              ? "rounded-lg border bg-[var(--foreground)] px-2 py-2 text-sm text-[var(--background)]"
-                              : "rounded-lg border px-2 py-2 text-sm"
+                            option.id === "highlight" || option.id === "colors" || option.id === "underline"
+                              ? "flex h-22 w-22 shrink-0 items-center justify-center border-0 bg-transparent p-0 shadow-none"
+                              : enabled
+                                ? "rounded-lg border bg-[var(--foreground)] px-2 py-2 text-sm text-[var(--background)]"
+                                : "rounded-lg border px-2 py-2 text-sm"
                           }
                           onClick={() => toggleOriginalPreview(option.id)}
                         >
-                          <MushafIcon name={emojiToIconName(option.icon)} size={14} /> {option.label}
+                          {option.id === "highlight" ? (
+                            <img
+                              src={enabled ? "/icons/boutons/tadlil-on.png" : "/icons/boutons/tadlil-off.png"}
+                              alt=""
+                              aria-hidden="true"
+                              className="h-20 w-20 object-contain"
+                            />
+                          ) : option.id === "colors" || option.id === "underline" ? (
+                            <img
+                              src={
+                                option.id === "colors"
+                                  ? enabled ? "/icons/boutons/talwin-on.png" : "/icons/boutons/talwin-off.png"
+                                  : enabled ? "/icons/boutons/tastir-on.png" : "/icons/boutons/tastir-off.png"
+                              }
+                              alt=""
+                              aria-hidden="true"
+                              className="h-20 w-20 object-contain"
+                            />
+                          ) : (
+                            <MushafIcon name={emojiToIconName(option.icon)} size={14} />
+                          )} {option.id === "highlight" || option.id === "colors" || option.id === "underline" ? (<span data-toolbar-label>{option.label}</span>) : option.label}
                         </button>
                       );
                     })}
@@ -8051,10 +8229,6 @@ export function MushafPage({
                   </div>
                 )}
 
-                <div
-                id="irtaki-tarteel-inline-slot"
-                style={{ display: "contents" }}
-              />
               <button
                   type="button"
                   className={
@@ -8071,7 +8245,14 @@ export function MushafPage({
                     setReciterPickerOpen(false);
                   }}
                 >
-                  ⋮
+                  <img
+                    src="/icons/boutons/detail.png"
+                    alt=""
+                    aria-hidden="true"
+                    width={40}
+                    height={40}
+                    className="h-10 w-10 object-contain"
+                  />
                 </button>
               </div>
 
@@ -8623,109 +8804,10 @@ export function MushafPage({
                 </>
               )}
 
-              {moreMenuOpen &&
-                secondaryMode !== "listening" &&
-                secondaryMode !== "recitation" &&
-                secondaryMode !== "tarteel1" &&
-                secondaryMode !== "tarteel2" && (
-                  <div
-                    className="flex max-h-[75dvh] min-w-[min(92vw,42rem)] flex-col gap-3 overflow-y-auto overscroll-contain border-t border-[var(--border)] pt-3"
-                    role="menu"
-                    aria-label="خيارات العرض والتعليقات"
-                  >
-                    <div className="text-center text-sm font-semibold">
-                      خيارات العرض والتعليقات
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {[
-                        { id: "notes", label: "ملاحظات", icon: "📝" },
-                        { id: "colors", label: "تلوين", icon: "🎨" },
-                        { id: "underline", label: "التسطير", icon: "〰️" },
-                        { id: "visibility", label: "إظهار وإخفاء", icon: "👁️" },
-                        {
-                          id: "ayahMarkers",
-                          label: "علامات الآيات",
-                          icon: "۞",
-                        },
-                        {
-                          id: "personalMarkers",
-                          label: "العلامات الشخصية",
-                          icon: "📌",
-                        },
-                        { id: "comments", label: "التعليقات", icon: "💬" },
-                        { id: "highlight", label: "التظليل", icon: "🖍️" },
-                        {
-                          id: "marginNotes",
-                          label: "ملاحظات الهامش",
-                          icon: "📒",
-                        },
-                      ].map((option) => {
-                        const key = `${secondaryMode}:${option.id}`;
-                        const previewingOriginal =
-                          option.id !== "visibility" &&
-                          previewOriginalOptions[key] === true;
-                        const enabled =
-                          option.id === "visibility"
-                            ? showAllTextByMode[secondaryMode] === true
-                            : annotationOptions[key] !== false;
-
-                        return (
-                          <button
-                            key={option.id}
-                            type="button"
-                            role="menuitemcheckbox"
-                            aria-checked={enabled}
-                            aria-pressed={
-                              option.id === "visibility"
-                                ? enabled
-                                : previewingOriginal
-                            }
-                            className={
-                              enabled
-                                ? "flex items-center justify-between gap-2 rounded-lg border bg-[var(--foreground)] px-3 py-2 text-sm text-[var(--background)]"
-                                : "flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm"
-                            }
-                            onClick={() => {
-                              if (option.id === "visibility") {
-                                toggleGlobalTextVisibility();
-                              } else {
-                                toggleOriginalPreview(option.id);
-                              }
-                            }}
-                          >
-                            <span>
-                              <MushafIcon name={emojiToIconName(option.icon)} size={14} /> {option.label}
-                            </span>
-                            <span className="text-xs">
-                              {option.id === "visibility"
-                                ? enabled
-                                  ? "استعادة الإخفاء السابق"
-                                  : "إظهار الكل مؤقتاً"
-                                : previewingOriginal
-                                  ? "الأصل معروض"
-                                  : "عرض الأصل"}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs"
-                      onClick={() => void openAnnotations(selectedAyahId)}
-                    >
-                      📝 فتح وإضافة ملاحظة للآية المحددة
-                    </button>
-                  </div>
-                )}
-
-              {moreMenuOpen &&
-                (secondaryMode === "tarteel1" || secondaryMode === "tarteel2") && (
+              {moreMenuOpen && secondaryMode === "tartil" && (
                   <MushafTarteelDetails
-                    key={`${secondaryMode}-${riwayaId}`}
-                    mode={secondaryMode}
+                    key={`tartil-${riwayaId}`}
+                    mode="tartil"
                     mushafId={mushafId}
                     riwayaId={riwayaId}
                     readPreference={getMushafStorageItem}
@@ -9018,24 +9100,69 @@ export function MushafPage({
               {modePickerOpen && (
                 <div data-mode-picker className="space-y-3 border-t border-[var(--border)] pt-3">
                   <div
-                    className="grid grid-cols-2 justify-center gap-2 sm:grid-cols-5"
+                    className="grid justify-center"
+                    style={{
+                      gridTemplateColumns: "repeat(auto-fit, 64px)",
+                      gap: "4px",
+                      justifyContent: "center",
+                    }}
                     role="menu"
                     aria-label="أنشطة القرآن"
                   >
-                    {SECONDARY_MODES.slice(0, 12).map((mode) => (
+                    {SECONDARY_MODES
+                      .slice(0, 12)
+                      .filter(
+                        (mode) =>
+                          mode.id !== "tarteel1" &&
+                          mode.id !== "tarteel2"
+                      )
+                      .map((mode) => (
                       <button
                         key={mode.id}
                         type="button"
                         role="menuitemradio"
+                        aria-label={mode.label}
+                        title={mode.label}
                         aria-checked={secondaryMode === mode.id}
-                        className={
-                          secondaryMode === mode.id
-                            ? "rounded-lg border bg-[var(--foreground)] px-3 py-2 text-sm text-[var(--background)]"
-                            : "rounded-lg border px-3 py-2 text-sm"
-                        }
+                        className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--jannah-green)]"
+                        style={{
+                          width: 64,
+                          height: 60,
+                          minWidth: 64,
+                          minHeight: 60,
+                          padding: 0,
+                          border: 0,
+                          borderRadius: 4,
+                          background: "transparent",
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: 1,
+                          outline: secondaryMode === mode.id
+                            ? "2px solid var(--jannah-green)"
+                            : "none",
+                        }}
                         onClick={() => selectSecondaryMode(mode.id)}
                       >
-                        <MushafIcon name={emojiToIconName(mode.icon)} size={14} /> {mode.label}
+                        <img
+                          src={MODE_BUTTON_IMAGES[mode.id]}
+                          alt=""
+                          aria-hidden="true"
+                          width={40}
+                          height={40}
+                          style={{
+                            width: 40,
+                            height: 40,
+                            objectFit: "contain",
+                          }}
+                        />
+                        <span
+                          className="block text-center text-[10px] leading-3 whitespace-nowrap"
+                          dir="auto"
+                        >
+                          {mode.label}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -9090,7 +9217,7 @@ export function MushafPage({
               )}
 
               <div className="text-center text-xs text-[var(--muted)]" data-mode-note>
-                تغيير الوضع يحافظ على الصفحة والتحديد والسياق الحالي.
+                تغيير النشاط يحافظ على الصفحة والتحديد والسياق الحالي.
               </div>
             </div>
         </div>

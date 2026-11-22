@@ -46,6 +46,11 @@ describe("getActivityHistory", () => {
         pageNumber: 1,
         occurredAt: "2026-10-26T11:30:00.000Z",
         startedAt: "2026-10-26T11:00:00.000Z",
+        riwayaId: null,
+        tariqId: null,
+        riwayaShortName: null,
+        riwayaFullName: null,
+        tariqName: null,
       },
     ]);
   });

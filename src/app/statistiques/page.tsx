@@ -891,7 +891,7 @@ export default function StatisticsPage() {
               <section className="grid min-w-0 gap-4 lg:grid-cols-2">
                 <article className="min-w-0 rounded-2xl border border-[var(--border)] p-4 sm:p-5">
                   <h2 className="font-bold">
-                    توزيع الأنشطة حسب الوضع
+                    توزيع الأنشطة حسب النشاط
                   </h2>
                   <p className="mt-1 text-xs text-[var(--muted)]">
                     عدد الجلسات المسجلة لكل وضع تعلم.

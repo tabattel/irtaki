@@ -15,7 +15,9 @@ export type TrackedActivityAction =
   | "tathbit"
   | "qiraa"
   | "khatma"
-  | "tahajjud";
+  | "tahajjud"
+  | "tarteel1"
+  | "tarteel2";
 
 export class ActivityAyahTraceRepository {
   async findUnknownAyahIds(ayahIds: number[]): Promise<number[]> {

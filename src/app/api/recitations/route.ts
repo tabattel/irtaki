@@ -179,7 +179,14 @@ export async function POST(request: Request) {
       process.env.RECITATION_STORAGE_DIR ??
         path.resolve(process.cwd(), "../irtaki-data/recitations"),
     );
-    await mkdir(storageRoot, { recursive: true });
+    const modeDirectory =
+      modeValue === "tarteel1" ? "tarteel-1" : "tarteel-2";
+    const recitationDirectory = path.join(
+      storageRoot,
+      modeDirectory,
+      `riwaya-${riwayaId}`,
+    );
+    await mkdir(recitationDirectory, { recursive: true });
     const namingAyahs = await prisma.ayah.findMany({
       where: { id: { in: ayahIds } },
       select: { surahNumber: true, number: true },
@@ -200,7 +207,7 @@ export async function POST(request: Request) {
     const ayahCountCode = String(namingAyahs.length).padStart(3, "0");
     const filename =
       `${ayahCode}-${ayahCountCode}-${comparison.grade}-${qiraatCode}-tarteel${safeTarteelId}.${extension}`;
-    savedPath = path.join(storageRoot, filename);
+    savedPath = path.join(recitationDirectory, filename);
 
     const bytes = Buffer.from(await audioValue.arrayBuffer());
     const sha256 = createHash("sha256").update(bytes).digest("hex");
