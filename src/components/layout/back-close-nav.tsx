@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { href: "/objectifs", label: "الأهداف", icon: "🎯" },
   { href: "/statistiques", label: "الإحصائيات", icon: "📊" },
   { href: "/historique", label: "السجل", icon: "📅" },
+  { href: "/suivis", label: "إنجازاتي", icon: "📋" },
 ] as const;
 
 const ACTIVE_LEARNER_KEY = "irtaki.activeLearnerId";
@@ -132,20 +133,7 @@ export function BackCloseNav() {
       </nav>
 
       <div className="flex flex-nowrap items-center gap-2">
-        {!loading && learners.length > 0 ? (
-          <select
-            value={currentId}
-            onChange={(event) => changeLearner(event.target.value)}
-            aria-label="اختيار المستخدم"
-            className="min-h-11 w-32 shrink-0 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 text-sm font-semibold leading-none text-[var(--foreground)]"
-          >
-            {learners.map((learner) => (
-              <option key={learner.id} value={learner.id}>
-                {displayName(learner)}
-              </option>
-            ))}
-          </select>
-        ) : null}
+
 
         <button
           type="button"
