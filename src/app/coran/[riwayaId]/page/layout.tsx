@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 
 import { MushafPage } from "@/components/quran/mushaf/mushaf-page";
+import { WarshMushafPage } from "@/components/quran/mushaf/warsh-mushaf-page";
 
 export default function MushafPersistentLayout({
   children,
@@ -36,6 +37,33 @@ export default function MushafPersistentLayout({
         <Link href="/coran/10/page/1" className="underline">
           العودة إلى الصفحة الأولى
         </Link>
+        {children}
+      </div>
+    );
+  }
+
+  if (riwayaId === 2) {
+    if (pageNumber > 604) {
+      return (
+        <div
+          className="mx-auto max-w-3xl rounded-xl border border-[var(--border)] p-8 text-center"
+          dir="rtl"
+        >
+          <h1 className="mb-3 text-xl font-bold">رقم الصفحة غير صالح</h1>
+          <p className="mb-4 text-[var(--muted)]">
+            رقم الصفحة يجب أن يكون بين 1 و604.
+          </p>
+          <Link href="/coran/2/page/1" className="underline">
+            العودة إلى الصفحة الأولى
+          </Link>
+          {children}
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-6">
+        <WarshMushafPage pageNumber={pageNumber} />
         {children}
       </div>
     );
