@@ -34,6 +34,8 @@ type Props = {
   getLearnerId: () => string | null;
   readPreference: PreferenceReader;
   writePreference: PreferenceWriter;
+  isExpanded: boolean;
+  onExpandedChange: (expanded: boolean) => void;
 };
 
 type SessionStatus = "running" | "paused" | "stopped";
@@ -253,15 +255,17 @@ export function MushafSilentTrackingControl({
   getLearnerId,
   readPreference,
   writePreference,
+  isExpanded,
+  onExpandedChange,
 }: Props) {
   const learnerId = getLearnerId();
 
+  // Chaque Nachat possède sa propre session silencieuse.
   const storageKey =
-    `irtaki.mushaf.silent-session.v1.${mushafId}.${riwayaId}.${learnerId ?? "anonymous"}`;
+    `irtaki.mushaf.silent-session.v1.${mode}.${mushafId}.${riwayaId}.${learnerId ?? "anonymous"}`;
 
   const [session, setSession] = useState<SilentSession | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
-  const [expanded, setExpanded] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [now, setNow] = useState(0);
 
@@ -363,7 +367,7 @@ export function MushafSilentTrackingControl({
 
           if (restored) {
             setSession(restored);
-            setExpanded(true);
+            onExpandedChange(true);
 
             if (restored.status === "stopped") {
               setStartSurah(String(restored.startSurah));
@@ -576,7 +580,7 @@ export function MushafSilentTrackingControl({
       setStartAyahPreview(firstAyahPreview);
 
       persistSession(next);
-      setExpanded(true);
+      onExpandedChange(true);
       return;
     }
 
@@ -903,7 +907,7 @@ export function MushafSilentTrackingControl({
 
       persistSession(null);
       setDialogOpen(false);
-      setExpanded(false);
+      onExpandedChange(false);
       setMessage("تم تسجيل النشاط الصامت");
     } catch (saveError) {
       setError(
@@ -927,35 +931,9 @@ export function MushafSilentTrackingControl({
 
   return (
     <>
-      <button data-toolbar-labeled="true"
-        type="button"
-        data-silent-tracking-opener
-        aria-label="صامت"
-        title="صامت"
-        aria-pressed={expanded}
-        disabled={!sessionReady}
-        onClick={() => {
-          setExpanded((current) => !current);
-          setError(null);
-        }}
-        className="flex flex-col items-center justify-center gap-0 p-0 border-0 bg-transparent"
-      >
-        <img
-          src="/icons/boutons/silence.png"
-          alt=""
-          aria-hidden="true"
-          width={40}
-          height={40}
-          style={{
-            width: 40,
-            height: 40,
-            objectFit: "contain",
-          }}
-        />
-      <span data-toolbar-label>صامت</span>
-  </button>
+      
 
-      {expanded && (
+      {isExpanded && (
         <div
           dir="rtl"
           data-silent-tracking-controls

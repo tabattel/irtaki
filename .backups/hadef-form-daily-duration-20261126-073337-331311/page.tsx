@@ -1,0 +1,998 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
+
+type HadefTargetSummary = {
+  scope?: string;
+  _count?: {
+    ayahs?: number;
+  };
+};
+
+type HadefItem = {
+  id: string;
+  title: string;
+  description?: string | null;
+  nachat?: string | null;
+  status?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  targets?: HadefTargetSummary[] | null;
+};
+
+
+type HadefTargetScope =
+  | "quran"
+  | "surah"
+  | "surah_range"
+  | "juz"
+  | "hizb"
+  | "nisf"
+  | "roboa"
+  | "page"
+  | "page_range"
+  | "ayah"
+  | "ayah_range";
+
+type HadefAdaa = "silence" | "tarteel2" | "tarteel1";
+
+type HadefCatalogAyah = {
+  id: number;
+  surahNumber: number;
+  pageNumber: number;
+  juz: number;
+  hizb: number;
+};
+
+const TARGET_SCOPE_OPTIONS: Array<{
+  value: HadefTargetScope;
+  label: string;
+}> = [
+  { value: "quran", label: "القرآن كاملاً" },
+  { value: "surah", label: "سورة واحدة" },
+  { value: "surah_range", label: "مجموعة سور" },
+  { value: "juz", label: "جزء" },
+  { value: "hizb", label: "حزب" },
+  { value: "nisf", label: "نصف حزب" },
+  { value: "roboa", label: "ربع حزب" },
+  { value: "page", label: "صفحة" },
+  { value: "page_range", label: "مجموعة صفحات" },
+  { value: "ayah", label: "آية واحدة (بالرقم العام)" },
+  { value: "ayah_range", label: "مجموعة آيات (بالرقم العام)" },
+];
+
+const TARGET_SCOPE_LIMITS: Record<HadefTargetScope, number> = {
+  quran: 0,
+  surah: 114,
+  surah_range: 114,
+  juz: 30,
+  hizb: 60,
+  nisf: 120,
+  roboa: 240,
+  page: 604,
+  page_range: 604,
+  ayah: 6236,
+  ayah_range: 6236,
+};
+
+const TARGET_START_LABELS: Record<HadefTargetScope, string> = {
+  quran: "",
+  surah: "رقم السورة",
+  surah_range: "بداية السور",
+  juz: "رقم الجزء",
+  hizb: "رقم الحزب",
+  nisf: "رقم نصف الحزب",
+  roboa: "رقم الربع",
+  page: "رقم الصفحة",
+  page_range: "بداية الصفحات",
+  ayah: "رقم الآية العام",
+  ayah_range: "رقم الآية الأولى",
+};
+
+const ADAA_LABELS: Record<HadefAdaa, string> = {
+  silence: "صمت",
+  tarteel2: "ترتيل محكم",
+  tarteel1: "ترتيل سريع",
+};
+
+function parseHadefCatalogAyah(
+  value: unknown,
+): HadefCatalogAyah | null {
+  if (!isRecord(value)) return null;
+
+  if (
+    typeof value.id !== "number" ||
+    !Number.isSafeInteger(value.id) ||
+    value.id < 1 ||
+    typeof value.surahNumber !== "number" ||
+    !Number.isInteger(value.surahNumber) ||
+    value.surahNumber < 1 ||
+    value.surahNumber > 114 ||
+    typeof value.pageNumber !== "number" ||
+    !Number.isInteger(value.pageNumber) ||
+    value.pageNumber < 1 ||
+    value.pageNumber > 604 ||
+    typeof value.juz !== "number" ||
+    !Number.isInteger(value.juz) ||
+    value.juz < 1 ||
+    value.juz > 30 ||
+    typeof value.hizb !== "number" ||
+    !Number.isInteger(value.hizb) ||
+    value.hizb < 1 ||
+    value.hizb > 240
+  ) {
+    return null;
+  }
+
+  return {
+    id: value.id,
+    surahNumber: value.surahNumber,
+    pageNumber: value.pageNumber,
+    juz: value.juz,
+    hizb: value.hizb,
+  };
+}
+
+function getHadefTargetAyahIds(
+  catalog: HadefCatalogAyah[],
+  scope: HadefTargetScope,
+  start: number | null,
+  end: number | null,
+): number[] {
+  return catalog
+    .filter((ayah) => {
+      switch (scope) {
+        case "quran":
+          return true;
+        case "surah":
+          return ayah.surahNumber === start;
+        case "surah_range":
+          return ayah.surahNumber >= start! && ayah.surahNumber <= end!;
+        case "juz":
+          return ayah.juz === start;
+        case "hizb":
+          return (
+            ayah.hizb >= (start! - 1) * 4 + 1 &&
+            ayah.hizb <= start! * 4
+          );
+        case "nisf":
+          return (
+            ayah.hizb >= (start! - 1) * 2 + 1 &&
+            ayah.hizb <= start! * 2
+          );
+        case "roboa":
+          return ayah.hizb === start;
+        case "page":
+          return ayah.pageNumber === start;
+        case "page_range":
+          return ayah.pageNumber >= start! && ayah.pageNumber <= end!;
+        case "ayah":
+          return ayah.id === start;
+        case "ayah_range":
+          return ayah.id >= start! && ayah.id <= end!;
+      }
+    })
+    .map((ayah) => ayah.id)
+    .sort((a, b) => a - b);
+}
+
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value)
+  );
+}
+
+function isHadef(value: unknown): value is HadefItem {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.title === "string"
+  );
+}
+
+const NACHAT_LABELS: Record<string, string> = {
+  qiraa: "القراءة",
+  listen: "الاستماع",
+  tartil: "الترتيل",
+  talkin: "التلقين",
+  memorize: "الحفظ",
+  tathbit: "التثبيت",
+  revise: "المراجعة",
+  tadabbur: "التدبر",
+  khatma: "الختمة",
+  tahajjud: "التهجد",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  draft: "مسودة",
+  active: "نشط",
+  paused: "متوقف مؤقتًا",
+  completed: "مكتمل",
+  cancelled: "ملغى",
+  archived: "مؤرشف",
+};
+
+const ERROR_LABELS: Record<string, string> = {
+  UNAUTHORIZED: "يرجى تسجيل الدخول أولاً.",
+  LEARNER_NOT_FOUND: "المستخدم الحالي غير موجود أو لا تملك صلاحية الوصول إليه.",
+  LEARNER_ID_REQUIRED: "يرجى اختيار المستخدم الحالي من قائمة الحساب.",
+  INTERNAL_SERVER_ERROR: "تعذر تحميل الأهداف بسبب خطأ في الخادم.",
+};
+
+function formatDate(value?: string | null): string | null {
+  if (!value) return null;
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+
+  return new Intl.DateTimeFormat("ar", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(date);
+}
+
+function getTargetAyahCount(hadef: HadefItem): number {
+  return (hadef.targets ?? []).reduce(
+    (total, target) => total + (target._count?.ayahs ?? 0),
+    0,
+  );
+}
+
+export default function HadefsPage() {
+  const [learnerId, setLearnerId] = useState<string | null>(null);
+  const [hadefs, setHadefs] = useState<HadefItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadVersion, setReloadVersion] = useState(0);
+
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+
+  const [createTitle, setCreateTitle] = useState("");
+  const [createDescription, setCreateDescription] = useState("");
+  const [createNachat, setCreateNachat] =
+    useState<keyof typeof NACHAT_LABELS>("memorize");
+  const [createAdaa, setCreateAdaa] = useState<HadefAdaa | "">("");
+  const [createAllowRepeatedContent, setCreateAllowRepeatedContent] =
+    useState(false);
+  const [createStartDate, setCreateStartDate] = useState("");
+  const [createEndDate, setCreateEndDate] = useState("");
+
+  const [createTargetScope, setCreateTargetScope] =
+    useState<HadefTargetScope>("surah");
+  const [createTargetStart, setCreateTargetStart] = useState("1");
+  const [createTargetEnd, setCreateTargetEnd] = useState("1");
+
+  useEffect(() => {
+    function syncLearner() {
+      try {
+        const stored = window.localStorage.getItem("irtaki.activeLearnerId");
+        setLearnerId(stored?.trim() || null);
+      } catch {
+        setLearnerId(null);
+      }
+    }
+
+    syncLearner();
+
+    window.addEventListener("storage", syncLearner);
+    window.addEventListener("irtaki:learner-changed", syncLearner);
+
+    return () => {
+      window.removeEventListener("storage", syncLearner);
+      window.removeEventListener("irtaki:learner-changed", syncLearner);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadHadefs() {
+      setHadefs([]);
+      setError(null);
+
+      if (!learnerId) {
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const query = new URLSearchParams({ learnerId });
+
+        const response = await fetch(`/api/hadefs?${query.toString()}`, {
+          method: "GET",
+          cache: "no-store",
+          credentials: "include",
+        });
+
+        const payload: unknown = await response.json().catch(() => null);
+
+        if (!response.ok) {
+          const code =
+            isRecord(payload) && typeof payload.error === "string"
+              ? payload.error
+              : "INTERNAL_SERVER_ERROR";
+
+          throw new Error(
+            ERROR_LABELS[code] ?? "تعذر تحميل الأهداف.",
+          );
+        }
+
+        const items =
+          isRecord(payload) && Array.isArray(payload.hadefs)
+            ? payload.hadefs.filter(isHadef)
+            : [];
+
+        if (!cancelled) {
+          setHadefs(items);
+        }
+      } catch (cause) {
+        if (!cancelled) {
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : "تعذر الاتصال بالخادم.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadHadefs();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [learnerId, reloadVersion]);
+
+  async function handleCreateHadef(
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> {
+    event.preventDefault();
+    setCreateError(null);
+
+    if (!learnerId) {
+      setCreateError("يرجى اختيار المستخدم الحالي أولاً.");
+      return;
+    }
+
+    const title = createTitle.trim();
+
+    if (!title || title.length > 180) {
+      setCreateError("يرجى إدخال عنوان من 1 إلى 180 حرفاً.");
+      return;
+    }
+
+    if (!createStartDate) {
+      setCreateError("يرجى تحديد تاريخ بداية الهدف.");
+      return;
+    }
+
+    if (createEndDate && createEndDate < createStartDate) {
+      setCreateError("تاريخ النهاية يجب ألا يسبق تاريخ البداية.");
+      return;
+    }
+
+    const usesStart = createTargetScope !== "quran";
+    const usesEnd = createTargetScope.endsWith("_range");
+    const maximum = TARGET_SCOPE_LIMITS[createTargetScope];
+
+    let targetStart: number | null = null;
+    let targetEnd: number | null = null;
+
+    if (usesStart) {
+      if (!/^\d+$/.test(createTargetStart.trim())) {
+        setCreateError("يرجى إدخال بداية صحيحة للنطاق المحدد.");
+        return;
+      }
+
+      targetStart = Number(createTargetStart);
+
+      if (
+        !Number.isSafeInteger(targetStart) ||
+        targetStart < 1 ||
+        targetStart > maximum
+      ) {
+        setCreateError(`القيمة يجب أن تكون بين 1 و ${maximum}.`);
+        return;
+      }
+    }
+
+    if (usesEnd) {
+      if (!/^\d+$/.test(createTargetEnd.trim())) {
+        setCreateError("يرجى إدخال نهاية صحيحة للنطاق المحدد.");
+        return;
+      }
+
+      targetEnd = Number(createTargetEnd);
+
+      if (
+        !Number.isSafeInteger(targetEnd) ||
+        targetEnd < 1 ||
+        targetEnd > maximum
+      ) {
+        setCreateError(`القيمة يجب أن تكون بين 1 و ${maximum}.`);
+        return;
+      }
+
+      if (targetStart !== null && targetEnd < targetStart) {
+        setCreateError("بداية النطاق يجب ألا تتجاوز نهايته.");
+        return;
+      }
+    }
+
+    setCreating(true);
+
+    try {
+      const catalogResponse = await fetch("/api/ayahs/catalog", {
+        method: "GET",
+        cache: "no-store",
+        credentials: "include",
+      });
+
+      const catalogPayload: unknown = await catalogResponse
+        .json()
+        .catch(() => null);
+
+      if (!catalogResponse.ok) {
+        throw new Error("تعذر تحميل فهرس الآيات من الخادم.");
+      }
+
+      if (
+        !isRecord(catalogPayload) ||
+        !Array.isArray(catalogPayload.data)
+      ) {
+        throw new Error("صيغة فهرس الآيات غير متوقعة.");
+      }
+
+      const parsedCatalog = catalogPayload.data.map(
+        parseHadefCatalogAyah,
+      );
+
+      if (parsedCatalog.some((ayah) => ayah === null)) {
+        throw new Error(
+          "فهرس الآيات لا يحتوي على جميع البيانات اللازمة لتحديد الهدف.",
+        );
+      }
+
+      const catalog = parsedCatalog
+        .filter(
+          (ayah): ayah is HadefCatalogAyah => ayah !== null,
+        )
+        .sort((a, b) => a.id - b.id);
+
+      const uniqueAyahIds = new Set(catalog.map((ayah) => ayah.id));
+
+      if (catalog.length !== 6236 || uniqueAyahIds.size !== 6236) {
+        throw new Error(
+          "فهرس القرآن غير مكتمل أو يحتوي على آيات مكررة؛ لم يتم إنشاء الهدف.",
+        );
+      }
+
+      const ayahIds = getHadefTargetAyahIds(
+        catalog,
+        createTargetScope,
+        targetStart,
+        targetEnd,
+      );
+
+      if (ayahIds.length === 0 || ayahIds.length > 6236) {
+        throw new Error("النطاق المحدد لا يحتوي على آيات صالحة.");
+      }
+
+      const target: Record<string, unknown> = {
+        scope: createTargetScope,
+        ayahIds,
+      };
+
+      if (targetStart !== null) {
+        target.startValue = String(targetStart);
+      }
+
+      if (targetEnd !== null) {
+        target.endValue = String(targetEnd);
+      }
+
+      const body: Record<string, unknown> = {
+        learnerId,
+        title,
+        nachat: createNachat,
+        allowRepeatedContent: createAllowRepeatedContent,
+        startDate: `${createStartDate}T00:00:00.000Z`,
+        target,
+      };
+
+      if (createDescription.trim()) {
+        body.description = createDescription.trim();
+      }
+
+      if (createAdaa) {
+        body.adaa = createAdaa;
+      }
+
+      if (createEndDate) {
+        body.endDate = `${createEndDate}T00:00:00.000Z`;
+      }
+
+      const response = await fetch("/api/hadefs", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(body),
+      });
+
+      const responsePayload: unknown = await response
+        .json()
+        .catch(() => null);
+
+      if (!response.ok) {
+        const code =
+          isRecord(responsePayload) &&
+          typeof responsePayload.error === "string"
+            ? responsePayload.error
+            : "INTERNAL_SERVER_ERROR";
+
+        const messages: Record<string, string> = {
+          UNAUTHORIZED: "يرجى تسجيل الدخول أولاً.",
+          LEARNER_NOT_FOUND:
+            "المستخدم الحالي غير موجود أو لا تملك صلاحية الوصول إليه.",
+          INVALID_REQUEST: "بيانات الهدف غير مكتملة أو غير صحيحة.",
+          INTERNAL_SERVER_ERROR: "تعذر إنشاء الهدف بسبب خطأ في الخادم.",
+        };
+
+        throw new Error(
+          messages[code] ?? `تعذر إنشاء الهدف: ${code}`,
+        );
+      }
+
+      if (
+        !isRecord(responsePayload) ||
+        !isRecord(responsePayload.hadef) ||
+        typeof responsePayload.hadef.id !== "string"
+      ) {
+        throw new Error("استجابة إنشاء الهدف غير مكتملة.");
+      }
+
+      setCreateTitle("");
+      setCreateDescription("");
+      setCreateNachat("memorize");
+      setCreateAdaa("");
+      setCreateAllowRepeatedContent(false);
+      setCreateStartDate("");
+      setCreateEndDate("");
+      setCreateTargetScope("surah");
+      setCreateTargetStart("1");
+      setCreateTargetEnd("1");
+      setShowCreateForm(false);
+      setReloadVersion((version) => version + 1);
+    } catch (cause) {
+      setCreateError(
+        cause instanceof Error
+          ? cause.message
+          : "تعذر إنشاء الهدف.",
+      );
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  const targetUsesStart = createTargetScope !== "quran";
+  const targetUsesEnd = createTargetScope.endsWith("_range");
+  const targetLimit = TARGET_SCOPE_LIMITS[createTargetScope];
+  const targetValueLabel = TARGET_START_LABELS[createTargetScope];
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6 py-4" dir="rtl">
+      <header className="space-y-2">
+        <p className="text-sm font-semibold text-[var(--jannah-gold)]">
+          IRTAKI
+        </p>
+
+        <h1 className="text-2xl font-bold text-[var(--jannah-green)] sm:text-3xl">
+          أهداف Ahdaf
+        </h1>
+
+        <p className="text-sm leading-7 text-[var(--muted)]">
+          متابعة الأهداف والبرامج المرتبطة بالمستخدم الحالي.
+        </p>
+      </header>
+
+      {learnerId ? (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-bold text-[var(--jannah-green)]">
+              إدارة الأهداف
+            </h2>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCreateError(null);
+                setShowCreateForm((visible) => !visible);
+              }}
+              aria-expanded={showCreateForm}
+              className="min-h-11 rounded-lg bg-[var(--jannah-green)] px-5 py-2 font-semibold text-white transition hover:opacity-90"
+            >
+              {showCreateForm ? "إغلاق نموذج الإنشاء" : "إنشاء هدف جديد"}
+            </button>
+          </div>
+
+          {showCreateForm ? (
+            <form
+              onSubmit={handleCreateHadef}
+              className="space-y-5 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 shadow-sm sm:p-6"
+            >
+              <h3 className="text-lg font-bold text-[var(--jannah-green)]">
+                هدف جديد
+              </h3>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="space-y-2">
+                  <span className="block text-sm font-semibold">
+                    عنوان الهدف
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    maxLength={180}
+                    value={createTitle}
+                    onChange={(event) =>
+                      setCreateTitle(event.currentTarget.value)
+                    }
+                    className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-transparent px-3 py-2"
+                    placeholder="مثال: حفظ سورة البقرة"
+                  />
+                </label>
+
+                <label className="space-y-2">
+                  <span className="block text-sm font-semibold">
+                    النشاط
+                  </span>
+                  <select
+                    required
+                    value={createNachat}
+                    onChange={(event) =>
+                      setCreateNachat(
+                        event.currentTarget.value as keyof typeof NACHAT_LABELS,
+                      )
+                    }
+                    className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2"
+                  >
+                    {Object.entries(NACHAT_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="space-y-2">
+                  <span className="block text-sm font-semibold">
+                    الأداء (اختياري)
+                  </span>
+                  <select
+                    value={createAdaa}
+                    onChange={(event) =>
+                      setCreateAdaa(event.currentTarget.value as HadefAdaa | "")
+                    }
+                    className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2"
+                  >
+                    <option value="">بدون تحديد</option>
+                    {Object.entries(ADAA_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="space-y-2">
+                  <span className="block text-sm font-semibold">
+                    تاريخ البداية
+                  </span>
+                  <input
+                    type="date"
+                    required
+                    value={createStartDate}
+                    onChange={(event) =>
+                      setCreateStartDate(event.currentTarget.value)
+                    }
+                    className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-transparent px-3 py-2"
+                  />
+                </label>
+
+                <label className="space-y-2">
+                  <span className="block text-sm font-semibold">
+                    تاريخ النهاية (اختياري)
+                  </span>
+                  <input
+                    type="date"
+                    min={createStartDate || undefined}
+                    value={createEndDate}
+                    onChange={(event) =>
+                      setCreateEndDate(event.currentTarget.value)
+                    }
+                    className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-transparent px-3 py-2"
+                  />
+                </label>
+
+                <label className="space-y-2 sm:col-span-2">
+                  <span className="block text-sm font-semibold">
+                    وصف الهدف (اختياري)
+                  </span>
+                  <textarea
+                    rows={3}
+                    maxLength={2000}
+                    value={createDescription}
+                    onChange={(event) =>
+                      setCreateDescription(event.currentTarget.value)
+                    }
+                    className="w-full rounded-lg border border-[var(--border)] bg-transparent px-3 py-2"
+                    placeholder="أضف تفاصيل الهدف..."
+                  />
+                </label>
+              </div>
+
+              <div className="space-y-3 rounded-lg border border-[var(--border)] p-4">
+                <h4 className="font-bold text-[var(--jannah-green)]">
+                  نطاق الهدف القرآني
+                </h4>
+
+                <label className="block space-y-2">
+                  <span className="text-sm font-semibold">
+                    نوع النطاق
+                  </span>
+                  <select
+                    value={createTargetScope}
+                    onChange={(event) => {
+                      const next = event.currentTarget.value as HadefTargetScope;
+                      setCreateTargetScope(next);
+                      setCreateTargetStart("1");
+                      setCreateTargetEnd("1");
+                      setCreateError(null);
+                    }}
+                    className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2"
+                  >
+                    {TARGET_SCOPE_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                {targetUsesStart ? (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="space-y-2">
+                      <span className="block text-sm font-semibold">
+                        {targetValueLabel}
+                      </span>
+                      <input
+                        type="number"
+                        required
+                        min={1}
+                        max={targetLimit}
+                        step={1}
+                        value={createTargetStart}
+                        onChange={(event) =>
+                          setCreateTargetStart(event.currentTarget.value)
+                        }
+                        className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-transparent px-3 py-2"
+                      />
+                      <span className="block text-xs text-[var(--muted)]">
+                        القيمة من 1 إلى {targetLimit}
+                      </span>
+                    </label>
+
+                    {targetUsesEnd ? (
+                      <label className="space-y-2">
+                        <span className="block text-sm font-semibold">
+                          النهاية
+                        </span>
+                        <input
+                          type="number"
+                          required
+                          min={1}
+                          max={targetLimit}
+                          step={1}
+                          value={createTargetEnd}
+                          onChange={(event) =>
+                            setCreateTargetEnd(event.currentTarget.value)
+                          }
+                          className="min-h-11 w-full rounded-lg border border-[var(--border)] bg-transparent px-3 py-2"
+                        />
+                      </label>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="text-sm leading-7 text-[var(--muted)]">
+                    سيشمل الهدف جميع آيات القرآن الكريم.
+                  </p>
+                )}
+
+                <p className="text-xs leading-6 text-[var(--muted)]">
+                  يتم تحديد الآيات الفعلية من فهرس القرآن والتحقق منها مرة أخرى
+                  في الخادم قبل حفظ الهدف.
+                </p>
+              </div>
+
+              <label className="flex items-start gap-3 rounded-lg border border-[var(--border)] p-3">
+                <input
+                  type="checkbox"
+                  checked={createAllowRepeatedContent}
+                  onChange={(event) =>
+                    setCreateAllowRepeatedContent(event.currentTarget.checked)
+                  }
+                  className="mt-1 h-4 w-4"
+                />
+                <span className="text-sm leading-6">
+                  السماح بتكرار المحتوى داخل الأهداف والبرامج
+                </span>
+              </label>
+
+              {createError ? (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-red-300 p-3 text-sm leading-6 text-red-700"
+                >
+                  {createError}
+                </p>
+              ) : null}
+
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="submit"
+                  disabled={creating}
+                  className="min-h-11 rounded-lg bg-[var(--jannah-green)] px-5 py-2 font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {creating ? "جارٍ إنشاء الهدف..." : "حفظ الهدف"}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={creating}
+                  onClick={() => {
+                    setShowCreateForm(false);
+                    setCreateError(null);
+                  }}
+                  className="min-h-11 rounded-lg border border-[var(--border)] px-5 py-2 text-sm font-semibold transition hover:bg-[var(--surface)] disabled:opacity-60"
+                >
+                  إلغاء
+                </button>
+              </div>
+            </form>
+          ) : null}
+        </section>
+      ) : null}
+
+      {!learnerId ? (
+        <section className="space-y-3 rounded-xl border border-[var(--border)] p-5">
+          <h2 className="font-bold text-[var(--jannah-green)]">
+            لم يتم تحديد المستخدم الحالي
+          </h2>
+
+          <p className="text-sm leading-7 text-[var(--muted)]">
+            اختر الحساب الرئيسي أو أحد الحسابات المرتبطة قبل عرض الأهداف.
+          </p>
+
+          <Link
+            href="/coran/compte"
+            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--jannah-gold)] px-4 py-2 font-semibold text-[var(--jannah-green)] transition hover:bg-[var(--jannah-cream)]"
+          >
+            فتح الحساب واختيار المستخدم
+          </Link>
+        </section>
+      ) : loading ? (
+        <div
+          className="rounded-xl border border-[var(--border)] p-6 text-center text-sm text-[var(--muted)]"
+          role="status"
+        >
+          جارٍ تحميل الأهداف...
+        </div>
+      ) : error ? (
+        <section className="space-y-3 rounded-xl border border-red-300 p-5">
+          <p className="text-sm leading-7 text-red-700">{error}</p>
+
+          <button
+            type="button"
+            onClick={() => setReloadVersion((version) => version + 1)}
+            className="min-h-11 rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-semibold transition hover:bg-[var(--surface)]"
+          >
+            إعادة المحاولة
+          </button>
+        </section>
+      ) : hadefs.length === 0 ? (
+        <section className="space-y-2 rounded-xl border border-[var(--border)] p-6 text-center">
+          <h2 className="font-bold text-[var(--jannah-green)]">
+            لا توجد أهداف بعد
+          </h2>
+
+          <p className="text-sm leading-7 text-[var(--muted)]">
+            لا توجد أهداف مسجلة لهذا المستخدم الحالي.
+          </p>
+        </section>
+      ) : (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-bold text-[var(--jannah-green)]">
+              قائمة الأهداف
+            </h2>
+
+            <span className="text-sm text-[var(--muted)]">
+              {hadefs.length} هدف
+            </span>
+          </div>
+
+          <div className="grid gap-3">
+            {hadefs.map((hadef) => {
+              const startDate = formatDate(hadef.startDate);
+              const endDate = formatDate(hadef.endDate);
+              const ayahCount = getTargetAyahCount(hadef);
+
+              return (
+                <article
+                  key={hadef.id}
+                  className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 shadow-sm"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <h3 className="font-bold text-[var(--jannah-green)]">
+                      {hadef.title}
+                    </h3>
+
+                    {hadef.status ? (
+                      <span className="rounded-full border border-[var(--border)] px-3 py-1 text-xs">
+                        {STATUS_LABELS[hadef.status] ?? hadef.status}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {hadef.description ? (
+                    <p className="whitespace-pre-wrap text-sm leading-7 text-[var(--muted)]">
+                      {hadef.description}
+                    </p>
+                  ) : null}
+
+                  <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--muted)]">
+                    {hadef.nachat ? (
+                      <span>
+                        النشاط: {NACHAT_LABELS[hadef.nachat] ?? hadef.nachat}
+                      </span>
+                    ) : null}
+
+                    {ayahCount > 0 ? (
+                      <span>عدد الآيات المستهدفة: {ayahCount}</span>
+                    ) : null}
+
+                    {startDate ? <span>البداية: {startDate}</span> : null}
+                    {endDate ? <span>النهاية: {endDate}</span> : null}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setReloadVersion((version) => version + 1)}
+            className="min-h-11 rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-semibold transition hover:bg-[var(--surface)]"
+          >
+            تحديث القائمة
+          </button>
+        </section>
+      )}
+    </div>
+  );
+}

@@ -14,6 +14,7 @@ export interface MushafLayoutLine {
   type: MushafLineType;
   centered: boolean;
   surahNumber: number | null;
+  text?: string;
   words: MushafLayoutWord[];
 }
 

@@ -266,6 +266,7 @@ export type ActivityAyahTraceWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"ActivityAyahTrace"> | Date | string
   activity?: Prisma.XOR<Prisma.ActivityScalarRelationFilter, Prisma.ActivityWhereInput>
   ayah?: Prisma.XOR<Prisma.AyahScalarRelationFilter, Prisma.AyahWhereInput>
+  hadefEvents?: Prisma.HadefActivityAyahListRelationFilter
 }
 
 export type ActivityAyahTraceOrderByWithRelationInput = {
@@ -281,6 +282,7 @@ export type ActivityAyahTraceOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   activity?: Prisma.ActivityOrderByWithRelationInput
   ayah?: Prisma.AyahOrderByWithRelationInput
+  hadefEvents?: Prisma.HadefActivityAyahOrderByRelationAggregateInput
 }
 
 export type ActivityAyahTraceWhereUniqueInput = Prisma.AtLeast<{
@@ -300,6 +302,7 @@ export type ActivityAyahTraceWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"ActivityAyahTrace"> | Date | string
   activity?: Prisma.XOR<Prisma.ActivityScalarRelationFilter, Prisma.ActivityWhereInput>
   ayah?: Prisma.XOR<Prisma.AyahScalarRelationFilter, Prisma.AyahWhereInput>
+  hadefEvents?: Prisma.HadefActivityAyahListRelationFilter
 }, "id" | "activityId_ayahId">
 
 export type ActivityAyahTraceOrderByWithAggregationInput = {
@@ -347,6 +350,7 @@ export type ActivityAyahTraceCreateInput = {
   updatedAt?: Date | string
   activity: Prisma.ActivityCreateNestedOneWithoutAyahTracesInput
   ayah: Prisma.AyahCreateNestedOneWithoutActivityTracesInput
+  hadefEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutTraceInput
 }
 
 export type ActivityAyahTraceUncheckedCreateInput = {
@@ -360,6 +364,7 @@ export type ActivityAyahTraceUncheckedCreateInput = {
   mushafPageNumber?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  hadefEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutTraceInput
 }
 
 export type ActivityAyahTraceUpdateInput = {
@@ -373,6 +378,7 @@ export type ActivityAyahTraceUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activity?: Prisma.ActivityUpdateOneRequiredWithoutAyahTracesNestedInput
   ayah?: Prisma.AyahUpdateOneRequiredWithoutActivityTracesNestedInput
+  hadefEvents?: Prisma.HadefActivityAyahUpdateManyWithoutTraceNestedInput
 }
 
 export type ActivityAyahTraceUncheckedUpdateInput = {
@@ -386,6 +392,7 @@ export type ActivityAyahTraceUncheckedUpdateInput = {
   mushafPageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hadefEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutTraceNestedInput
 }
 
 export type ActivityAyahTraceCreateManyInput = {
@@ -491,6 +498,11 @@ export type ActivityAyahTraceSumOrderByAggregateInput = {
   mushafPageNumber?: Prisma.SortOrder
 }
 
+export type ActivityAyahTraceScalarRelationFilter = {
+  is?: Prisma.ActivityAyahTraceWhereInput
+  isNot?: Prisma.ActivityAyahTraceWhereInput
+}
+
 export type ActivityAyahTraceCreateNestedManyWithoutAyahInput = {
   create?: Prisma.XOR<Prisma.ActivityAyahTraceCreateWithoutAyahInput, Prisma.ActivityAyahTraceUncheckedCreateWithoutAyahInput> | Prisma.ActivityAyahTraceCreateWithoutAyahInput[] | Prisma.ActivityAyahTraceUncheckedCreateWithoutAyahInput[]
   connectOrCreate?: Prisma.ActivityAyahTraceCreateOrConnectWithoutAyahInput | Prisma.ActivityAyahTraceCreateOrConnectWithoutAyahInput[]
@@ -588,6 +600,20 @@ export type ActivityAyahTraceUpdatelineNumbersInput = {
   push?: number | number[]
 }
 
+export type ActivityAyahTraceCreateNestedOneWithoutHadefEventsInput = {
+  create?: Prisma.XOR<Prisma.ActivityAyahTraceCreateWithoutHadefEventsInput, Prisma.ActivityAyahTraceUncheckedCreateWithoutHadefEventsInput>
+  connectOrCreate?: Prisma.ActivityAyahTraceCreateOrConnectWithoutHadefEventsInput
+  connect?: Prisma.ActivityAyahTraceWhereUniqueInput
+}
+
+export type ActivityAyahTraceUpdateOneRequiredWithoutHadefEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityAyahTraceCreateWithoutHadefEventsInput, Prisma.ActivityAyahTraceUncheckedCreateWithoutHadefEventsInput>
+  connectOrCreate?: Prisma.ActivityAyahTraceCreateOrConnectWithoutHadefEventsInput
+  upsert?: Prisma.ActivityAyahTraceUpsertWithoutHadefEventsInput
+  connect?: Prisma.ActivityAyahTraceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ActivityAyahTraceUpdateToOneWithWhereWithoutHadefEventsInput, Prisma.ActivityAyahTraceUpdateWithoutHadefEventsInput>, Prisma.ActivityAyahTraceUncheckedUpdateWithoutHadefEventsInput>
+}
+
 export type ActivityAyahTraceCreateWithoutAyahInput = {
   id?: string
   status?: $Enums.ActivityAyahTraceStatus
@@ -598,6 +624,7 @@ export type ActivityAyahTraceCreateWithoutAyahInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activity: Prisma.ActivityCreateNestedOneWithoutAyahTracesInput
+  hadefEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutTraceInput
 }
 
 export type ActivityAyahTraceUncheckedCreateWithoutAyahInput = {
@@ -610,6 +637,7 @@ export type ActivityAyahTraceUncheckedCreateWithoutAyahInput = {
   mushafPageNumber?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  hadefEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutTraceInput
 }
 
 export type ActivityAyahTraceCreateOrConnectWithoutAyahInput = {
@@ -664,6 +692,7 @@ export type ActivityAyahTraceCreateWithoutActivityInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   ayah: Prisma.AyahCreateNestedOneWithoutActivityTracesInput
+  hadefEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutTraceInput
 }
 
 export type ActivityAyahTraceUncheckedCreateWithoutActivityInput = {
@@ -676,6 +705,7 @@ export type ActivityAyahTraceUncheckedCreateWithoutActivityInput = {
   mushafPageNumber?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  hadefEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutTraceInput
 }
 
 export type ActivityAyahTraceCreateOrConnectWithoutActivityInput = {
@@ -704,6 +734,74 @@ export type ActivityAyahTraceUpdateManyWithWhereWithoutActivityInput = {
   data: Prisma.XOR<Prisma.ActivityAyahTraceUpdateManyMutationInput, Prisma.ActivityAyahTraceUncheckedUpdateManyWithoutActivityInput>
 }
 
+export type ActivityAyahTraceCreateWithoutHadefEventsInput = {
+  id?: string
+  status?: $Enums.ActivityAyahTraceStatus
+  recordedAt?: Date | string | null
+  lineNumbers?: Prisma.ActivityAyahTraceCreatelineNumbersInput | number[]
+  pageLineCount?: number | null
+  mushafPageNumber?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activity: Prisma.ActivityCreateNestedOneWithoutAyahTracesInput
+  ayah: Prisma.AyahCreateNestedOneWithoutActivityTracesInput
+}
+
+export type ActivityAyahTraceUncheckedCreateWithoutHadefEventsInput = {
+  id?: string
+  activityId: string
+  ayahId: number
+  status?: $Enums.ActivityAyahTraceStatus
+  recordedAt?: Date | string | null
+  lineNumbers?: Prisma.ActivityAyahTraceCreatelineNumbersInput | number[]
+  pageLineCount?: number | null
+  mushafPageNumber?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ActivityAyahTraceCreateOrConnectWithoutHadefEventsInput = {
+  where: Prisma.ActivityAyahTraceWhereUniqueInput
+  create: Prisma.XOR<Prisma.ActivityAyahTraceCreateWithoutHadefEventsInput, Prisma.ActivityAyahTraceUncheckedCreateWithoutHadefEventsInput>
+}
+
+export type ActivityAyahTraceUpsertWithoutHadefEventsInput = {
+  update: Prisma.XOR<Prisma.ActivityAyahTraceUpdateWithoutHadefEventsInput, Prisma.ActivityAyahTraceUncheckedUpdateWithoutHadefEventsInput>
+  create: Prisma.XOR<Prisma.ActivityAyahTraceCreateWithoutHadefEventsInput, Prisma.ActivityAyahTraceUncheckedCreateWithoutHadefEventsInput>
+  where?: Prisma.ActivityAyahTraceWhereInput
+}
+
+export type ActivityAyahTraceUpdateToOneWithWhereWithoutHadefEventsInput = {
+  where?: Prisma.ActivityAyahTraceWhereInput
+  data: Prisma.XOR<Prisma.ActivityAyahTraceUpdateWithoutHadefEventsInput, Prisma.ActivityAyahTraceUncheckedUpdateWithoutHadefEventsInput>
+}
+
+export type ActivityAyahTraceUpdateWithoutHadefEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumActivityAyahTraceStatusFieldUpdateOperationsInput | $Enums.ActivityAyahTraceStatus
+  recordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lineNumbers?: Prisma.ActivityAyahTraceUpdatelineNumbersInput | number[]
+  pageLineCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mushafPageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activity?: Prisma.ActivityUpdateOneRequiredWithoutAyahTracesNestedInput
+  ayah?: Prisma.AyahUpdateOneRequiredWithoutActivityTracesNestedInput
+}
+
+export type ActivityAyahTraceUncheckedUpdateWithoutHadefEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  activityId?: Prisma.StringFieldUpdateOperationsInput | string
+  ayahId?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.EnumActivityAyahTraceStatusFieldUpdateOperationsInput | $Enums.ActivityAyahTraceStatus
+  recordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lineNumbers?: Prisma.ActivityAyahTraceUpdatelineNumbersInput | number[]
+  pageLineCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mushafPageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type ActivityAyahTraceCreateManyAyahInput = {
   id?: string
   activityId: string
@@ -726,6 +824,7 @@ export type ActivityAyahTraceUpdateWithoutAyahInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activity?: Prisma.ActivityUpdateOneRequiredWithoutAyahTracesNestedInput
+  hadefEvents?: Prisma.HadefActivityAyahUpdateManyWithoutTraceNestedInput
 }
 
 export type ActivityAyahTraceUncheckedUpdateWithoutAyahInput = {
@@ -738,6 +837,7 @@ export type ActivityAyahTraceUncheckedUpdateWithoutAyahInput = {
   mushafPageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hadefEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutTraceNestedInput
 }
 
 export type ActivityAyahTraceUncheckedUpdateManyWithoutAyahInput = {
@@ -774,6 +874,7 @@ export type ActivityAyahTraceUpdateWithoutActivityInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ayah?: Prisma.AyahUpdateOneRequiredWithoutActivityTracesNestedInput
+  hadefEvents?: Prisma.HadefActivityAyahUpdateManyWithoutTraceNestedInput
 }
 
 export type ActivityAyahTraceUncheckedUpdateWithoutActivityInput = {
@@ -786,6 +887,7 @@ export type ActivityAyahTraceUncheckedUpdateWithoutActivityInput = {
   mushafPageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hadefEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutTraceNestedInput
 }
 
 export type ActivityAyahTraceUncheckedUpdateManyWithoutActivityInput = {
@@ -801,6 +903,35 @@ export type ActivityAyahTraceUncheckedUpdateManyWithoutActivityInput = {
 }
 
 
+/**
+ * Count Type ActivityAyahTraceCountOutputType
+ */
+
+export type ActivityAyahTraceCountOutputType = {
+  hadefEvents: number
+}
+
+export type ActivityAyahTraceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  hadefEvents?: boolean | ActivityAyahTraceCountOutputTypeCountHadefEventsArgs
+}
+
+/**
+ * ActivityAyahTraceCountOutputType without action
+ */
+export type ActivityAyahTraceCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ActivityAyahTraceCountOutputType
+   */
+  select?: Prisma.ActivityAyahTraceCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ActivityAyahTraceCountOutputType without action
+ */
+export type ActivityAyahTraceCountOutputTypeCountHadefEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HadefActivityAyahWhereInput
+}
+
 
 export type ActivityAyahTraceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -815,6 +946,8 @@ export type ActivityAyahTraceSelect<ExtArgs extends runtime.Types.Extensions.Int
   updatedAt?: boolean
   activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
   ayah?: boolean | Prisma.AyahDefaultArgs<ExtArgs>
+  hadefEvents?: boolean | Prisma.ActivityAyahTrace$hadefEventsArgs<ExtArgs>
+  _count?: boolean | Prisma.ActivityAyahTraceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["activityAyahTrace"]>
 
 export type ActivityAyahTraceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -864,6 +997,8 @@ export type ActivityAyahTraceOmit<ExtArgs extends runtime.Types.Extensions.Inter
 export type ActivityAyahTraceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
   ayah?: boolean | Prisma.AyahDefaultArgs<ExtArgs>
+  hadefEvents?: boolean | Prisma.ActivityAyahTrace$hadefEventsArgs<ExtArgs>
+  _count?: boolean | Prisma.ActivityAyahTraceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ActivityAyahTraceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activity?: boolean | Prisma.ActivityDefaultArgs<ExtArgs>
@@ -879,6 +1014,7 @@ export type $ActivityAyahTracePayload<ExtArgs extends runtime.Types.Extensions.I
   objects: {
     activity: Prisma.$ActivityPayload<ExtArgs>
     ayah: Prisma.$AyahPayload<ExtArgs>
+    hadefEvents: Prisma.$HadefActivityAyahPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1287,6 +1423,7 @@ export interface Prisma__ActivityAyahTraceClient<T, Null = never, ExtArgs extend
   readonly [Symbol.toStringTag]: "PrismaPromise"
   activity<T extends Prisma.ActivityDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ActivityDefaultArgs<ExtArgs>>): Prisma.Prisma__ActivityClient<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   ayah<T extends Prisma.AyahDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AyahDefaultArgs<ExtArgs>>): Prisma.Prisma__AyahClient<runtime.Types.Result.GetResult<Prisma.$AyahPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  hadefEvents<T extends Prisma.ActivityAyahTrace$hadefEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ActivityAyahTrace$hadefEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HadefActivityAyahPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1724,6 +1861,30 @@ export type ActivityAyahTraceDeleteManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many ActivityAyahTraces to delete.
    */
   limit?: number
+}
+
+/**
+ * ActivityAyahTrace.hadefEvents
+ */
+export type ActivityAyahTrace$hadefEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HadefActivityAyah
+   */
+  select?: Prisma.HadefActivityAyahSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HadefActivityAyah
+   */
+  omit?: Prisma.HadefActivityAyahOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HadefActivityAyahInclude<ExtArgs> | null
+  where?: Prisma.HadefActivityAyahWhereInput
+  orderBy?: Prisma.HadefActivityAyahOrderByWithRelationInput | Prisma.HadefActivityAyahOrderByWithRelationInput[]
+  cursor?: Prisma.HadefActivityAyahWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HadefActivityAyahScalarFieldEnum | Prisma.HadefActivityAyahScalarFieldEnum[]
 }
 
 /**

@@ -391,14 +391,6 @@ function DataIcon() {
   );
 }
 
-function ObjectivesIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M5 5h14v14H5z" />
-      <path d="m8 12 2.5 2.5L16 9" />
-    </svg>
-  );
-}
 
 function DashboardIcon() {
   return (
@@ -427,7 +419,7 @@ function MainMenuLink({
   href: string;
   label: string;
   children: React.ReactNode;
-  onClick: () => void;
+  onClick: React.MouseEventHandler<HTMLAnchorElement>;
 }) {
   const pathname = usePathname();
   const isActive = pathname === href;
@@ -483,6 +475,10 @@ function PanelButton({ children }: { children: React.ReactNode }) {
 }
 
 export function AppMainMenu() {
+  const pathname = usePathname();
+  const riwayaId =
+    extractRiwayaId(pathname) ?? getStoredRiwayaId() ?? "10";
+
   const [panel, setPanel] = useState<MainPanel>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -573,14 +569,14 @@ export function AppMainMenu() {
                 </svg>
               </CompteMenuLink>
               <div className="mx-1 h-6 w-px shrink-0 bg-[var(--jannah-gold)]/40" aria-hidden="true" />
-              <ProtectedMenuLink href="/objectifs" label="الأهداف" onClick={closeMenu}>
-                <ObjectivesIcon />
-              </ProtectedMenuLink>
               <ProtectedMenuLink href="/statistiques" label="الإحصائيات" onClick={closeMenu}>
                 <StatisticsIcon />
               </ProtectedMenuLink>
-              <ProtectedMenuLink href="/historique" label="الإنجاز" onClick={closeMenu}>
-                <HistoryIcon />
+              <ProtectedMenuLink href="/suivis" label="إنجازاتي" onClick={closeMenu}>
+                <span aria-hidden="true">📋</span>
+              </ProtectedMenuLink>
+              <ProtectedMenuLink href="/hadefs" label="أهدافي" onClick={closeMenu}>
+                <span aria-hidden="true">🎯</span>
               </ProtectedMenuLink>
               <ProtectedMenuLink href="/exercices" label="التمارين" onClick={closeMenu}>
                 <ExercisesIcon />
@@ -634,6 +630,7 @@ export function AppMainMenu() {
 
                   <MushafPersonalizationPanel
                     open={panel === "settings"}
+                    riwayaId={riwayaId}
                     onSaved={closeMenu}
                   />
 
@@ -666,10 +663,10 @@ export function AppMainMenu() {
 <MobileGotoMenuLink onClick={closeMenu} />
                 </CollapsibleSection>
 
-                <CollapsibleSection title="المسار" paths={["/objectifs", "/statistiques", "/historique", "/exercices"]}>
-                  <MobileProtectedMenuLink href="/objectifs" label="الأهداف" onClick={closeMenu} />
+                <CollapsibleSection title="المسار" paths={["/statistiques", "/suivis", "/hadefs", "/exercices"]}>
                   <MobileProtectedMenuLink href="/statistiques" label="الإحصائيات" onClick={closeMenu} />
-                  <MobileProtectedMenuLink href="/historique" label="الإنجاز" onClick={closeMenu} />
+                  <MobileProtectedMenuLink href="/suivis" label="إنجازاتي" onClick={closeMenu} />
+                  <MobileProtectedMenuLink href="/hadefs" label="أهدافي" onClick={closeMenu} />
                   <MobileProtectedMenuLink href="/exercices" label="التمارين" onClick={closeMenu} />
                 </CollapsibleSection>
 

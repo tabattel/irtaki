@@ -68,6 +68,7 @@ export type ActivityMinAggregateOutputType = {
   rangeEndSurah: number | null
   rangeEndAyah: number | null
   nachat: string | null
+  adaa: string | null
   tikrar: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -91,6 +92,7 @@ export type ActivityMaxAggregateOutputType = {
   rangeEndSurah: number | null
   rangeEndAyah: number | null
   nachat: string | null
+  adaa: string | null
   tikrar: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -114,6 +116,7 @@ export type ActivityCountAggregateOutputType = {
   rangeEndSurah: number
   rangeEndAyah: number
   nachat: number
+  adaa: number
   tikrar: number
   createdAt: number
   updatedAt: number
@@ -163,6 +166,7 @@ export type ActivityMinAggregateInputType = {
   rangeEndSurah?: true
   rangeEndAyah?: true
   nachat?: true
+  adaa?: true
   tikrar?: true
   createdAt?: true
   updatedAt?: true
@@ -186,6 +190,7 @@ export type ActivityMaxAggregateInputType = {
   rangeEndSurah?: true
   rangeEndAyah?: true
   nachat?: true
+  adaa?: true
   tikrar?: true
   createdAt?: true
   updatedAt?: true
@@ -209,6 +214,7 @@ export type ActivityCountAggregateInputType = {
   rangeEndSurah?: true
   rangeEndAyah?: true
   nachat?: true
+  adaa?: true
   tikrar?: true
   createdAt?: true
   updatedAt?: true
@@ -319,6 +325,7 @@ export type ActivityGroupByOutputType = {
   rangeEndSurah: number | null
   rangeEndAyah: number | null
   nachat: string | null
+  adaa: string | null
   tikrar: number | null
   createdAt: Date
   updatedAt: Date
@@ -365,6 +372,7 @@ export type ActivityWhereInput = {
   rangeEndSurah?: Prisma.IntNullableFilter<"Activity"> | number | null
   rangeEndAyah?: Prisma.IntNullableFilter<"Activity"> | number | null
   nachat?: Prisma.StringNullableFilter<"Activity"> | string | null
+  adaa?: Prisma.StringNullableFilter<"Activity"> | string | null
   tikrar?: Prisma.IntNullableFilter<"Activity"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
@@ -397,6 +405,7 @@ export type ActivityOrderByWithRelationInput = {
   rangeEndSurah?: Prisma.SortOrderInput | Prisma.SortOrder
   rangeEndAyah?: Prisma.SortOrderInput | Prisma.SortOrder
   nachat?: Prisma.SortOrderInput | Prisma.SortOrder
+  adaa?: Prisma.SortOrderInput | Prisma.SortOrder
   tikrar?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -432,6 +441,7 @@ export type ActivityWhereUniqueInput = Prisma.AtLeast<{
   rangeEndSurah?: Prisma.IntNullableFilter<"Activity"> | number | null
   rangeEndAyah?: Prisma.IntNullableFilter<"Activity"> | number | null
   nachat?: Prisma.StringNullableFilter<"Activity"> | string | null
+  adaa?: Prisma.StringNullableFilter<"Activity"> | string | null
   tikrar?: Prisma.IntNullableFilter<"Activity"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
@@ -464,6 +474,7 @@ export type ActivityOrderByWithAggregationInput = {
   rangeEndSurah?: Prisma.SortOrderInput | Prisma.SortOrder
   rangeEndAyah?: Prisma.SortOrderInput | Prisma.SortOrder
   nachat?: Prisma.SortOrderInput | Prisma.SortOrder
+  adaa?: Prisma.SortOrderInput | Prisma.SortOrder
   tikrar?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -495,6 +506,7 @@ export type ActivityScalarWhereWithAggregatesInput = {
   rangeEndSurah?: Prisma.IntNullableWithAggregatesFilter<"Activity"> | number | null
   rangeEndAyah?: Prisma.IntNullableWithAggregatesFilter<"Activity"> | number | null
   nachat?: Prisma.StringNullableWithAggregatesFilter<"Activity"> | string | null
+  adaa?: Prisma.StringNullableWithAggregatesFilter<"Activity"> | string | null
   tikrar?: Prisma.IntNullableWithAggregatesFilter<"Activity"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Activity"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Activity"> | Date | string
@@ -513,6 +525,7 @@ export type ActivityCreateInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -545,6 +558,7 @@ export type ActivityUncheckedCreateInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -567,6 +581,7 @@ export type ActivityUpdateInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -599,6 +614,7 @@ export type ActivityUncheckedUpdateInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -626,6 +642,7 @@ export type ActivityCreateManyInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -644,6 +661,7 @@ export type ActivityUpdateManyMutationInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -667,6 +685,7 @@ export type ActivityUncheckedUpdateManyInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -700,6 +719,7 @@ export type ActivityCountOrderByAggregateInput = {
   rangeEndSurah?: Prisma.SortOrder
   rangeEndAyah?: Prisma.SortOrder
   nachat?: Prisma.SortOrder
+  adaa?: Prisma.SortOrder
   tikrar?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -735,6 +755,7 @@ export type ActivityMaxOrderByAggregateInput = {
   rangeEndSurah?: Prisma.SortOrder
   rangeEndAyah?: Prisma.SortOrder
   nachat?: Prisma.SortOrder
+  adaa?: Prisma.SortOrder
   tikrar?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -758,6 +779,7 @@ export type ActivityMinOrderByAggregateInput = {
   rangeEndSurah?: Prisma.SortOrder
   rangeEndAyah?: Prisma.SortOrder
   nachat?: Prisma.SortOrder
+  adaa?: Prisma.SortOrder
   tikrar?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1068,6 +1090,7 @@ export type ActivityCreateWithoutRiwayaInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1098,6 +1121,7 @@ export type ActivityUncheckedCreateWithoutRiwayaInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1154,6 +1178,7 @@ export type ActivityScalarWhereInput = {
   rangeEndSurah?: Prisma.IntNullableFilter<"Activity"> | number | null
   rangeEndAyah?: Prisma.IntNullableFilter<"Activity"> | number | null
   nachat?: Prisma.StringNullableFilter<"Activity"> | string | null
+  adaa?: Prisma.StringNullableFilter<"Activity"> | string | null
   tikrar?: Prisma.IntNullableFilter<"Activity"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
@@ -1172,6 +1197,7 @@ export type ActivityCreateWithoutTariqInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1202,6 +1228,7 @@ export type ActivityUncheckedCreateWithoutTariqInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1250,6 +1277,7 @@ export type ActivityCreateWithoutWajhInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1280,6 +1308,7 @@ export type ActivityUncheckedCreateWithoutWajhInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1328,6 +1357,7 @@ export type ActivityCreateWithoutLearnerInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1358,6 +1388,7 @@ export type ActivityUncheckedCreateWithoutLearnerInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1406,6 +1437,7 @@ export type ActivityCreateWithoutGoalInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1436,6 +1468,7 @@ export type ActivityUncheckedCreateWithoutGoalInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1484,6 +1517,7 @@ export type ActivityCreateWithoutResultInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1515,6 +1549,7 @@ export type ActivityUncheckedCreateWithoutResultInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1552,6 +1587,7 @@ export type ActivityUpdateWithoutResultInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1583,6 +1619,7 @@ export type ActivityUncheckedUpdateWithoutResultInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1604,6 +1641,7 @@ export type ActivityCreateWithoutProgressInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1635,6 +1673,7 @@ export type ActivityUncheckedCreateWithoutProgressInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1672,6 +1711,7 @@ export type ActivityUpdateWithoutProgressInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1703,6 +1743,7 @@ export type ActivityUncheckedUpdateWithoutProgressInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1724,6 +1765,7 @@ export type ActivityCreateWithoutAyahTracesInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1755,6 +1797,7 @@ export type ActivityUncheckedCreateWithoutAyahTracesInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1792,6 +1835,7 @@ export type ActivityUpdateWithoutAyahTracesInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1823,6 +1867,7 @@ export type ActivityUncheckedUpdateWithoutAyahTracesInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1844,6 +1889,7 @@ export type ActivityCreateWithoutRecitationsInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1875,6 +1921,7 @@ export type ActivityUncheckedCreateWithoutRecitationsInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1912,6 +1959,7 @@ export type ActivityUpdateWithoutRecitationsInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1943,6 +1991,7 @@ export type ActivityUncheckedUpdateWithoutRecitationsInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1968,6 +2017,7 @@ export type ActivityCreateManyRiwayaInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1986,6 +2036,7 @@ export type ActivityUpdateWithoutRiwayaInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2016,6 +2067,7 @@ export type ActivityUncheckedUpdateWithoutRiwayaInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2042,6 +2094,7 @@ export type ActivityUncheckedUpdateManyWithoutRiwayaInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2064,6 +2117,7 @@ export type ActivityCreateManyTariqInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2082,6 +2136,7 @@ export type ActivityUpdateWithoutTariqInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2112,6 +2167,7 @@ export type ActivityUncheckedUpdateWithoutTariqInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2138,6 +2194,7 @@ export type ActivityUncheckedUpdateManyWithoutTariqInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2160,6 +2217,7 @@ export type ActivityCreateManyWajhInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2178,6 +2236,7 @@ export type ActivityUpdateWithoutWajhInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2208,6 +2267,7 @@ export type ActivityUncheckedUpdateWithoutWajhInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2234,6 +2294,7 @@ export type ActivityUncheckedUpdateManyWithoutWajhInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2256,6 +2317,7 @@ export type ActivityCreateManyLearnerInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2274,6 +2336,7 @@ export type ActivityUpdateWithoutLearnerInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2304,6 +2367,7 @@ export type ActivityUncheckedUpdateWithoutLearnerInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2330,6 +2394,7 @@ export type ActivityUncheckedUpdateManyWithoutLearnerInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2352,6 +2417,7 @@ export type ActivityCreateManyGoalInput = {
   rangeEndSurah?: number | null
   rangeEndAyah?: number | null
   nachat?: string | null
+  adaa?: string | null
   tikrar?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2370,6 +2436,7 @@ export type ActivityUpdateWithoutGoalInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2400,6 +2467,7 @@ export type ActivityUncheckedUpdateWithoutGoalInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2426,6 +2494,7 @@ export type ActivityUncheckedUpdateManyWithoutGoalInput = {
   rangeEndSurah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   rangeEndAyah?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nachat?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adaa?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tikrar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2498,6 +2567,7 @@ export type ActivitySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   rangeEndSurah?: boolean
   rangeEndAyah?: boolean
   nachat?: boolean
+  adaa?: boolean
   tikrar?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2531,6 +2601,7 @@ export type ActivitySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   rangeEndSurah?: boolean
   rangeEndAyah?: boolean
   nachat?: boolean
+  adaa?: boolean
   tikrar?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2559,6 +2630,7 @@ export type ActivitySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   rangeEndSurah?: boolean
   rangeEndAyah?: boolean
   nachat?: boolean
+  adaa?: boolean
   tikrar?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2587,12 +2659,13 @@ export type ActivitySelectScalar = {
   rangeEndSurah?: boolean
   rangeEndAyah?: boolean
   nachat?: boolean
+  adaa?: boolean
   tikrar?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "learnerId" | "goalId" | "action" | "startedAt" | "endedAt" | "durationSec" | "notes" | "riwayaId" | "tariqId" | "wajhId" | "mushafMode" | "rangeStartSurah" | "rangeStartAyah" | "rangeEndSurah" | "rangeEndAyah" | "nachat" | "tikrar" | "createdAt" | "updatedAt", ExtArgs["result"]["activity"]>
+export type ActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "learnerId" | "goalId" | "action" | "startedAt" | "endedAt" | "durationSec" | "notes" | "riwayaId" | "tariqId" | "wajhId" | "mushafMode" | "rangeStartSurah" | "rangeStartAyah" | "rangeEndSurah" | "rangeEndAyah" | "nachat" | "adaa" | "tikrar" | "createdAt" | "updatedAt", ExtArgs["result"]["activity"]>
 export type ActivityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   learner?: boolean | Prisma.LearnerDefaultArgs<ExtArgs>
   goal?: boolean | Prisma.Activity$goalArgs<ExtArgs>
@@ -2651,6 +2724,7 @@ export type $ActivityPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     rangeEndSurah: number | null
     rangeEndAyah: number | null
     nachat: string | null
+    adaa: string | null
     tikrar: number | null
     createdAt: Date
     updatedAt: Date
@@ -3103,6 +3177,7 @@ export interface ActivityFieldRefs {
   readonly rangeEndSurah: Prisma.FieldRef<"Activity", 'Int'>
   readonly rangeEndAyah: Prisma.FieldRef<"Activity", 'Int'>
   readonly nachat: Prisma.FieldRef<"Activity", 'String'>
+  readonly adaa: Prisma.FieldRef<"Activity", 'String'>
   readonly tikrar: Prisma.FieldRef<"Activity", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Activity", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Activity", 'DateTime'>

@@ -75,7 +75,18 @@ export const ModelName = {
   ActivityAyahTrace: 'ActivityAyahTrace',
   PasswordResetToken: 'PasswordResetToken',
   Recitation: 'Recitation',
-  RecitationSegment: 'RecitationSegment'
+  RecitationSegment: 'RecitationSegment',
+  MushafActionEvent: 'MushafActionEvent',
+  MushafActionEventAyah: 'MushafActionEventAyah',
+  Hadef: 'Hadef',
+  HadefTarget: 'HadefTarget',
+  HadefTargetAyah: 'HadefTargetAyah',
+  HadefSchedule: 'HadefSchedule',
+  HadefOccurrence: 'HadefOccurrence',
+  HadefAyahProgress: 'HadefAyahProgress',
+  HadefActivityAyah: 'HadefActivityAyah',
+  HadefReminder: 'HadefReminder',
+  AyahCorrespondence: 'AyahCorrespondence'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -175,7 +186,8 @@ export const AyahScalarFieldEnum = {
   manzil: 'manzil',
   ruku: 'ruku',
   marker: 'marker',
-  numberInHafs: 'numberInHafs'
+  numberInHafs: 'numberInHafs',
+  mushafId: 'mushafId'
 } as const
 
 export type AyahScalarFieldEnum = (typeof AyahScalarFieldEnum)[keyof typeof AyahScalarFieldEnum]
@@ -347,6 +359,7 @@ export const ActivityScalarFieldEnum = {
   rangeEndSurah: 'rangeEndSurah',
   rangeEndAyah: 'rangeEndAyah',
   nachat: 'nachat',
+  adaa: 'adaa',
   tikrar: 'tikrar',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -463,6 +476,157 @@ export const RecitationSegmentScalarFieldEnum = {
 } as const
 
 export type RecitationSegmentScalarFieldEnum = (typeof RecitationSegmentScalarFieldEnum)[keyof typeof RecitationSegmentScalarFieldEnum]
+
+
+export const MushafActionEventScalarFieldEnum = {
+  id: 'id',
+  learnerId: 'learnerId',
+  occurredAt: 'occurredAt',
+  action: 'action',
+  label: 'label',
+  details: 'details',
+  causeId: 'causeId',
+  causeLabel: 'causeLabel',
+  color: 'color',
+  createdAt: 'createdAt'
+} as const
+
+export type MushafActionEventScalarFieldEnum = (typeof MushafActionEventScalarFieldEnum)[keyof typeof MushafActionEventScalarFieldEnum]
+
+
+export const MushafActionEventAyahScalarFieldEnum = {
+  eventId: 'eventId',
+  ayahId: 'ayahId'
+} as const
+
+export type MushafActionEventAyahScalarFieldEnum = (typeof MushafActionEventAyahScalarFieldEnum)[keyof typeof MushafActionEventAyahScalarFieldEnum]
+
+
+export const HadefScalarFieldEnum = {
+  id: 'id',
+  learnerId: 'learnerId',
+  title: 'title',
+  description: 'description',
+  nachat: 'nachat',
+  adaa: 'adaa',
+  riwayaId: 'riwayaId',
+  tariqId: 'tariqId',
+  wajhId: 'wajhId',
+  allowRepeatedContent: 'allowRepeatedContent',
+  startDate: 'startDate',
+  durationValue: 'durationValue',
+  durationUnit: 'durationUnit',
+  endDate: 'endDate',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HadefScalarFieldEnum = (typeof HadefScalarFieldEnum)[keyof typeof HadefScalarFieldEnum]
+
+
+export const HadefTargetScalarFieldEnum = {
+  id: 'id',
+  hadefId: 'hadefId',
+  scope: 'scope',
+  startValue: 'startValue',
+  endValue: 'endValue',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HadefTargetScalarFieldEnum = (typeof HadefTargetScalarFieldEnum)[keyof typeof HadefTargetScalarFieldEnum]
+
+
+export const HadefTargetAyahScalarFieldEnum = {
+  targetId: 'targetId',
+  ayahId: 'ayahId',
+  createdAt: 'createdAt'
+} as const
+
+export type HadefTargetAyahScalarFieldEnum = (typeof HadefTargetAyahScalarFieldEnum)[keyof typeof HadefTargetAyahScalarFieldEnum]
+
+
+export const HadefScheduleScalarFieldEnum = {
+  id: 'id',
+  hadefId: 'hadefId',
+  recurring: 'recurring',
+  repeatEvery: 'repeatEvery',
+  repeatPeriod: 'repeatPeriod',
+  weekdays: 'weekdays',
+  timeOfDay: 'timeOfDay',
+  dailyTargetQuantity: 'dailyTargetQuantity',
+  dailyTargetUnit: 'dailyTargetUnit',
+  catchUpAllowed: 'catchUpAllowed',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HadefScheduleScalarFieldEnum = (typeof HadefScheduleScalarFieldEnum)[keyof typeof HadefScheduleScalarFieldEnum]
+
+
+export const HadefOccurrenceScalarFieldEnum = {
+  id: 'id',
+  hadefId: 'hadefId',
+  scheduledFor: 'scheduledFor',
+  targetAyahCount: 'targetAyahCount',
+  status: 'status',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HadefOccurrenceScalarFieldEnum = (typeof HadefOccurrenceScalarFieldEnum)[keyof typeof HadefOccurrenceScalarFieldEnum]
+
+
+export const HadefAyahProgressScalarFieldEnum = {
+  id: 'id',
+  hadefId: 'hadefId',
+  ayahId: 'ayahId',
+  firstRecordedAt: 'firstRecordedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type HadefAyahProgressScalarFieldEnum = (typeof HadefAyahProgressScalarFieldEnum)[keyof typeof HadefAyahProgressScalarFieldEnum]
+
+
+export const HadefActivityAyahScalarFieldEnum = {
+  id: 'id',
+  hadefId: 'hadefId',
+  activityAyahTraceId: 'activityAyahTraceId',
+  ayahId: 'ayahId',
+  occurrenceId: 'occurrenceId',
+  recordedAt: 'recordedAt',
+  evidenceStatus: 'evidenceStatus',
+  createdAt: 'createdAt'
+} as const
+
+export type HadefActivityAyahScalarFieldEnum = (typeof HadefActivityAyahScalarFieldEnum)[keyof typeof HadefActivityAyahScalarFieldEnum]
+
+
+export const HadefReminderScalarFieldEnum = {
+  id: 'id',
+  hadefId: 'hadefId',
+  enabled: 'enabled',
+  timeOfDay: 'timeOfDay',
+  weekdays: 'weekdays',
+  channel: 'channel',
+  message: 'message',
+  lastSentAt: 'lastSentAt',
+  nextTriggerAt: 'nextTriggerAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HadefReminderScalarFieldEnum = (typeof HadefReminderScalarFieldEnum)[keyof typeof HadefReminderScalarFieldEnum]
+
+
+export const AyahCorrespondenceScalarFieldEnum = {
+  warshAyahId: 'warshAyahId',
+  hafsAyahId: 'hafsAyahId'
+} as const
+
+export type AyahCorrespondenceScalarFieldEnum = (typeof AyahCorrespondenceScalarFieldEnum)[keyof typeof AyahCorrespondenceScalarFieldEnum]
 
 
 export const SortOrder = {

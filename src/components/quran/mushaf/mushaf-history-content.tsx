@@ -308,7 +308,13 @@ function journalEventDetails(event: MushafActionJournalEvent): string {
   return details || "—";
 }
 
-export function ActionJournalContent({ surahs }: { surahs: HistorySurah[] }) {
+export function ActionJournalContent({
+  surahs,
+  learnerId,
+}: {
+  surahs: HistorySurah[];
+  learnerId?: string;
+}) {
   const [events, setEvents] = useState<MushafActionJournalEvent[]>([]);
 
   useEffect(() => {
@@ -325,8 +331,16 @@ export function ActionJournalContent({ surahs }: { surahs: HistorySurah[] }) {
   }, []);
 
   const ordered = useMemo(
-    () => [...events].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)),
-    [events],
+    () =>
+      events
+        .filter((event) => {
+          // Les anciennes entrées sans learnerId restent conservées,
+          // mais ne sont jamais attribuées artificiellement à un profil.
+          if (!event.learnerId) return true;
+          return Boolean(learnerId) && event.learnerId === learnerId;
+        })
+        .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)),
+    [events, learnerId],
   );
 
   const tableRows = useMemo(() => {
@@ -958,7 +972,7 @@ export function MushafHistoryContent({ view, onViewChange }: Props) {
       )}
 
       {view === "action" ? (
-        <ActionJournalContent surahs={surahs} />
+        <ActionJournalContent surahs={surahs} learnerId={learnerId} />
       ) : (
         learnerId &&
         !recordsLoading &&

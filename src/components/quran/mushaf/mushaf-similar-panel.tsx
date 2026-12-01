@@ -245,7 +245,7 @@ export function MushafSimilarPanel({
               </p>
 
               <p className="mt-2 text-xs text-[var(--muted)]">
-                لا توجد مجموعات مرتبطة بهذه الآية في بيانات Quranpedia المحلية.
+                لا توجد مجموعات مرتبطة بهذه الآية في بيانات <strong>ارْتَقِ</strong> المحلية.
               </p>
             </div>
           )}
@@ -274,7 +274,7 @@ export function MushafSimilarPanel({
         </div>
 
         <footer className="shrink-0 border-t border-[var(--border)] px-3 py-2 text-center text-xs text-[var(--muted)]">
-          البيانات محمّلة من موارد IRTAKI المحلية
+          البيانات محمّلة من موارد <strong>ارْتَقِ</strong> المحلية
         </footer>
       </section>
     </div>

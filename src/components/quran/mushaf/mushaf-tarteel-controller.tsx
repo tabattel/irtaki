@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { saveTarteelRecordingLocally } from "./mushaf-tilawa-recorder";
+import { saveTarteelRecordingLocally } from "./mushaf-tarteel-storage";
 import { createPortal } from "react-dom";
 import {
   MushafTarteelTalkButton,
@@ -38,6 +38,7 @@ const PROGRESS_TARGET_ACTIONS: readonly string[] = [
 
 // Action choisie dans la fenêtre -> mode du tableau de suivi.
 const PROGRESS_ACTION_TO_TRACKING_MODE: Record<string, string> = {
+  read: "reading",
   qiraa: "qiraa",
   listen: "listening",
   recite: "recitation",
@@ -284,7 +285,7 @@ export function MushafTarteelController({
     if (!pendingAudio || canonicalAyahs.length > 0) return;
 
     const controller = new AbortController();
-    fetch("/api/ayahs/catalog", {
+    fetch(`/api/ayahs/catalog?mushafId=${mushafId}`, {
       signal: controller.signal,
       cache: "force-cache",
     })
@@ -926,7 +927,7 @@ export function MushafTarteelController({
     const selectedProgressAction = effectiveProgressMode;
 
     if (!selectedProgressAction) {
-      setSaveError("اختر وضع تسجيل التقدم أولاً");
+      setSaveError("اختر النشاط الذي سيُسجَّل فيه التقدم أولاً");
       return;
     }
 
@@ -1083,7 +1084,7 @@ export function MushafTarteelController({
           intent: "complete",
           learnerId,
           action: selectedProgressAction,
-          alsoTrackAction: mode ?? "tarteel1",
+          adaa: mode ?? "tarteel1",
           riwayaId,
           ...(mode === "tarteel2" && tarteel2SelectionRef.current?.tariqId
             ? { tariqId: tarteel2SelectionRef.current.tariqId }
@@ -1099,8 +1100,7 @@ export function MushafTarteelController({
         | {
             activityId?: unknown;
             action?: unknown;
-            additionalActivityId?: unknown;
-            additionalAction?: unknown;
+            adaa?: unknown;
             error?: unknown;
           }
         | null;
@@ -1109,8 +1109,7 @@ export function MushafTarteelController({
         !activityResponse.ok ||
         typeof activityResult?.activityId !== "string" ||
         activityResult.action !== selectedProgressAction ||
-        typeof activityResult.additionalActivityId !== "string" ||
-        activityResult.additionalAction !== (mode ?? "tarteel1")
+        activityResult.adaa !== (mode ?? "tarteel1")
       ) {
         const reason =
           typeof activityResult?.error === "string"
@@ -1118,7 +1117,7 @@ export function MushafTarteelController({
             : `HTTP ${activityResponse.status}`;
 
         setMessage(
-          `تعذر تسجيل التقدم في النشاطين (${reason}). التسجيل الصوتي محفوظ، ويمكن إعادة المحاولة.`
+          `تعذر تسجيل النشاط (${reason}). التسجيل الصوتي محفوظ، ويمكن إعادة المحاولة.`
         );
         return;
       }
@@ -1136,6 +1135,7 @@ export function MushafTarteelController({
               intent: "tag-mushaf-tracking",
               learnerId,
               activityId: activityResult?.activityId,
+              durationMs: pendingAudio.durationMs,
               mode: trackingMode,
               startSurah: editableRange.startSurah,
               startAyah: editableRange.startAyah,
@@ -1169,7 +1169,7 @@ export function MushafTarteelController({
         }
       }
 
-      // Les deux activités ont été confirmées par le serveur.
+      // L'activité unique du Nachat sélectionné a été confirmée par le serveur.
       savedLocalRecordingIdRef.current = null;
       setPendingAudio(null);
       setDetectedAyahs([]);
@@ -1320,7 +1320,7 @@ export function MushafTarteelController({
 
               <fieldset className="mt-4 rounded-xl border border-[var(--border)] p-3">
                 <legend className="px-1 font-semibold">
-                  وضع تسجيل التقدم
+                  النشاط الذي سيُسجَّل فيه التقدم
                 </legend>
 
                 <p className="mb-3 text-sm text-muted-foreground">
@@ -1341,9 +1341,10 @@ export function MushafTarteelController({
                     }
                   >
                     <option value="" disabled>
-                      اختر وضع تسجيل التقدم
+                      اختر النشاط الذي سيُسجَّل فيه التقدم
                     </option>
-                    <option value="qiraa">القراءة</option>
+                    
+                    <option value="qiraa">قراءة</option>
                     <option value="listen">الاستماع</option>
                     <option value="recite">التلاوة</option>
                     <option value="talkin">التلقين</option>

@@ -35,6 +35,9 @@
       ],
       "@irtaki/audio": [
         "./packages/audio/src/index.ts"
+      ],
+      "@irtaki/persistence": [
+        "./packages/persistence/src/index.ts"
       ]
     }
   },

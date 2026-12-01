@@ -208,6 +208,7 @@ export type TariqWhereInput = {
   wujuh?: Prisma.WajhListRelationFilter
   activities?: Prisma.ActivityListRelationFilter
   goals?: Prisma.GoalListRelationFilter
+  hadefs?: Prisma.HadefListRelationFilter
   recitations?: Prisma.RecitationListRelationFilter
 }
 
@@ -219,6 +220,7 @@ export type TariqOrderByWithRelationInput = {
   wujuh?: Prisma.WajhOrderByRelationAggregateInput
   activities?: Prisma.ActivityOrderByRelationAggregateInput
   goals?: Prisma.GoalOrderByRelationAggregateInput
+  hadefs?: Prisma.HadefOrderByRelationAggregateInput
   recitations?: Prisma.RecitationOrderByRelationAggregateInput
 }
 
@@ -233,6 +235,7 @@ export type TariqWhereUniqueInput = Prisma.AtLeast<{
   wujuh?: Prisma.WajhListRelationFilter
   activities?: Prisma.ActivityListRelationFilter
   goals?: Prisma.GoalListRelationFilter
+  hadefs?: Prisma.HadefListRelationFilter
   recitations?: Prisma.RecitationListRelationFilter
 }, "id">
 
@@ -263,6 +266,7 @@ export type TariqCreateInput = {
   wujuh?: Prisma.WajhCreateNestedManyWithoutTariqInput
   activities?: Prisma.ActivityCreateNestedManyWithoutTariqInput
   goals?: Prisma.GoalCreateNestedManyWithoutTariqInput
+  hadefs?: Prisma.HadefCreateNestedManyWithoutTariqInput
   recitations?: Prisma.RecitationCreateNestedManyWithoutTariqInput
 }
 
@@ -273,6 +277,7 @@ export type TariqUncheckedCreateInput = {
   wujuh?: Prisma.WajhUncheckedCreateNestedManyWithoutTariqInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutTariqInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutTariqInput
+  hadefs?: Prisma.HadefUncheckedCreateNestedManyWithoutTariqInput
   recitations?: Prisma.RecitationUncheckedCreateNestedManyWithoutTariqInput
 }
 
@@ -283,6 +288,7 @@ export type TariqUpdateInput = {
   wujuh?: Prisma.WajhUpdateManyWithoutTariqNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutTariqNestedInput
   goals?: Prisma.GoalUpdateManyWithoutTariqNestedInput
+  hadefs?: Prisma.HadefUpdateManyWithoutTariqNestedInput
   recitations?: Prisma.RecitationUpdateManyWithoutTariqNestedInput
 }
 
@@ -293,6 +299,7 @@ export type TariqUncheckedUpdateInput = {
   wujuh?: Prisma.WajhUncheckedUpdateManyWithoutTariqNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutTariqNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutTariqNestedInput
+  hadefs?: Prisma.HadefUncheckedUpdateManyWithoutTariqNestedInput
   recitations?: Prisma.RecitationUncheckedUpdateManyWithoutTariqNestedInput
 }
 
@@ -465,12 +472,29 @@ export type TariqUpdateOneWithoutRecitationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TariqUpdateToOneWithWhereWithoutRecitationsInput, Prisma.TariqUpdateWithoutRecitationsInput>, Prisma.TariqUncheckedUpdateWithoutRecitationsInput>
 }
 
+export type TariqCreateNestedOneWithoutHadefsInput = {
+  create?: Prisma.XOR<Prisma.TariqCreateWithoutHadefsInput, Prisma.TariqUncheckedCreateWithoutHadefsInput>
+  connectOrCreate?: Prisma.TariqCreateOrConnectWithoutHadefsInput
+  connect?: Prisma.TariqWhereUniqueInput
+}
+
+export type TariqUpdateOneWithoutHadefsNestedInput = {
+  create?: Prisma.XOR<Prisma.TariqCreateWithoutHadefsInput, Prisma.TariqUncheckedCreateWithoutHadefsInput>
+  connectOrCreate?: Prisma.TariqCreateOrConnectWithoutHadefsInput
+  upsert?: Prisma.TariqUpsertWithoutHadefsInput
+  disconnect?: Prisma.TariqWhereInput | boolean
+  delete?: Prisma.TariqWhereInput | boolean
+  connect?: Prisma.TariqWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TariqUpdateToOneWithWhereWithoutHadefsInput, Prisma.TariqUpdateWithoutHadefsInput>, Prisma.TariqUncheckedUpdateWithoutHadefsInput>
+}
+
 export type TariqCreateWithoutRiwayaInput = {
   id: number
   name: string
   wujuh?: Prisma.WajhCreateNestedManyWithoutTariqInput
   activities?: Prisma.ActivityCreateNestedManyWithoutTariqInput
   goals?: Prisma.GoalCreateNestedManyWithoutTariqInput
+  hadefs?: Prisma.HadefCreateNestedManyWithoutTariqInput
   recitations?: Prisma.RecitationCreateNestedManyWithoutTariqInput
 }
 
@@ -480,6 +504,7 @@ export type TariqUncheckedCreateWithoutRiwayaInput = {
   wujuh?: Prisma.WajhUncheckedCreateNestedManyWithoutTariqInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutTariqInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutTariqInput
+  hadefs?: Prisma.HadefUncheckedCreateNestedManyWithoutTariqInput
   recitations?: Prisma.RecitationUncheckedCreateNestedManyWithoutTariqInput
 }
 
@@ -524,6 +549,7 @@ export type TariqCreateWithoutWujuhInput = {
   riwaya: Prisma.RiwayaCreateNestedOneWithoutTariqsInput
   activities?: Prisma.ActivityCreateNestedManyWithoutTariqInput
   goals?: Prisma.GoalCreateNestedManyWithoutTariqInput
+  hadefs?: Prisma.HadefCreateNestedManyWithoutTariqInput
   recitations?: Prisma.RecitationCreateNestedManyWithoutTariqInput
 }
 
@@ -533,6 +559,7 @@ export type TariqUncheckedCreateWithoutWujuhInput = {
   riwayaId: number
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutTariqInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutTariqInput
+  hadefs?: Prisma.HadefUncheckedCreateNestedManyWithoutTariqInput
   recitations?: Prisma.RecitationUncheckedCreateNestedManyWithoutTariqInput
 }
 
@@ -558,6 +585,7 @@ export type TariqUpdateWithoutWujuhInput = {
   riwaya?: Prisma.RiwayaUpdateOneRequiredWithoutTariqsNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutTariqNestedInput
   goals?: Prisma.GoalUpdateManyWithoutTariqNestedInput
+  hadefs?: Prisma.HadefUpdateManyWithoutTariqNestedInput
   recitations?: Prisma.RecitationUpdateManyWithoutTariqNestedInput
 }
 
@@ -567,6 +595,7 @@ export type TariqUncheckedUpdateWithoutWujuhInput = {
   riwayaId?: Prisma.IntFieldUpdateOperationsInput | number
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutTariqNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutTariqNestedInput
+  hadefs?: Prisma.HadefUncheckedUpdateManyWithoutTariqNestedInput
   recitations?: Prisma.RecitationUncheckedUpdateManyWithoutTariqNestedInput
 }
 
@@ -576,6 +605,7 @@ export type TariqCreateWithoutGoalsInput = {
   riwaya: Prisma.RiwayaCreateNestedOneWithoutTariqsInput
   wujuh?: Prisma.WajhCreateNestedManyWithoutTariqInput
   activities?: Prisma.ActivityCreateNestedManyWithoutTariqInput
+  hadefs?: Prisma.HadefCreateNestedManyWithoutTariqInput
   recitations?: Prisma.RecitationCreateNestedManyWithoutTariqInput
 }
 
@@ -585,6 +615,7 @@ export type TariqUncheckedCreateWithoutGoalsInput = {
   riwayaId: number
   wujuh?: Prisma.WajhUncheckedCreateNestedManyWithoutTariqInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutTariqInput
+  hadefs?: Prisma.HadefUncheckedCreateNestedManyWithoutTariqInput
   recitations?: Prisma.RecitationUncheckedCreateNestedManyWithoutTariqInput
 }
 
@@ -610,6 +641,7 @@ export type TariqUpdateWithoutGoalsInput = {
   riwaya?: Prisma.RiwayaUpdateOneRequiredWithoutTariqsNestedInput
   wujuh?: Prisma.WajhUpdateManyWithoutTariqNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutTariqNestedInput
+  hadefs?: Prisma.HadefUpdateManyWithoutTariqNestedInput
   recitations?: Prisma.RecitationUpdateManyWithoutTariqNestedInput
 }
 
@@ -619,6 +651,7 @@ export type TariqUncheckedUpdateWithoutGoalsInput = {
   riwayaId?: Prisma.IntFieldUpdateOperationsInput | number
   wujuh?: Prisma.WajhUncheckedUpdateManyWithoutTariqNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutTariqNestedInput
+  hadefs?: Prisma.HadefUncheckedUpdateManyWithoutTariqNestedInput
   recitations?: Prisma.RecitationUncheckedUpdateManyWithoutTariqNestedInput
 }
 
@@ -628,6 +661,7 @@ export type TariqCreateWithoutActivitiesInput = {
   riwaya: Prisma.RiwayaCreateNestedOneWithoutTariqsInput
   wujuh?: Prisma.WajhCreateNestedManyWithoutTariqInput
   goals?: Prisma.GoalCreateNestedManyWithoutTariqInput
+  hadefs?: Prisma.HadefCreateNestedManyWithoutTariqInput
   recitations?: Prisma.RecitationCreateNestedManyWithoutTariqInput
 }
 
@@ -637,6 +671,7 @@ export type TariqUncheckedCreateWithoutActivitiesInput = {
   riwayaId: number
   wujuh?: Prisma.WajhUncheckedCreateNestedManyWithoutTariqInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutTariqInput
+  hadefs?: Prisma.HadefUncheckedCreateNestedManyWithoutTariqInput
   recitations?: Prisma.RecitationUncheckedCreateNestedManyWithoutTariqInput
 }
 
@@ -662,6 +697,7 @@ export type TariqUpdateWithoutActivitiesInput = {
   riwaya?: Prisma.RiwayaUpdateOneRequiredWithoutTariqsNestedInput
   wujuh?: Prisma.WajhUpdateManyWithoutTariqNestedInput
   goals?: Prisma.GoalUpdateManyWithoutTariqNestedInput
+  hadefs?: Prisma.HadefUpdateManyWithoutTariqNestedInput
   recitations?: Prisma.RecitationUpdateManyWithoutTariqNestedInput
 }
 
@@ -671,6 +707,7 @@ export type TariqUncheckedUpdateWithoutActivitiesInput = {
   riwayaId?: Prisma.IntFieldUpdateOperationsInput | number
   wujuh?: Prisma.WajhUncheckedUpdateManyWithoutTariqNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutTariqNestedInput
+  hadefs?: Prisma.HadefUncheckedUpdateManyWithoutTariqNestedInput
   recitations?: Prisma.RecitationUncheckedUpdateManyWithoutTariqNestedInput
 }
 
@@ -681,6 +718,7 @@ export type TariqCreateWithoutRecitationsInput = {
   wujuh?: Prisma.WajhCreateNestedManyWithoutTariqInput
   activities?: Prisma.ActivityCreateNestedManyWithoutTariqInput
   goals?: Prisma.GoalCreateNestedManyWithoutTariqInput
+  hadefs?: Prisma.HadefCreateNestedManyWithoutTariqInput
 }
 
 export type TariqUncheckedCreateWithoutRecitationsInput = {
@@ -690,6 +728,7 @@ export type TariqUncheckedCreateWithoutRecitationsInput = {
   wujuh?: Prisma.WajhUncheckedCreateNestedManyWithoutTariqInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutTariqInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutTariqInput
+  hadefs?: Prisma.HadefUncheckedCreateNestedManyWithoutTariqInput
 }
 
 export type TariqCreateOrConnectWithoutRecitationsInput = {
@@ -715,6 +754,7 @@ export type TariqUpdateWithoutRecitationsInput = {
   wujuh?: Prisma.WajhUpdateManyWithoutTariqNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutTariqNestedInput
   goals?: Prisma.GoalUpdateManyWithoutTariqNestedInput
+  hadefs?: Prisma.HadefUpdateManyWithoutTariqNestedInput
 }
 
 export type TariqUncheckedUpdateWithoutRecitationsInput = {
@@ -724,6 +764,63 @@ export type TariqUncheckedUpdateWithoutRecitationsInput = {
   wujuh?: Prisma.WajhUncheckedUpdateManyWithoutTariqNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutTariqNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutTariqNestedInput
+  hadefs?: Prisma.HadefUncheckedUpdateManyWithoutTariqNestedInput
+}
+
+export type TariqCreateWithoutHadefsInput = {
+  id: number
+  name: string
+  riwaya: Prisma.RiwayaCreateNestedOneWithoutTariqsInput
+  wujuh?: Prisma.WajhCreateNestedManyWithoutTariqInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutTariqInput
+  goals?: Prisma.GoalCreateNestedManyWithoutTariqInput
+  recitations?: Prisma.RecitationCreateNestedManyWithoutTariqInput
+}
+
+export type TariqUncheckedCreateWithoutHadefsInput = {
+  id: number
+  name: string
+  riwayaId: number
+  wujuh?: Prisma.WajhUncheckedCreateNestedManyWithoutTariqInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutTariqInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutTariqInput
+  recitations?: Prisma.RecitationUncheckedCreateNestedManyWithoutTariqInput
+}
+
+export type TariqCreateOrConnectWithoutHadefsInput = {
+  where: Prisma.TariqWhereUniqueInput
+  create: Prisma.XOR<Prisma.TariqCreateWithoutHadefsInput, Prisma.TariqUncheckedCreateWithoutHadefsInput>
+}
+
+export type TariqUpsertWithoutHadefsInput = {
+  update: Prisma.XOR<Prisma.TariqUpdateWithoutHadefsInput, Prisma.TariqUncheckedUpdateWithoutHadefsInput>
+  create: Prisma.XOR<Prisma.TariqCreateWithoutHadefsInput, Prisma.TariqUncheckedCreateWithoutHadefsInput>
+  where?: Prisma.TariqWhereInput
+}
+
+export type TariqUpdateToOneWithWhereWithoutHadefsInput = {
+  where?: Prisma.TariqWhereInput
+  data: Prisma.XOR<Prisma.TariqUpdateWithoutHadefsInput, Prisma.TariqUncheckedUpdateWithoutHadefsInput>
+}
+
+export type TariqUpdateWithoutHadefsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  riwaya?: Prisma.RiwayaUpdateOneRequiredWithoutTariqsNestedInput
+  wujuh?: Prisma.WajhUpdateManyWithoutTariqNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutTariqNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutTariqNestedInput
+  recitations?: Prisma.RecitationUpdateManyWithoutTariqNestedInput
+}
+
+export type TariqUncheckedUpdateWithoutHadefsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  riwayaId?: Prisma.IntFieldUpdateOperationsInput | number
+  wujuh?: Prisma.WajhUncheckedUpdateManyWithoutTariqNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutTariqNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutTariqNestedInput
+  recitations?: Prisma.RecitationUncheckedUpdateManyWithoutTariqNestedInput
 }
 
 export type TariqCreateManyRiwayaInput = {
@@ -737,6 +834,7 @@ export type TariqUpdateWithoutRiwayaInput = {
   wujuh?: Prisma.WajhUpdateManyWithoutTariqNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutTariqNestedInput
   goals?: Prisma.GoalUpdateManyWithoutTariqNestedInput
+  hadefs?: Prisma.HadefUpdateManyWithoutTariqNestedInput
   recitations?: Prisma.RecitationUpdateManyWithoutTariqNestedInput
 }
 
@@ -746,6 +844,7 @@ export type TariqUncheckedUpdateWithoutRiwayaInput = {
   wujuh?: Prisma.WajhUncheckedUpdateManyWithoutTariqNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutTariqNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutTariqNestedInput
+  hadefs?: Prisma.HadefUncheckedUpdateManyWithoutTariqNestedInput
   recitations?: Prisma.RecitationUncheckedUpdateManyWithoutTariqNestedInput
 }
 
@@ -763,6 +862,7 @@ export type TariqCountOutputType = {
   wujuh: number
   activities: number
   goals: number
+  hadefs: number
   recitations: number
 }
 
@@ -770,6 +870,7 @@ export type TariqCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   wujuh?: boolean | TariqCountOutputTypeCountWujuhArgs
   activities?: boolean | TariqCountOutputTypeCountActivitiesArgs
   goals?: boolean | TariqCountOutputTypeCountGoalsArgs
+  hadefs?: boolean | TariqCountOutputTypeCountHadefsArgs
   recitations?: boolean | TariqCountOutputTypeCountRecitationsArgs
 }
 
@@ -807,6 +908,13 @@ export type TariqCountOutputTypeCountGoalsArgs<ExtArgs extends runtime.Types.Ext
 /**
  * TariqCountOutputType without action
  */
+export type TariqCountOutputTypeCountHadefsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HadefWhereInput
+}
+
+/**
+ * TariqCountOutputType without action
+ */
 export type TariqCountOutputTypeCountRecitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.RecitationWhereInput
 }
@@ -820,6 +928,7 @@ export type TariqSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   wujuh?: boolean | Prisma.Tariq$wujuhArgs<ExtArgs>
   activities?: boolean | Prisma.Tariq$activitiesArgs<ExtArgs>
   goals?: boolean | Prisma.Tariq$goalsArgs<ExtArgs>
+  hadefs?: boolean | Prisma.Tariq$hadefsArgs<ExtArgs>
   recitations?: boolean | Prisma.Tariq$recitationsArgs<ExtArgs>
   _count?: boolean | Prisma.TariqCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tariq"]>
@@ -850,6 +959,7 @@ export type TariqInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   wujuh?: boolean | Prisma.Tariq$wujuhArgs<ExtArgs>
   activities?: boolean | Prisma.Tariq$activitiesArgs<ExtArgs>
   goals?: boolean | Prisma.Tariq$goalsArgs<ExtArgs>
+  hadefs?: boolean | Prisma.Tariq$hadefsArgs<ExtArgs>
   recitations?: boolean | Prisma.Tariq$recitationsArgs<ExtArgs>
   _count?: boolean | Prisma.TariqCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -867,6 +977,7 @@ export type $TariqPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     wujuh: Prisma.$WajhPayload<ExtArgs>[]
     activities: Prisma.$ActivityPayload<ExtArgs>[]
     goals: Prisma.$GoalPayload<ExtArgs>[]
+    hadefs: Prisma.$HadefPayload<ExtArgs>[]
     recitations: Prisma.$RecitationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1271,6 +1382,7 @@ export interface Prisma__TariqClient<T, Null = never, ExtArgs extends runtime.Ty
   wujuh<T extends Prisma.Tariq$wujuhArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tariq$wujuhArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WajhPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activities<T extends Prisma.Tariq$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tariq$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   goals<T extends Prisma.Tariq$goalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tariq$goalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  hadefs<T extends Prisma.Tariq$hadefsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tariq$hadefsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HadefPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recitations<T extends Prisma.Tariq$recitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tariq$recitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1774,6 +1886,30 @@ export type Tariq$goalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.GoalScalarFieldEnum | Prisma.GoalScalarFieldEnum[]
+}
+
+/**
+ * Tariq.hadefs
+ */
+export type Tariq$hadefsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Hadef
+   */
+  select?: Prisma.HadefSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Hadef
+   */
+  omit?: Prisma.HadefOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HadefInclude<ExtArgs> | null
+  where?: Prisma.HadefWhereInput
+  orderBy?: Prisma.HadefOrderByWithRelationInput | Prisma.HadefOrderByWithRelationInput[]
+  cursor?: Prisma.HadefWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HadefScalarFieldEnum | Prisma.HadefScalarFieldEnum[]
 }
 
 /**

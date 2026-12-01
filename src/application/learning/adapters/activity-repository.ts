@@ -13,6 +13,7 @@ export function createLearningActivityRepository(
       endedAt?: Date;
       durationSec?: number;
       notes?: string;
+      nachat?: string;
     }): Promise<unknown> {
       return repository.create(input);
     },
@@ -24,7 +25,12 @@ export function createLearningActivityRepository(
     async update(
       id: string,
       learnerId: string,
-      input: { endedAt?: Date | null; durationSec?: number | null },
+      input: {
+        endedAt?: Date | null;
+        durationSec?: number | null;
+        adaa?: "tarteel1" | "tarteel2" | "silence";
+        nachat?: string;
+      },
     ) {
       return repository.update(id, learnerId, input);
     },

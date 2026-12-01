@@ -3,6 +3,7 @@ import { createGoal, type CreateGoalInput } from "./create-goal";
 
 const baseInput: CreateGoalInput = {
   learnerId: "learner-1",
+  riwayaId: 10,
   title: "Mémoriser 10 pages",
   action: "memorize",
   quantity: 10,
@@ -33,6 +34,35 @@ function createDependencies() {
 }
 
 describe("createGoal", () => {
+  it("refuse une Riwaya absente", async () => {
+    const dependencies = createDependencies();
+    const input = { ...baseInput, riwayaId: undefined };
+
+    await expect(
+      createGoal("user-1", input, dependencies),
+    ).rejects.toThrow(
+      "Goal riwayaId is required and must be a positive integer",
+    );
+
+    expect(dependencies.goalRepository.create).not.toHaveBeenCalled();
+  });
+
+  it("refuse une Riwaya invalide", async () => {
+    const dependencies = createDependencies();
+
+    await expect(
+      createGoal(
+        "user-1",
+        { ...baseInput, riwayaId: 0 },
+        dependencies,
+      ),
+    ).rejects.toThrow(
+      "Goal riwayaId is required and must be a positive integer",
+    );
+
+    expect(dependencies.goalRepository.create).not.toHaveBeenCalled();
+  });
+
   it("accepte les trois actions supplémentaires définies dans Prisma", async () => {
     const dependencies = createDependencies();
 

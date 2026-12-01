@@ -184,6 +184,14 @@ export async function createGoal(
     throw new Error("Learner id is required");
   }
 
+  if (
+    !Number.isInteger(input.riwayaId) ||
+    input.riwayaId === undefined ||
+    input.riwayaId <= 0
+  ) {
+    throw new Error("Goal riwayaId is required and must be a positive integer");
+  }
+
   validateTitle(input.title);
   validateQuantity(input.quantity);
   validateFrequencyCount(input.frequencyCount);

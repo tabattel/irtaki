@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getActiveLearnerId } from "@/lib/roles";
 
 type PaletteId = "light" | "dark" | "camel";
+type FontChoice = "quran" | "serif";
 
 type Palette = {
   background: string;
@@ -14,7 +15,8 @@ type Palette = {
 type MushafPersonalization = {
   activePalette: PaletteId;
   palettes: Record<PaletteId, Palette>;
-  fontSize: number;
+  fontSizePt: number;
+  fontFamily: FontChoice;
 };
 
 const STORAGE_KEY = "irtaki.mushaf.personalization.v1";
@@ -40,7 +42,24 @@ const DEFAULTS: MushafPersonalization = {
       border: "#b99b6a",
     },
   },
-  fontSize: 100,
+  fontSizePt: 13,
+  fontFamily: "quran",
+};
+
+const PALETTE_LABELS: Record<PaletteId, string> = {
+  light: "فاتح",
+  dark: "داكن",
+  camel: "جلد الجمل",
+};
+
+const QURAN_FONTS: Record<string, string> = {
+  "10": '"KFGQPC Uthmanic Hafs"',
+  "2": '"KFGQPC Warsh V30"',
+};
+
+const QURAN_FONT_LABELS: Record<string, string> = {
+  "10": "KFGQPC Uthmanic Hafs",
+  "2": "KFGQPC Warsh V30",
 };
 
 function createDefaultPreferences(): MushafPersonalization {
@@ -51,17 +70,17 @@ function createDefaultPreferences(): MushafPersonalization {
       dark: { ...DEFAULTS.palettes.dark },
       camel: { ...DEFAULTS.palettes.camel },
     },
-    fontSize: DEFAULTS.fontSize,
+    fontSizePt: DEFAULTS.fontSizePt,
+    fontFamily: DEFAULTS.fontFamily,
   };
 }
 
-const PALETTE_LABELS: Record<PaletteId, string> = {
-  light: "فاتح",
-  dark: "داكن",
-  camel: "جلد الجمل",
-};
+function scopedKey(learnerId: string | null, riwayaId: string) {
+  const base = `${STORAGE_KEY}.riwaya.${riwayaId}`;
+  return learnerId ? `${base}.learner.${learnerId}` : base;
+}
 
-function scopedKey(learnerId: string | null) {
+function legacyScopedKey(learnerId: string | null) {
   return learnerId
     ? `${STORAGE_KEY}.learner.${learnerId}`
     : STORAGE_KEY;
@@ -72,9 +91,14 @@ function isPaletteId(value: unknown): value is PaletteId {
 }
 
 function normalizePreferences(value: unknown): MushafPersonalization {
-  if (!value || typeof value !== "object") return createDefaultPreferences();
+  if (!value || typeof value !== "object") {
+    return createDefaultPreferences();
+  }
 
-  const source = value as Partial<MushafPersonalization>;
+  const source = value as Partial<MushafPersonalization> & {
+    fontSize?: number;
+  };
+
   const palettes = createDefaultPreferences().palettes;
 
   for (const id of ["light", "dark", "camel"] as const) {
@@ -92,30 +116,60 @@ function normalizePreferences(value: unknown): MushafPersonalization {
     }
   }
 
+  // Migration de l'ancien pourcentage vers les points.
+  const migratedFontSize =
+    typeof source.fontSizePt === "number" &&
+    Number.isFinite(source.fontSizePt)
+      ? source.fontSizePt
+      : typeof source.fontSize === "number" &&
+          Number.isFinite(source.fontSize)
+        ? Math.round(source.fontSize * 0.12 * 10) / 10
+        : DEFAULTS.fontSizePt;
+
   return {
     activePalette: isPaletteId(source.activePalette)
       ? source.activePalette
       : DEFAULTS.activePalette,
     palettes,
-    fontSize:
-      typeof source.fontSize === "number" &&
-      Number.isFinite(source.fontSize)
-        ? Math.min(150, Math.max(75, source.fontSize))
-        : DEFAULTS.fontSize,
+    fontSizePt: Math.min(40, Math.max(8, migratedFontSize)),
+    fontFamily: source.fontFamily === "serif" ? "serif" : "quran",
   };
 }
 
-function readPreferences(): MushafPersonalization {
+function readPreferences(riwayaId: string): MushafPersonalization {
   try {
     const learnerId = getActiveLearnerId();
-    const raw = localStorage.getItem(scopedKey(learnerId));
-    return raw ? normalizePreferences(JSON.parse(raw)) : createDefaultPreferences();
+    const currentKey = scopedKey(learnerId, riwayaId);
+    const raw = localStorage.getItem(currentKey);
+
+    if (raw) {
+      return normalizePreferences(JSON.parse(raw));
+    }
+
+    // Les anciens réglages communs sont repris uniquement pour Hafs.
+    if (riwayaId === "10") {
+      const legacy = localStorage.getItem(legacyScopedKey(learnerId));
+      if (legacy) return normalizePreferences(JSON.parse(legacy));
+    }
+
+    return createDefaultPreferences();
   } catch {
     return createDefaultPreferences();
   }
 }
 
-function applyPreferences(preferences: MushafPersonalization) {
+function getFontFamily(
+  choice: FontChoice,
+  riwayaId: string,
+): string {
+  if (choice === "serif") return "serif";
+  return QURAN_FONTS[riwayaId] ?? "serif";
+}
+
+function applyPreferences(
+  preferences: MushafPersonalization,
+  riwayaId: string,
+) {
   const root = document.documentElement;
   const palette = preferences.palettes[preferences.activePalette];
 
@@ -124,32 +178,46 @@ function applyPreferences(preferences: MushafPersonalization) {
   root.style.setProperty("--irtaki-mushaf-border", palette.border);
   root.style.setProperty(
     "--irtaki-mushaf-font-size",
-    `${preferences.fontSize}%`,
+    `${preferences.fontSizePt}pt`,
+  );
+  root.style.setProperty(
+    "--irtaki-mushaf-font-family",
+    getFontFamily(preferences.fontFamily, riwayaId),
   );
 
   root.dataset.irtakiMushafPalette = preferences.activePalette;
+  root.dataset.irtakiMushafRiwaya = riwayaId;
 }
 
 export function MushafPersonalizationPanel({
   open,
+  riwayaId,
   onSaved,
 }: {
   open: boolean;
+  riwayaId: string;
   onSaved?: () => void;
 }) {
   const [preferences, setPreferences] =
     useState<MushafPersonalization>(DEFAULTS);
   const [loaded, setLoaded] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [saved, setSaved] = useState(false);
-
-  function reloadPreferences() {
-    const next = readPreferences();
-    setPreferences(next);
-    setLoaded(true);
-  }
+  const [selectedRiwayaId, setSelectedRiwayaId] = useState(riwayaId);
 
   useEffect(() => {
-    reloadPreferences();
+    setSelectedRiwayaId(riwayaId);
+  }, [riwayaId]);
+
+  useEffect(() => {
+    function reload() {
+      setPreferences(readPreferences(selectedRiwayaId));
+      setLoaded(true);
+      setDirty(false);
+      setSaved(false);
+    }
+
+    reload();
 
     const handleReady = (event: Event) => {
       const learnerId =
@@ -158,50 +226,74 @@ export function MushafPersonalizationPanel({
           : null;
 
       if (!learnerId || learnerId === getActiveLearnerId()) {
-        reloadPreferences();
+        reload();
       }
     };
 
-    const handleProfileChange = () => reloadPreferences();
+    const handleProfileChange = () => reload();
 
     window.addEventListener(READY_EVENT, handleReady);
     window.addEventListener("irtaki:learner-changed", handleProfileChange);
-    window.addEventListener("irtaki:active-learner-changed", handleProfileChange);
+    window.addEventListener(
+      "irtaki:active-learner-changed",
+      handleProfileChange,
+    );
     window.addEventListener("storage", handleProfileChange);
 
     return () => {
       window.removeEventListener(READY_EVENT, handleReady);
       window.removeEventListener("irtaki:learner-changed", handleProfileChange);
-      window.removeEventListener("irtaki:active-learner-changed", handleProfileChange);
+      window.removeEventListener(
+        "irtaki:active-learner-changed",
+        handleProfileChange,
+      );
       window.removeEventListener("storage", handleProfileChange);
     };
-  }, []);
+  }, [selectedRiwayaId]);
 
   useEffect(() => {
-    if (loaded) applyPreferences(preferences);
-  }, [preferences, loaded]);
+    if (!loaded) return;
+
+    // Ne jamais appliquer les réglages Warsh à une page Hafs,
+    // ni les réglages Hafs à une page Warsh.
+    const pagePreferences =
+      selectedRiwayaId === riwayaId
+        ? preferences
+        : readPreferences(riwayaId);
+
+    applyPreferences(pagePreferences, riwayaId);
+  }, [preferences, loaded, riwayaId, selectedRiwayaId]);
+
+  function updatePreferences(next: MushafPersonalization) {
+    if (JSON.stringify(next) === JSON.stringify(preferences)) return;
+
+    setPreferences(next);
+    setDirty(true);
+    setSaved(false);
+  }
 
   function updatePalette(field: keyof Palette, color: string) {
-    setSaved(false);
-    setPreferences((current) => ({
-      ...current,
+    updatePreferences({
+      ...preferences,
       palettes: {
-        ...current.palettes,
-        [current.activePalette]: {
-          ...current.palettes[current.activePalette],
+        ...preferences.palettes,
+        [preferences.activePalette]: {
+          ...preferences.palettes[preferences.activePalette],
           [field]: color,
         },
       },
-    }));
+    });
   }
 
-  function persistPreferences(next: MushafPersonalization): boolean {
+  function persistPreferences(): boolean {
+    if (!dirty) return false;
+
     try {
       const learnerId = getActiveLearnerId();
 
       localStorage.setItem(
-        scopedKey(learnerId),
-        JSON.stringify(next),
+        scopedKey(learnerId, selectedRiwayaId),
+        JSON.stringify(preferences),
       );
 
       if (learnerId) {
@@ -210,6 +302,7 @@ export function MushafPersonalizationPanel({
         );
       }
 
+      setDirty(false);
       setSaved(true);
       return true;
     } catch {
@@ -220,13 +313,11 @@ export function MushafPersonalizationPanel({
   }
 
   function savePreferences() {
-    if (persistPreferences(preferences)) {
-      onSaved?.();
-    }
+    if (persistPreferences()) onSaved?.();
   }
 
   function restorePalette() {
-    const next: MushafPersonalization = {
+    updatePreferences({
       ...preferences,
       palettes: {
         ...preferences.palettes,
@@ -234,22 +325,19 @@ export function MushafPersonalizationPanel({
           ...DEFAULTS.palettes[preferences.activePalette],
         },
       },
-    };
-
-    setPreferences(next);
-    persistPreferences(next);
+    });
   }
 
   function restoreAll() {
-    const next = createDefaultPreferences();
-
-    setPreferences(next);
-    persistPreferences(next);
+    updatePreferences(createDefaultPreferences());
   }
 
   if (!open) return null;
 
   const palette = preferences.palettes[preferences.activePalette];
+  const fontLabel =
+    QURAN_FONT_LABELS[selectedRiwayaId] ??
+    "خط قرآني غير محدد لهذه الرواية";
 
   return (
     <section
@@ -260,7 +348,44 @@ export function MushafPersonalizationPanel({
       <div>
         <h3 className="font-bold text-base">إعدادات المصحف</h3>
         <p className="mt-1 text-xs text-[var(--muted)]">
-          تخصيص ألوان صفحة المصحف وحجم الخط
+          تخصيص ألوان صفحة المصحف وحجم الخط ونوعه
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <label
+          htmlFor="mushaf-riwaya"
+          className="block text-sm font-semibold"
+        >
+          اختيار المصحف / الرواية
+        </label>
+        <select
+          id="mushaf-riwaya"
+          value={selectedRiwayaId}
+          onChange={(event) => {
+            const nextRiwayaId =
+              event.target.value === "2" ? "2" : "10";
+
+            if (nextRiwayaId === selectedRiwayaId) return;
+
+            if (
+              dirty &&
+              !window.confirm(
+                "لديك تعديلات غير محفوظة. هل تريد الانتقال دون حفظها؟"
+              )
+            ) {
+              return;
+            }
+
+            setSelectedRiwayaId(nextRiwayaId);
+          }}
+          className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-3"
+        >
+          <option value="10">حفص عن عاصم</option>
+          <option value="2">ورش عن نافع</option>
+        </select>
+        <p className="text-xs text-[var(--muted)]">
+          اختر الرواية التي تريد تخصيص إعداداتها، دون تغيير صفحة القراءة الحالية.
         </p>
       </div>
 
@@ -269,13 +394,12 @@ export function MushafPersonalizationPanel({
           <button
             key={id}
             type="button"
-            onClick={() => {
-              setSaved(false);
-              setPreferences((current) => ({
-                ...current,
+            onClick={() =>
+              updatePreferences({
+                ...preferences,
                 activePalette: id,
-              }));
-            }}
+              })
+            }
             aria-pressed={preferences.activePalette === id}
             className={`rounded-lg border px-2 py-3 text-sm ${
               preferences.activePalette === id
@@ -316,34 +440,52 @@ export function MushafPersonalizationPanel({
         ))}
       </div>
 
-      <div className="rounded-lg border border-[var(--border)] p-3">
-        <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="space-y-3 rounded-lg border border-[var(--border)] p-3">
+        <div className="flex items-center justify-between gap-2">
           <label htmlFor="mushaf-font-size" className="text-sm font-medium">
             حجم الخط
           </label>
           <span className="text-sm tabular-nums">
-            {preferences.fontSize}%
+            {preferences.fontSizePt} pt
           </span>
         </div>
+
         <input
           id="mushaf-font-size"
           type="range"
-          min="75"
-          max="150"
-          step="5"
-          value={preferences.fontSize}
-          onChange={(event) => {
-            setSaved(false);
-            setPreferences((current) => ({
-              ...current,
-              fontSize: Number(event.target.value),
-            }));
-          }}
+          min="8"
+          max="40"
+          step="0.5"
+          value={preferences.fontSizePt}
+          onChange={(event) =>
+            updatePreferences({
+              ...preferences,
+              fontSizePt: Number(event.target.value),
+            })
+          }
           className="w-full"
         />
-        <p className="mt-2 text-xs text-[var(--muted)]">
-          الخط الحالي: KFGQPC Uthmanic Hafs
-        </p>
+
+        <label
+          htmlFor="mushaf-font-family"
+          className="block text-sm font-medium"
+        >
+          نوع الخط
+        </label>
+        <select
+          id="mushaf-font-family"
+          value={preferences.fontFamily}
+          onChange={(event) =>
+            updatePreferences({
+              ...preferences,
+              fontFamily: event.target.value === "serif" ? "serif" : "quran",
+            })
+          }
+          className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2"
+        >
+          <option value="quran">{fontLabel}</option>
+          <option value="serif">خط النظام (Serif)</option>
+        </select>
       </div>
 
       <div
@@ -352,11 +494,12 @@ export function MushafPersonalizationPanel({
           backgroundColor: palette.background,
           color: palette.text,
           borderColor: palette.border,
-          fontSize: `${preferences.fontSize}%`,
+          fontSize: `${preferences.fontSizePt}pt`,
+          fontFamily: getFontFamily(preferences.fontFamily, riwayaId),
         }}
       >
         <p className="font-semibold">معاينة المصحف</p>
-        <p className="mt-2 font-serif text-lg">
+        <p className="mt-2">
           بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
         </p>
       </div>
@@ -365,10 +508,12 @@ export function MushafPersonalizationPanel({
         <button
           type="button"
           onClick={savePreferences}
-          className="rounded-lg bg-[var(--foreground)] px-4 py-2.5 text-sm font-semibold text-[var(--background)]"
+          disabled={!dirty}
+          className="rounded-lg bg-[var(--foreground)] px-4 py-2.5 text-sm font-semibold text-[var(--background)] disabled:cursor-not-allowed disabled:opacity-40"
         >
           حفظ الإعدادات
         </button>
+
         <button
           type="button"
           onClick={restorePalette}
@@ -376,6 +521,7 @@ export function MushafPersonalizationPanel({
         >
           استعادة ألوان هذا النمط
         </button>
+
         <button
           type="button"
           onClick={restoreAll}
@@ -389,9 +535,13 @@ export function MushafPersonalizationPanel({
         <p role="status" className="text-sm text-green-700">
           تم حفظ إعدادات المصحف
         </p>
+      ) : dirty ? (
+        <p className="text-xs text-[var(--muted)]">
+          تم تعديل الإعدادات. اضغط حفظ الإعدادات للاحتفاظ بها.
+        </p>
       ) : (
         <p className="text-xs text-[var(--muted)]">
-          المعاينة فورية. اضغط حفظ الإعدادات للاحتفاظ بالتغييرات.
+          المعاينة فورية. لا يتم الحفظ إلا بعد تعديل الإعدادات والضغط على حفظ.
         </p>
       )}
     </section>

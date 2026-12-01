@@ -35,6 +35,14 @@ export class SessionRepository {
     });
   }
 
+  async deleteAllByUserId(userId: string): Promise<number> {
+    const result = await prisma.session.deleteMany({
+      where: { userId },
+    });
+
+    return result.count;
+  }
+
   async deleteExpired(now: Date = new Date()): Promise<number> {
     const result = await prisma.session.deleteMany({
       where: {

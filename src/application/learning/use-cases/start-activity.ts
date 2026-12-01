@@ -9,7 +9,9 @@ export type StartActivityInput = {
   endedAt?: Date;
   durationSec?: number;
   notes?: string;
+  nachat?: string;
   riwayaId?: number;
+  adaa?: "tarteel1" | "tarteel2" | "silence";
   tariqId?: number;
   wajhId?: number;
 };
@@ -66,6 +68,15 @@ export async function startActivity(
   validateDates(input.startedAt, input.endedAt);
   validateDuration(input.durationSec);
 
+  if (
+    input.adaa !== undefined &&
+    input.adaa !== "tarteel1" &&
+    input.adaa !== "tarteel2" &&
+    input.adaa !== "silence"
+  ) {
+    throw new Error("Activity adaa must be tarteel1, tarteel2 or silence");
+  }
+
   const learner = await dependencies.learnerRepository.findById(
     input.learnerId,
     userId,
@@ -76,6 +87,14 @@ export async function startActivity(
   }
 
   if (input.goalId === undefined) {
+    if (
+      !Number.isInteger(input.riwayaId) ||
+      input.riwayaId === undefined ||
+      input.riwayaId <= 0
+    ) {
+      throw new Error("Activity riwayaId is required and must be a positive integer");
+    }
+
     return dependencies.activityRepository.create(input);
   }
 
@@ -100,5 +119,37 @@ export async function startActivity(
     throw new Error("Activity action does not match goal action");
   }
 
-  return dependencies.activityRepository.create(input);
+  const goalRiwayaId = goal.riwayaId;
+
+  if (
+    goalRiwayaId == null &&
+    (!Number.isInteger(input.riwayaId) ||
+      input.riwayaId === undefined ||
+      input.riwayaId <= 0)
+  ) {
+    throw new Error("Activity riwayaId is required for a goal without riwaya");
+  }
+
+  if (
+    goalRiwayaId != null &&
+    input.riwayaId !== undefined &&
+    input.riwayaId !== goalRiwayaId
+  ) {
+    throw new Error("Activity riwayaId does not match goal riwayaId");
+  }
+
+  const riwayaId = goalRiwayaId ?? input.riwayaId;
+
+  if (
+    !Number.isInteger(riwayaId) ||
+    riwayaId === undefined ||
+    riwayaId <= 0
+  ) {
+    throw new Error("Activity riwayaId is required and must be a positive integer");
+  }
+
+  return dependencies.activityRepository.create({
+    ...input,
+    riwayaId,
+  });
 }

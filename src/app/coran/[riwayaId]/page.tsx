@@ -8,11 +8,19 @@ interface RiwayaPageProps {
   }>;
 }
 
+const RIWAYA_CONFIG: Readonly<
+  Record<number, { mushafId: number; label: string }>
+> = {
+  2: { mushafId: 4, label: "رواية ورش عن نافع" },
+  10: { mushafId: 2, label: "رواية حفص عن عاصم" },
+};
+
 export default async function RiwayaPage({ params }: RiwayaPageProps) {
   const { riwayaId: riwayaIdParam } = await params;
   const riwayaId = Number(riwayaIdParam);
+  const config = RIWAYA_CONFIG[riwayaId];
 
-  if (riwayaId !== 10) {
+  if (!config) {
     return (
       <main dir="rtl" className="mx-auto min-h-screen max-w-4xl px-4 py-8">
         <h1 className="text-2xl font-bold">رواية غير متاحة</h1>
@@ -34,7 +42,7 @@ export default async function RiwayaPage({ params }: RiwayaPageProps) {
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-emerald-700">
-            رواية حفص عن عاصم
+            {config.label}
           </p>
 
           <h1 className="mt-2 text-2xl font-bold">المصحف الشريف</h1>
@@ -51,8 +59,8 @@ export default async function RiwayaPage({ params }: RiwayaPageProps) {
       </header>
 
       <MushafPage
-        mushafId={2}
-        riwayaId={10}
+        mushafId={config.mushafId}
+        riwayaId={riwayaId}
         pageNumber={1}
         restoreSavedPosition
       />

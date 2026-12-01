@@ -21,6 +21,8 @@ describe("AuthService", () => {
         findCredentialsByEmail: vi.fn(),
         findGoogleByAccountId: vi.fn(),
         createGoogleAccount: vi.fn(),
+        findByUserId: vi.fn(),
+        updateCredentialsPassword: vi.fn(),
       },
       passwordHasher: {
         hash: vi.fn(),

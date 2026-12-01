@@ -174,3 +174,130 @@ export const RecitationGrade = {
 } as const
 
 export type RecitationGrade = (typeof RecitationGrade)[keyof typeof RecitationGrade]
+
+
+export const HadefNachat = {
+  qiraa: 'qiraa',
+  listen: 'listen',
+  tartil: 'tartil',
+  talkin: 'talkin',
+  memorize: 'memorize',
+  tathbit: 'tathbit',
+  revise: 'revise',
+  tadabbur: 'tadabbur',
+  khatma: 'khatma',
+  tahajjud: 'tahajjud'
+} as const
+
+export type HadefNachat = (typeof HadefNachat)[keyof typeof HadefNachat]
+
+
+export const HadefAdaa = {
+  silence: 'silence',
+  tarteel2: 'tarteel2',
+  tarteel1: 'tarteel1'
+} as const
+
+export type HadefAdaa = (typeof HadefAdaa)[keyof typeof HadefAdaa]
+
+
+export const HadefStatus = {
+  draft: 'draft',
+  active: 'active',
+  paused: 'paused',
+  completed: 'completed',
+  cancelled: 'cancelled',
+  archived: 'archived'
+} as const
+
+export type HadefStatus = (typeof HadefStatus)[keyof typeof HadefStatus]
+
+
+export const HadefTargetScope = {
+  quran: 'quran',
+  surah: 'surah',
+  surah_range: 'surah_range',
+  juz: 'juz',
+  hizb: 'hizb',
+  nisf: 'nisf',
+  roboa: 'roboa',
+  page: 'page',
+  page_range: 'page_range',
+  ayah: 'ayah',
+  ayah_range: 'ayah_range'
+} as const
+
+export type HadefTargetScope = (typeof HadefTargetScope)[keyof typeof HadefTargetScope]
+
+
+export const HadefDurationUnit = {
+  day: 'day',
+  week: 'week',
+  month: 'month',
+  year: 'year'
+} as const
+
+export type HadefDurationUnit = (typeof HadefDurationUnit)[keyof typeof HadefDurationUnit]
+
+
+export const HadefFrequencyPeriod = {
+  day: 'day',
+  week: 'week',
+  month: 'month',
+  year: 'year'
+} as const
+
+export type HadefFrequencyPeriod = (typeof HadefFrequencyPeriod)[keyof typeof HadefFrequencyPeriod]
+
+
+export const HadefWeekday = {
+  monday: 'monday',
+  tuesday: 'tuesday',
+  wednesday: 'wednesday',
+  thursday: 'thursday',
+  friday: 'friday',
+  saturday: 'saturday',
+  sunday: 'sunday'
+} as const
+
+export type HadefWeekday = (typeof HadefWeekday)[keyof typeof HadefWeekday]
+
+
+export const HadefQuantityUnit = {
+  ayah: 'ayah',
+  page: 'page',
+  surah: 'surah',
+  juz: 'juz',
+  hizb: 'hizb',
+  nisf: 'nisf',
+  roboa: 'roboa'
+} as const
+
+export type HadefQuantityUnit = (typeof HadefQuantityUnit)[keyof typeof HadefQuantityUnit]
+
+
+export const HadefOccurrenceStatus = {
+  pending: 'pending',
+  partial: 'partial',
+  completed: 'completed',
+  missed: 'missed',
+  skipped: 'skipped'
+} as const
+
+export type HadefOccurrenceStatus = (typeof HadefOccurrenceStatus)[keyof typeof HadefOccurrenceStatus]
+
+
+export const HadefEvidenceStatus = {
+  completed: 'completed',
+  partial: 'partial'
+} as const
+
+export type HadefEvidenceStatus = (typeof HadefEvidenceStatus)[keyof typeof HadefEvidenceStatus]
+
+
+export const HadefReminderChannel = {
+  in_app: 'in_app',
+  push: 'push'
+} as const
+
+export type HadefReminderChannel = (typeof HadefReminderChannel)[keyof typeof HadefReminderChannel]

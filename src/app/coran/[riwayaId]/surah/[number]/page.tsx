@@ -46,7 +46,15 @@ export default async function SurahPage({ params }: SurahPageProps) {
    * Quranpedia déjà utilisé par le lecteur.
    */
 
-  if (riwayaId !== 10) {
+  const riwayaConfig: Readonly<
+    Record<number, { mushafId: number; label: string }>
+  > = {
+    2: { mushafId: 4, label: "رواية ورش عن نافع" },
+    10: { mushafId: 2, label: "رواية حفص عن عاصم" },
+  };
+  const config = riwayaConfig[riwayaId];
+
+  if (!config) {
     return (
       <main
         className="mx-auto min-h-screen max-w-4xl px-4 py-8"
@@ -77,11 +85,11 @@ export default async function SurahPage({ params }: SurahPageProps) {
         </h1>
 
         <p className="mt-2 text-sm text-gray-500">
-          رواية حفص عن عاصم
+          {config.label}
         </p>
       </header>
 
-      <SurahReader surahNumber={surahNumber} />
+      <SurahReader surahNumber={surahNumber} mushafId={config.mushafId} />
     </main>
   );
 }

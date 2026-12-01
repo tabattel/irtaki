@@ -29,9 +29,9 @@ export async function GET(
     );
   }
 
-  // Current validated layout:
-  // Quranpedia Mushaf 2 — Hafs.
-  if (mushafIdNumber !== 2) {
+  // Validated layouts:
+  // 2 = Quranpedia Mushaf Hafs, 4 = KFGQPC Warsh V30.
+  if (mushafIdNumber !== 2 && mushafIdNumber !== 4) {
     return NextResponse.json(
       { error: "Mushaf layout not available." },
       { status: 404 },
@@ -39,7 +39,7 @@ export async function GET(
   }
 
   try {
-    const layout = await loadMushafPageLayout(pageNumber);
+    const layout = await loadMushafPageLayout(pageNumber, mushafIdNumber);
 
     return NextResponse.json({
       mushafId: mushafIdNumber,

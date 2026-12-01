@@ -4,6 +4,7 @@ import type { MushafLayoutLine } from "@/lib/api/mushaf";
 import { MushafAyah } from "./mushaf-ayah";
 
 type MushafLineProps = {
+  mushafId?: number;
   line: MushafLayoutLine;
   ayahs: AyahDto[];
   surahNames: Map<number, string>;
@@ -24,6 +25,7 @@ type MushafLineProps = {
 const BASMALLAH = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ";
 
 export function MushafLine({
+  mushafId = 2,
   line,
   ayahs,
   surahNames,
@@ -42,7 +44,28 @@ export function MushafLine({
 }: MushafLineProps) {
   if (line.type === "surah_name") {
     const name =
-      line.surahNumber !== null ? surahNames.get(line.surahNumber) : undefined;
+      line.text ||
+      (line.surahNumber !== null ? surahNames.get(line.surahNumber) : undefined);
+
+    if (mushafId === 4) {
+      return (
+        <div
+          className="warsh-mushaf-line warsh-mushaf-surah-title"
+          data-mushaf-line
+          data-mushaf-line-type="surah_name"
+        >
+          <img
+            className="warsh-mushaf-surah-frame"
+            src="/warsh2-html/assets/border-aya.png"
+            alt=""
+            aria-hidden="true"
+          />
+          <span className="warsh-mushaf-surah-text" dir="rtl">
+            {name ?? ""}
+          </span>
+        </div>
+      );
+    }
 
     return (
       <div
@@ -62,7 +85,7 @@ export function MushafLine({
         data-mushaf-line
         data-mushaf-line-type="basmallah"
       >
-        {BASMALLAH}
+        {line.text || BASMALLAH}
       </div>
     );
   }

@@ -59,6 +59,10 @@ a {
   font-family: "KFGQPC Uthmanic Hafs", serif;
 }
 
+.mushaf-warsh-text {
+  font-family: "KFGQPC Warsh V30", serif;
+}
+
 /* IRTAKI_MUSHAF_UNDERLINE_STYLES_V1 */
 .mushaf-underline-single {
   text-decoration-line: underline;
@@ -286,20 +290,27 @@ article[data-mushaf-page] {
   border-color: var(--irtaki-mushaf-border, var(--border)) !important;
 }
 
-/* Taille générale du texte du Mushaf */
-article[data-mushaf-page] .mushaf-hafs-text {
-  font-size: var(--irtaki-mushaf-font-size, 100%) !important;
+/* Taille et police personnalisables en points */
+article[data-mushaf-page] .mushaf-hafs-text,
+article[data-mushaf-page] .mushaf-warsh-text {
+  font-size: var(--irtaki-mushaf-font-size, 12pt) !important;
+  font-family: var(--irtaki-mushaf-font-family, inherit) !important;
 }
 
-/* Neutralise text-xl et sm:text-2xl imposés par MushafLine */
-article[data-mushaf-page] .mushaf-hafs-text [data-mushaf-line] {
+/* Les lignes héritent de la taille et de la police choisies */
+article[data-mushaf-page] .mushaf-hafs-text [data-mushaf-line],
+article[data-mushaf-page] .mushaf-warsh-text [data-mushaf-line] {
   font-size: inherit !important;
+  font-family: inherit !important;
 }
 
-/* Les ayahs et leurs éléments internes héritent de cette taille */
+/* Les ayahs et leurs éléments internes héritent des réglages */
 article[data-mushaf-page] .mushaf-hafs-text [data-mushaf-ayah],
-article[data-mushaf-page] .mushaf-hafs-text [data-mushaf-ayah] * {
+article[data-mushaf-page] .mushaf-hafs-text [data-mushaf-ayah] *,
+article[data-mushaf-page] .mushaf-warsh-text [data-mushaf-ayah],
+article[data-mushaf-page] .mushaf-warsh-text [data-mushaf-ayah] * {
   font-size: inherit !important;
+  font-family: inherit !important;
 }
 /* END MUSHAF_PERSONALIZATION_V1 */
 

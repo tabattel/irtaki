@@ -1,5 +1,4 @@
 export const STATISTICS_ACTIONS = [
-  "read",
   "listen",
   "recite",
   "memorize",
@@ -16,6 +15,30 @@ export const STATISTICS_ACTIONS = [
 ] as const;
 
 export type StatisticsAction = (typeof STATISTICS_ACTIONS)[number];
+export type StatisticsStoredAction = StatisticsAction | "read";
+
+export const STATISTICS_NACHATS = [
+  "qiraa",
+  "listen",
+  "tartil",
+  "talkin",
+  "memorize",
+  "tathbit",
+  "revise",
+  "tadabbur",
+  "khatma",
+  "tahajjud",
+] as const;
+
+export type StatisticsNachat = (typeof STATISTICS_NACHATS)[number];
+
+export const STATISTICS_ADAAS = [
+  "tarteel2",
+  "tarteel1",
+  "silence",
+] as const;
+
+export type StatisticsAdaa = (typeof STATISTICS_ADAAS)[number];
 
 export const STATISTICS_TRACE_STATUSES = [
   "started",
@@ -50,7 +73,9 @@ export type StatisticsRange = {
 
 export type StatisticsActivityRecord = {
   id: string;
-  action: StatisticsAction;
+  action: StatisticsStoredAction;
+  adaa?: StatisticsAdaa | null;
+  nachat?: string | null;
   startedAt: Date;
   endedAt: Date | null;
   durationSec: number | null;
@@ -66,7 +91,10 @@ export type StatisticsAyahTraceRecord = {
   startedAt: Date;
   endedAt: Date | null;
   resultCreatedAt: Date | null;
-  action: StatisticsAction;
+  action: StatisticsStoredAction;
+  adaa?: StatisticsAdaa | null;
+  nachat?: string | null;
+  tikrar?: number | null;
   surahNumber: number;
   ayahNumber: number;
   pageNumber: number;
@@ -121,6 +149,32 @@ export type StatisticsAxisBreakdownItem = {
   byAction: Partial<Record<StatisticsAction, number>>;
 };
 
+export type StatisticsClassificationCrossItem = {
+  key: string;
+  label: string;
+  activityCount: number;
+  durationSec: number;
+};
+
+export type StatisticsClassificationBreakdownItem = {
+  key: string;
+  label: string;
+  activityCount: number;
+  finishedActivityCount: number;
+  durationSec: number;
+  activitiesWithDuration: number;
+  traceCount: number;
+  uniqueAyahCount: number;
+  validatedUniqueAyahCount: number;
+  quran: {
+    bySurah: StatisticsBreakdownItem[];
+    byJuz: StatisticsBreakdownItem[];
+    byHizb: StatisticsBreakdownItem[];
+    byPage: StatisticsBreakdownItem[];
+  };
+  crossBreakdown: StatisticsClassificationCrossItem[];
+};
+
 export type StatisticsResult = {
   period: {
     from: string;
@@ -145,6 +199,8 @@ export type StatisticsResult = {
   resultStatusCounts: Record<StatisticsResultStatus, number>;
   traceStatusCounts: Record<StatisticsTraceStatus, number>;
   byAction: StatisticsActionBreakdown[];
+  byAdaa: StatisticsClassificationBreakdownItem[];
+  byNachat: StatisticsClassificationBreakdownItem[];
   timeline: StatisticsTimelineItem[];
   quran: {
     bySurah: StatisticsBreakdownItem[];

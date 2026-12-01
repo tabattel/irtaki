@@ -26,6 +26,7 @@ model Riwaya {
   reciters    Reciter[]
   activities  Activity[]
   goals       Goal[]
+  hadefs      Hadef[]
   recitations Recitation[]
 
   @@index([qiraaId])
@@ -39,6 +40,7 @@ model Tariq {
   wujuh       Wajh[]
   activities  Activity[]
   goals       Goal[]
+  hadefs      Hadef[]
   recitations Recitation[]
 
   @@index([riwayaId])
@@ -57,6 +59,7 @@ model Wajh {
   activities  Activity[]
   recitations Recitation[]
   goals       Goal[]
+  hadefs      Hadef[]
 
   @@unique([tariqId, name])
   @@index([tariqId])
@@ -69,6 +72,8 @@ model Mushaf {
   bismillah   String?
   riwayaId    Int
   riwaya      Riwaya  @relation(fields: [riwayaId], references: [id])
+
+  ayahs Ayah[]
 
   @@index([riwayaId])
 }
@@ -89,25 +94,36 @@ model Surah {
 }
 
 model Ayah {
-  id           Int          @id
-  number       Int
-  surahNumber  Int
-  text         String
-  pageNumber   Int
-  juz          Int
-  hizb         Int
-  manzil       Int
-  ruku         Int
-  marker       String
-  numberInHafs Int[]
-  surah        Surah        @relation(fields: [surahNumber], references: [number])
-  annotations  Annotation[]
-  audioTracks  AudioTrack[]
+  id                   Int                  @id @default(autoincrement())
+  number               Int
+  surahNumber          Int
+  text                 String
+  pageNumber           Int
+  juz                  Int
+  hizb                 Int
+  manzil               Int
+  ruku                 Int
+  marker               String
+  numberInHafs         Int[]
+  mushafId             Int                  @default(2)
+  surah                Surah                @relation(fields: [surahNumber], references: [number])
+  mushaf               Mushaf               @relation(fields: [mushafId], references: [id], onDelete: Restrict)
+  warshCorrespondences AyahCorrespondence[] @relation("WarshAyahCorrespondences")
+  hafsCorrespondences  AyahCorrespondence[] @relation("HafsAyahCorrespondences")
+  annotations          Annotation[]
+  audioTracks          AudioTrack[]
 
-  activityTraces     ActivityAyahTrace[]
-  recitationSegments RecitationSegment[]
+  activityTraces      ActivityAyahTrace[]
+  recitationSegments  RecitationSegment[]
+  mushafActionEvents  MushafActionEventAyah[]
+  hadefTargets        HadefTargetAyah[]
+  hadefProgress       HadefAyahProgress[]
+  hadefActivityEvents HadefActivityAyah[]
 
-  @@unique([surahNumber, number])
+  @@unique([mushafId, surahNumber, number])
+  @@index([mushafId])
+  @@index([mushafId, pageNumber])
+  @@index([mushafId, numberInHafs])
   @@index([surahNumber])
   @@index([pageNumber])
   @@index([juz])
@@ -244,11 +260,13 @@ model Learner {
   user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   childProfile ChildProfile?    @relation(fields: [childProfileId], references: [id], onDelete: Cascade)
   goals        Goal[]
+  hadefs       Hadef[]
   activities   Activity[]
   progress     ProgressRecord[]
 
-  mushafPreferences LearnerPreference?
-  recitations       Recitation[]
+  mushafPreferences  LearnerPreference?
+  recitations        Recitation[]
+  mushafActionEvents MushafActionEvent[]
 
   @@index([userId])
 }
@@ -341,6 +359,7 @@ model Activity {
   rangeEndSurah   Int?
   rangeEndAyah    Int?
   nachat          String?
+  adaa            String?
   tikrar          Int?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -416,8 +435,9 @@ model ActivityAyahTrace {
   createdAt        DateTime                @default(now())
   updatedAt        DateTime                @updatedAt
 
-  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
-  ayah     Ayah     @relation(fields: [ayahId], references: [id], onDelete: Cascade)
+  activity    Activity            @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  ayah        Ayah                @relation(fields: [ayahId], references: [id], onDelete: Cascade)
+  hadefEvents HadefActivityAyah[]
 
   @@unique([activityId, ayahId])
   @@index([ayahId, status])
@@ -599,4 +619,305 @@ model RecitationSegment {
   @@unique([recitationId, ayahId, repetition])
   @@index([ayahId])
   @@index([grade])
+}
+
+model MushafActionEvent {
+  id         String   @id @default(cuid())
+  learnerId  String
+  occurredAt DateTime @default(now())
+  action     String
+  label      String
+  details    String?
+  causeId    String?
+  causeLabel String?
+  color      String?
+  createdAt  DateTime @default(now())
+
+  learner Learner                 @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  ayahs   MushafActionEventAyah[]
+
+  @@index([learnerId, occurredAt])
+  @@index([learnerId, action])
+  @@index([causeId])
+}
+
+model MushafActionEventAyah {
+  eventId String
+  ayahId  Int
+
+  event MushafActionEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ayah  Ayah              @relation(fields: [ayahId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, ayahId])
+  @@index([ayahId])
+}
+
+// ============================================================
+// HADEF : module indépendant des anciens Goal / GoalTarget.
+// La progression globale repose sur des ayahs uniques.
+// ============================================================
+
+enum HadefNachat {
+  qiraa
+  listen
+  tartil
+  talkin
+  memorize
+  tathbit
+  revise
+  tadabbur
+  khatma
+  tahajjud
+}
+
+enum HadefAdaa {
+  silence
+  tarteel2
+  tarteel1
+}
+
+enum HadefStatus {
+  draft
+  active
+  paused
+  completed
+  cancelled
+  archived
+}
+
+enum HadefTargetScope {
+  quran
+  surah
+  surah_range
+  juz
+  hizb
+  nisf
+  roboa
+  page
+  page_range
+  ayah
+  ayah_range
+}
+
+enum HadefDurationUnit {
+  day
+  week
+  month
+  year
+}
+
+enum HadefFrequencyPeriod {
+  day
+  week
+  month
+  year
+}
+
+enum HadefWeekday {
+  monday
+  tuesday
+  wednesday
+  thursday
+  friday
+  saturday
+  sunday
+}
+
+enum HadefQuantityUnit {
+  ayah
+  page
+  surah
+  juz
+  hizb
+  nisf
+  roboa
+}
+
+enum HadefOccurrenceStatus {
+  pending
+  partial
+  completed
+  missed
+  skipped
+}
+
+enum HadefEvidenceStatus {
+  completed
+  partial
+}
+
+enum HadefReminderChannel {
+  in_app
+  push
+}
+
+model Hadef {
+  id                   String             @id @default(cuid())
+  learnerId            String
+  title                String
+  description          String?
+  nachat               HadefNachat
+  adaa                 HadefAdaa?
+  riwayaId             Int?
+  tariqId              Int?
+  wajhId               Int?
+  allowRepeatedContent Boolean            @default(false)
+  startDate            DateTime           @db.Date
+  durationValue        Int?
+  durationUnit         HadefDurationUnit?
+  endDate              DateTime?          @db.Date
+  status               HadefStatus        @default(active)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  learner       Learner             @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  riwaya        Riwaya?             @relation(fields: [riwayaId], references: [id], onDelete: Restrict)
+  tariq         Tariq?              @relation(fields: [tariqId], references: [id], onDelete: Restrict)
+  wajh          Wajh?               @relation(fields: [wajhId], references: [id], onDelete: Restrict)
+  targets       HadefTarget[]
+  schedule      HadefSchedule?
+  occurrences   HadefOccurrence[]
+  ayahProgress  HadefAyahProgress[]
+  activityAyahs HadefActivityAyah[]
+  reminders     HadefReminder[]
+
+  @@index([learnerId, status])
+  @@index([learnerId, startDate, endDate])
+  @@index([riwayaId])
+  @@index([tariqId])
+  @@index([wajhId])
+}
+
+model HadefTarget {
+  id         String           @id @default(cuid())
+  hadefId    String
+  scope      HadefTargetScope
+  startValue String?
+  endValue   String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  hadef Hadef             @relation(fields: [hadefId], references: [id], onDelete: Cascade)
+  ayahs HadefTargetAyah[]
+
+  @@index([hadefId])
+  @@index([scope])
+}
+
+// Liste matérialisée des ayahs constituant exactement la cible.
+model HadefTargetAyah {
+  targetId  String
+  ayahId    Int
+  createdAt DateTime @default(now())
+
+  target HadefTarget @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  ayah   Ayah        @relation(fields: [ayahId], references: [id], onDelete: Restrict)
+
+  @@id([targetId, ayahId])
+  @@index([ayahId])
+}
+
+model HadefSchedule {
+  id                  String                @id @default(cuid())
+  hadefId             String                @unique
+  recurring           Boolean               @default(false)
+  repeatEvery         Int                   @default(1)
+  repeatPeriod        HadefFrequencyPeriod?
+  weekdays            HadefWeekday[]        @default([])
+  timeOfDay           String?
+  dailyTargetQuantity Decimal?              @db.Decimal(10, 2)
+  dailyTargetUnit     HadefQuantityUnit?
+  catchUpAllowed      Boolean               @default(true)
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  hadef Hadef @relation(fields: [hadefId], references: [id], onDelete: Cascade)
+}
+
+model HadefOccurrence {
+  id              String                @id @default(cuid())
+  hadefId         String
+  scheduledFor    DateTime              @db.Date
+  targetAyahCount Int?
+  status          HadefOccurrenceStatus @default(pending)
+  completedAt     DateTime?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  hadef         Hadef               @relation(fields: [hadefId], references: [id], onDelete: Cascade)
+  activityAyahs HadefActivityAyah[]
+
+  @@unique([hadefId, scheduledFor])
+  @@index([scheduledFor, status])
+}
+
+model HadefAyahProgress {
+  id              String   @id @default(cuid())
+  hadefId         String
+  ayahId          Int
+  firstRecordedAt DateTime
+  createdAt       DateTime @default(now())
+
+  hadef Hadef @relation(fields: [hadefId], references: [id], onDelete: Cascade)
+  ayah  Ayah  @relation(fields: [ayahId], references: [id], onDelete: Restrict)
+
+  // Une ayah ne contribue qu'une fois à l'avancement global.
+  @@unique([hadefId, ayahId])
+  @@index([hadefId, firstRecordedAt])
+  @@index([ayahId])
+}
+
+// Journal des traces admissibles : les répétitions restent visibles ici.
+// Il sert au calcul quotidien, sans gonfler la progression globale.
+model HadefActivityAyah {
+  id                  String              @id @default(cuid())
+  hadefId             String
+  activityAyahTraceId String
+  ayahId              Int
+  occurrenceId        String?
+  recordedAt          DateTime
+  evidenceStatus      HadefEvidenceStatus
+  createdAt           DateTime            @default(now())
+
+  hadef      Hadef             @relation(fields: [hadefId], references: [id], onDelete: Cascade)
+  trace      ActivityAyahTrace @relation(fields: [activityAyahTraceId], references: [id], onDelete: Cascade)
+  ayah       Ayah              @relation(fields: [ayahId], references: [id], onDelete: Restrict)
+  occurrence HadefOccurrence?  @relation(fields: [occurrenceId], references: [id], onDelete: SetNull)
+
+  // Une même trace ne peut pas être importée deux fois dans le même Hadef.
+  @@unique([hadefId, activityAyahTraceId])
+  @@index([hadefId, recordedAt])
+  @@index([hadefId, ayahId, recordedAt])
+  @@index([occurrenceId])
+}
+
+model HadefReminder {
+  id            String               @id @default(cuid())
+  hadefId       String
+  enabled       Boolean              @default(false)
+  timeOfDay     String
+  weekdays      HadefWeekday[]       @default([])
+  channel       HadefReminderChannel @default(in_app)
+  message       String?
+  lastSentAt    DateTime?
+  nextTriggerAt DateTime?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  hadef Hadef @relation(fields: [hadefId], references: [id], onDelete: Cascade)
+
+  @@index([hadefId, enabled])
+  @@index([enabled, nextTriggerAt])
+}
+
+model AyahCorrespondence {
+  warshAyahId Int
+  hafsAyahId  Int
+
+  warshAyah Ayah @relation("WarshAyahCorrespondences", fields: [warshAyahId], references: [id], onDelete: Cascade)
+
+  hafsAyah Ayah @relation("HafsAyahCorrespondences", fields: [hafsAyahId], references: [id], onDelete: Cascade)
+
+  @@id([warshAyahId, hafsAyahId])
+  @@index([hafsAyahId])
 }

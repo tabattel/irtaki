@@ -3,6 +3,7 @@ import { resolveStatisticsRange, type StatisticsRangeInput } from "./statistics-
 
 import type {
   StatisticsAction,
+  StatisticsStoredAction,
   StatisticsActivityRecord,
   StatisticsAyahTraceRecord,
   StatisticsGroupBy,
@@ -13,7 +14,9 @@ import type {
 
 export type StatisticsActivityRow = {
   id: string;
-  action: StatisticsAction;
+  action: StatisticsStoredAction;
+  adaa?: string | null;
+  nachat?: string | null;
   startedAt: Date;
   endedAt: Date | null;
   durationSec: number | null;
@@ -30,12 +33,15 @@ export type StatisticsAyahTraceRow = {
   recordedAt: Date | null;
   mushafPageNumber: number | null;
   activity: {
-    action: StatisticsAction;
+    action: StatisticsStoredAction;
     startedAt: Date;
     endedAt: Date | null;
     riwayaId: number | null;
     tariqId: number | null;
     wajhId: number | null;
+    adaa?: string | null;
+    nachat?: string | null;
+    tikrar?: number | null;
     riwaya: { id: number; shortName: string; fullName: string } | null;
     tariq: { id: number; name: string } | null;
     wajh: { id: number; name: string } | null;
@@ -61,11 +67,13 @@ export type StatisticsServiceDependencies = {
       learnerId: string,
       startAt: Date,
       endAt: Date,
+      filters?: { riwayaId?: number; tariqId?: number; wajhId?: number },
     ): Promise<StatisticsActivityRow[]>;
     findAyahTracesByLearnerIdInRange(
       learnerId: string,
       startAt: Date,
       endAt: Date,
+      filters?: { riwayaId?: number; tariqId?: number; wajhId?: number },
     ): Promise<StatisticsAyahTraceRow[]>;
   };
 };
@@ -125,6 +133,13 @@ export function createStatisticsService(
         (activity) => ({
           id: activity.id,
           action: activity.action,
+          adaa:
+            activity.adaa === "tarteel1" ||
+            activity.adaa === "tarteel2" ||
+            activity.adaa === "silence"
+              ? activity.adaa
+              : null,
+          nachat: activity.nachat ?? null,
           startedAt: activity.startedAt,
           endedAt: activity.endedAt,
           durationSec: activity.durationSec,
@@ -142,6 +157,14 @@ export function createStatisticsService(
         endedAt: trace.activity.endedAt,
         resultCreatedAt: trace.activity.result?.createdAt ?? null,
         action: trace.activity.action,
+        adaa:
+          trace.activity.adaa === "tarteel1" ||
+          trace.activity.adaa === "tarteel2" ||
+          trace.activity.adaa === "silence"
+            ? trace.activity.adaa
+            : null,
+        nachat: trace.activity.nachat ?? null,
+        tikrar: trace.activity.tikrar ?? null,
         surahNumber: trace.ayah.surahNumber,
         ayahNumber: trace.ayah.number,
         pageNumber: trace.mushafPageNumber ?? trace.ayah.pageNumber,

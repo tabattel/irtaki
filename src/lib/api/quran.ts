@@ -16,6 +16,7 @@ export interface SurahDto {
 
 export interface AyahDto {
   id: number;
+  mushafId?: number;
   number: number;
   surahNumber: number;
   text: string;
@@ -38,25 +39,34 @@ export async function getSurahs(): Promise<SurahDto[]> {
   return response.data;
 }
 
-export async function getAyahsBySurah(surahNumber: number): Promise<AyahDto[]> {
+export async function getAyahsBySurah(
+  surahNumber: number,
+  mushafId?: number,
+): Promise<AyahDto[]> {
+  const query = mushafId !== undefined ? `?mushafId=${mushafId}` : "";
   const response = await apiGet<CollectionResponse<AyahDto>>(
-    `/api/surahs/${surahNumber}/ayahs`,
+    `/api/surahs/${surahNumber}/ayahs${query}`,
   );
 
   return response.data;
 }
 
-export async function getAyahsByPage(pageNumber: number): Promise<AyahDto[]> {
+export async function getAyahsByPage(
+  pageNumber: number,
+  mushafId?: number,
+): Promise<AyahDto[]> {
+  const query = mushafId !== undefined ? `?mushafId=${mushafId}` : "";
   const response = await apiGet<CollectionResponse<AyahDto>>(
-    `/api/ayahs/page/${pageNumber}`,
+    `/api/ayahs/page/${pageNumber}${query}`,
   );
 
   return response.data;
 }
 
-export async function getAllAyahs(): Promise<AyahDto[]> {
+export async function getAllAyahs(mushafId?: number): Promise<AyahDto[]> {
+  const query = mushafId !== undefined ? `?mushafId=${mushafId}` : "";
   const response = await apiGet<CollectionResponse<AyahDto>>(
-    "/api/ayahs/catalog",
+    `/api/ayahs/catalog${query}`,
   );
 
   return response.data;

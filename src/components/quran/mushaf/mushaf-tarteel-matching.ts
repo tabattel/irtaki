@@ -12,21 +12,16 @@
 export function normalizeTarteelArabic(text: string): string {
   return text
     .normalize("NFC")
-    // Convertir l'alef suscrit (U+0670) en alef normal AVANT suppression.
-    // Le texte coranique utilise U+0670 dans des mots comme
-    // "ٱلۡكَٰفِرِينَ" — cet alef est sémantiquement un vrai "ا" et
-    // ne doit pas être perdu, sinon le mot ne peut jamais matcher
-    // la transcription (qui contient un "ا" normal).
-    .replace(/\u0670/g, "ا")
+    // Convertir l'alef suscrit (U+0670) et les signes d'alef Warsh (U+0870-U+0879) en alef normal.
+    .replace(/[\u0670\u0870-\u0879]/g, "ا")
     // Suppression des signes diacritiques arabes (fatha, kasra, damma,
-    // shadda, sukun, madda, etc.) et des signes de pause coraniques.
-    // Note : U+0670 est DÉJÀ traité ci-dessus, il est retiré de cette plage.
-    .replace(/[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED]/g, "")
+    // shadda, sukun, madda, etc.), signes coraniques et marques Warsh étendues.
+    .replace(/[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED\u0887\u0888\u08C9-\u08FF]/g, "")
     // Suppression du tatweel.
     .replace(/\u0640/g, "")
-    // Normalisation de certaines variantes de lettres.
+    // Normalisation de certaines variantes de lettres (y compris Warsh U+06D1/U+06D2).
     .replace(/[أإآٱ]/g, "ا")
-    .replace(/ى/g, "ي")
+    .replace(/[ى\u06D1\u06D2]/g, "ي")
     .replace(/ؤ/g, "و")
     .replace(/ئ/g, "ي")
     // Espaces uniformisés.

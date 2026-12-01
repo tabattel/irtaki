@@ -421,7 +421,18 @@ export const ModelName = {
   ActivityAyahTrace: 'ActivityAyahTrace',
   PasswordResetToken: 'PasswordResetToken',
   Recitation: 'Recitation',
-  RecitationSegment: 'RecitationSegment'
+  RecitationSegment: 'RecitationSegment',
+  MushafActionEvent: 'MushafActionEvent',
+  MushafActionEventAyah: 'MushafActionEventAyah',
+  Hadef: 'Hadef',
+  HadefTarget: 'HadefTarget',
+  HadefTargetAyah: 'HadefTargetAyah',
+  HadefSchedule: 'HadefSchedule',
+  HadefOccurrence: 'HadefOccurrence',
+  HadefAyahProgress: 'HadefAyahProgress',
+  HadefActivityAyah: 'HadefActivityAyah',
+  HadefReminder: 'HadefReminder',
+  AyahCorrespondence: 'AyahCorrespondence'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -437,7 +448,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "qiraa" | "riwaya" | "tariq" | "wajh" | "mushaf" | "surah" | "ayah" | "reciter" | "audioTrack" | "annotation" | "user" | "account" | "session" | "childProfile" | "learner" | "learnerPreference" | "goal" | "goalTarget" | "activity" | "activityResult" | "progressRecord" | "activityAyahTrace" | "passwordResetToken" | "recitation" | "recitationSegment"
+    modelProps: "qiraa" | "riwaya" | "tariq" | "wajh" | "mushaf" | "surah" | "ayah" | "reciter" | "audioTrack" | "annotation" | "user" | "account" | "session" | "childProfile" | "learner" | "learnerPreference" | "goal" | "goalTarget" | "activity" | "activityResult" | "progressRecord" | "activityAyahTrace" | "passwordResetToken" | "recitation" | "recitationSegment" | "mushafActionEvent" | "mushafActionEventAyah" | "hadef" | "hadefTarget" | "hadefTargetAyah" | "hadefSchedule" | "hadefOccurrence" | "hadefAyahProgress" | "hadefActivityAyah" | "hadefReminder" | "ayahCorrespondence"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2291,6 +2302,820 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MushafActionEvent: {
+      payload: Prisma.$MushafActionEventPayload<ExtArgs>
+      fields: Prisma.MushafActionEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MushafActionEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MushafActionEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventPayload>
+        }
+        findFirst: {
+          args: Prisma.MushafActionEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MushafActionEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventPayload>
+        }
+        findMany: {
+          args: Prisma.MushafActionEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventPayload>[]
+        }
+        create: {
+          args: Prisma.MushafActionEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventPayload>
+        }
+        createMany: {
+          args: Prisma.MushafActionEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MushafActionEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventPayload>[]
+        }
+        delete: {
+          args: Prisma.MushafActionEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventPayload>
+        }
+        update: {
+          args: Prisma.MushafActionEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.MushafActionEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MushafActionEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MushafActionEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.MushafActionEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventPayload>
+        }
+        aggregate: {
+          args: Prisma.MushafActionEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMushafActionEvent>
+        }
+        groupBy: {
+          args: Prisma.MushafActionEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MushafActionEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MushafActionEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MushafActionEventCountAggregateOutputType> | number
+        }
+      }
+    }
+    MushafActionEventAyah: {
+      payload: Prisma.$MushafActionEventAyahPayload<ExtArgs>
+      fields: Prisma.MushafActionEventAyahFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MushafActionEventAyahFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventAyahPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MushafActionEventAyahFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventAyahPayload>
+        }
+        findFirst: {
+          args: Prisma.MushafActionEventAyahFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventAyahPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MushafActionEventAyahFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventAyahPayload>
+        }
+        findMany: {
+          args: Prisma.MushafActionEventAyahFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventAyahPayload>[]
+        }
+        create: {
+          args: Prisma.MushafActionEventAyahCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventAyahPayload>
+        }
+        createMany: {
+          args: Prisma.MushafActionEventAyahCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MushafActionEventAyahCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventAyahPayload>[]
+        }
+        delete: {
+          args: Prisma.MushafActionEventAyahDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventAyahPayload>
+        }
+        update: {
+          args: Prisma.MushafActionEventAyahUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventAyahPayload>
+        }
+        deleteMany: {
+          args: Prisma.MushafActionEventAyahDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MushafActionEventAyahUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MushafActionEventAyahUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventAyahPayload>[]
+        }
+        upsert: {
+          args: Prisma.MushafActionEventAyahUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MushafActionEventAyahPayload>
+        }
+        aggregate: {
+          args: Prisma.MushafActionEventAyahAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMushafActionEventAyah>
+        }
+        groupBy: {
+          args: Prisma.MushafActionEventAyahGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MushafActionEventAyahGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MushafActionEventAyahCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MushafActionEventAyahCountAggregateOutputType> | number
+        }
+      }
+    }
+    Hadef: {
+      payload: Prisma.$HadefPayload<ExtArgs>
+      fields: Prisma.HadefFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HadefFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HadefFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefPayload>
+        }
+        findFirst: {
+          args: Prisma.HadefFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HadefFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefPayload>
+        }
+        findMany: {
+          args: Prisma.HadefFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefPayload>[]
+        }
+        create: {
+          args: Prisma.HadefCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefPayload>
+        }
+        createMany: {
+          args: Prisma.HadefCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HadefCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefPayload>[]
+        }
+        delete: {
+          args: Prisma.HadefDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefPayload>
+        }
+        update: {
+          args: Prisma.HadefUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefPayload>
+        }
+        deleteMany: {
+          args: Prisma.HadefDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HadefUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HadefUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefPayload>[]
+        }
+        upsert: {
+          args: Prisma.HadefUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefPayload>
+        }
+        aggregate: {
+          args: Prisma.HadefAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHadef>
+        }
+        groupBy: {
+          args: Prisma.HadefGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HadefCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefCountAggregateOutputType> | number
+        }
+      }
+    }
+    HadefTarget: {
+      payload: Prisma.$HadefTargetPayload<ExtArgs>
+      fields: Prisma.HadefTargetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HadefTargetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HadefTargetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetPayload>
+        }
+        findFirst: {
+          args: Prisma.HadefTargetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HadefTargetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetPayload>
+        }
+        findMany: {
+          args: Prisma.HadefTargetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetPayload>[]
+        }
+        create: {
+          args: Prisma.HadefTargetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetPayload>
+        }
+        createMany: {
+          args: Prisma.HadefTargetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HadefTargetCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetPayload>[]
+        }
+        delete: {
+          args: Prisma.HadefTargetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetPayload>
+        }
+        update: {
+          args: Prisma.HadefTargetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetPayload>
+        }
+        deleteMany: {
+          args: Prisma.HadefTargetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HadefTargetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HadefTargetUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetPayload>[]
+        }
+        upsert: {
+          args: Prisma.HadefTargetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetPayload>
+        }
+        aggregate: {
+          args: Prisma.HadefTargetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHadefTarget>
+        }
+        groupBy: {
+          args: Prisma.HadefTargetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefTargetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HadefTargetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefTargetCountAggregateOutputType> | number
+        }
+      }
+    }
+    HadefTargetAyah: {
+      payload: Prisma.$HadefTargetAyahPayload<ExtArgs>
+      fields: Prisma.HadefTargetAyahFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HadefTargetAyahFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetAyahPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HadefTargetAyahFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetAyahPayload>
+        }
+        findFirst: {
+          args: Prisma.HadefTargetAyahFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetAyahPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HadefTargetAyahFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetAyahPayload>
+        }
+        findMany: {
+          args: Prisma.HadefTargetAyahFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetAyahPayload>[]
+        }
+        create: {
+          args: Prisma.HadefTargetAyahCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetAyahPayload>
+        }
+        createMany: {
+          args: Prisma.HadefTargetAyahCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HadefTargetAyahCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetAyahPayload>[]
+        }
+        delete: {
+          args: Prisma.HadefTargetAyahDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetAyahPayload>
+        }
+        update: {
+          args: Prisma.HadefTargetAyahUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetAyahPayload>
+        }
+        deleteMany: {
+          args: Prisma.HadefTargetAyahDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HadefTargetAyahUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HadefTargetAyahUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetAyahPayload>[]
+        }
+        upsert: {
+          args: Prisma.HadefTargetAyahUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefTargetAyahPayload>
+        }
+        aggregate: {
+          args: Prisma.HadefTargetAyahAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHadefTargetAyah>
+        }
+        groupBy: {
+          args: Prisma.HadefTargetAyahGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefTargetAyahGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HadefTargetAyahCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefTargetAyahCountAggregateOutputType> | number
+        }
+      }
+    }
+    HadefSchedule: {
+      payload: Prisma.$HadefSchedulePayload<ExtArgs>
+      fields: Prisma.HadefScheduleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HadefScheduleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefSchedulePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HadefScheduleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefSchedulePayload>
+        }
+        findFirst: {
+          args: Prisma.HadefScheduleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefSchedulePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HadefScheduleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefSchedulePayload>
+        }
+        findMany: {
+          args: Prisma.HadefScheduleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefSchedulePayload>[]
+        }
+        create: {
+          args: Prisma.HadefScheduleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefSchedulePayload>
+        }
+        createMany: {
+          args: Prisma.HadefScheduleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HadefScheduleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefSchedulePayload>[]
+        }
+        delete: {
+          args: Prisma.HadefScheduleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefSchedulePayload>
+        }
+        update: {
+          args: Prisma.HadefScheduleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefSchedulePayload>
+        }
+        deleteMany: {
+          args: Prisma.HadefScheduleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HadefScheduleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HadefScheduleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefSchedulePayload>[]
+        }
+        upsert: {
+          args: Prisma.HadefScheduleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefSchedulePayload>
+        }
+        aggregate: {
+          args: Prisma.HadefScheduleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHadefSchedule>
+        }
+        groupBy: {
+          args: Prisma.HadefScheduleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefScheduleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HadefScheduleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefScheduleCountAggregateOutputType> | number
+        }
+      }
+    }
+    HadefOccurrence: {
+      payload: Prisma.$HadefOccurrencePayload<ExtArgs>
+      fields: Prisma.HadefOccurrenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HadefOccurrenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefOccurrencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HadefOccurrenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefOccurrencePayload>
+        }
+        findFirst: {
+          args: Prisma.HadefOccurrenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefOccurrencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HadefOccurrenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefOccurrencePayload>
+        }
+        findMany: {
+          args: Prisma.HadefOccurrenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefOccurrencePayload>[]
+        }
+        create: {
+          args: Prisma.HadefOccurrenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefOccurrencePayload>
+        }
+        createMany: {
+          args: Prisma.HadefOccurrenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HadefOccurrenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefOccurrencePayload>[]
+        }
+        delete: {
+          args: Prisma.HadefOccurrenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefOccurrencePayload>
+        }
+        update: {
+          args: Prisma.HadefOccurrenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefOccurrencePayload>
+        }
+        deleteMany: {
+          args: Prisma.HadefOccurrenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HadefOccurrenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HadefOccurrenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefOccurrencePayload>[]
+        }
+        upsert: {
+          args: Prisma.HadefOccurrenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefOccurrencePayload>
+        }
+        aggregate: {
+          args: Prisma.HadefOccurrenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHadefOccurrence>
+        }
+        groupBy: {
+          args: Prisma.HadefOccurrenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefOccurrenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HadefOccurrenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefOccurrenceCountAggregateOutputType> | number
+        }
+      }
+    }
+    HadefAyahProgress: {
+      payload: Prisma.$HadefAyahProgressPayload<ExtArgs>
+      fields: Prisma.HadefAyahProgressFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HadefAyahProgressFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefAyahProgressPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HadefAyahProgressFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefAyahProgressPayload>
+        }
+        findFirst: {
+          args: Prisma.HadefAyahProgressFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefAyahProgressPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HadefAyahProgressFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefAyahProgressPayload>
+        }
+        findMany: {
+          args: Prisma.HadefAyahProgressFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefAyahProgressPayload>[]
+        }
+        create: {
+          args: Prisma.HadefAyahProgressCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefAyahProgressPayload>
+        }
+        createMany: {
+          args: Prisma.HadefAyahProgressCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HadefAyahProgressCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefAyahProgressPayload>[]
+        }
+        delete: {
+          args: Prisma.HadefAyahProgressDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefAyahProgressPayload>
+        }
+        update: {
+          args: Prisma.HadefAyahProgressUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefAyahProgressPayload>
+        }
+        deleteMany: {
+          args: Prisma.HadefAyahProgressDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HadefAyahProgressUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HadefAyahProgressUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefAyahProgressPayload>[]
+        }
+        upsert: {
+          args: Prisma.HadefAyahProgressUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefAyahProgressPayload>
+        }
+        aggregate: {
+          args: Prisma.HadefAyahProgressAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHadefAyahProgress>
+        }
+        groupBy: {
+          args: Prisma.HadefAyahProgressGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefAyahProgressGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HadefAyahProgressCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefAyahProgressCountAggregateOutputType> | number
+        }
+      }
+    }
+    HadefActivityAyah: {
+      payload: Prisma.$HadefActivityAyahPayload<ExtArgs>
+      fields: Prisma.HadefActivityAyahFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HadefActivityAyahFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefActivityAyahPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HadefActivityAyahFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefActivityAyahPayload>
+        }
+        findFirst: {
+          args: Prisma.HadefActivityAyahFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefActivityAyahPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HadefActivityAyahFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefActivityAyahPayload>
+        }
+        findMany: {
+          args: Prisma.HadefActivityAyahFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefActivityAyahPayload>[]
+        }
+        create: {
+          args: Prisma.HadefActivityAyahCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefActivityAyahPayload>
+        }
+        createMany: {
+          args: Prisma.HadefActivityAyahCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HadefActivityAyahCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefActivityAyahPayload>[]
+        }
+        delete: {
+          args: Prisma.HadefActivityAyahDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefActivityAyahPayload>
+        }
+        update: {
+          args: Prisma.HadefActivityAyahUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefActivityAyahPayload>
+        }
+        deleteMany: {
+          args: Prisma.HadefActivityAyahDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HadefActivityAyahUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HadefActivityAyahUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefActivityAyahPayload>[]
+        }
+        upsert: {
+          args: Prisma.HadefActivityAyahUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefActivityAyahPayload>
+        }
+        aggregate: {
+          args: Prisma.HadefActivityAyahAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHadefActivityAyah>
+        }
+        groupBy: {
+          args: Prisma.HadefActivityAyahGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefActivityAyahGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HadefActivityAyahCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefActivityAyahCountAggregateOutputType> | number
+        }
+      }
+    }
+    HadefReminder: {
+      payload: Prisma.$HadefReminderPayload<ExtArgs>
+      fields: Prisma.HadefReminderFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HadefReminderFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefReminderPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HadefReminderFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefReminderPayload>
+        }
+        findFirst: {
+          args: Prisma.HadefReminderFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefReminderPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HadefReminderFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefReminderPayload>
+        }
+        findMany: {
+          args: Prisma.HadefReminderFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefReminderPayload>[]
+        }
+        create: {
+          args: Prisma.HadefReminderCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefReminderPayload>
+        }
+        createMany: {
+          args: Prisma.HadefReminderCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HadefReminderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefReminderPayload>[]
+        }
+        delete: {
+          args: Prisma.HadefReminderDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefReminderPayload>
+        }
+        update: {
+          args: Prisma.HadefReminderUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefReminderPayload>
+        }
+        deleteMany: {
+          args: Prisma.HadefReminderDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HadefReminderUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HadefReminderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefReminderPayload>[]
+        }
+        upsert: {
+          args: Prisma.HadefReminderUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HadefReminderPayload>
+        }
+        aggregate: {
+          args: Prisma.HadefReminderAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHadefReminder>
+        }
+        groupBy: {
+          args: Prisma.HadefReminderGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefReminderGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HadefReminderCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HadefReminderCountAggregateOutputType> | number
+        }
+      }
+    }
+    AyahCorrespondence: {
+      payload: Prisma.$AyahCorrespondencePayload<ExtArgs>
+      fields: Prisma.AyahCorrespondenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AyahCorrespondenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AyahCorrespondencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AyahCorrespondenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AyahCorrespondencePayload>
+        }
+        findFirst: {
+          args: Prisma.AyahCorrespondenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AyahCorrespondencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AyahCorrespondenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AyahCorrespondencePayload>
+        }
+        findMany: {
+          args: Prisma.AyahCorrespondenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AyahCorrespondencePayload>[]
+        }
+        create: {
+          args: Prisma.AyahCorrespondenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AyahCorrespondencePayload>
+        }
+        createMany: {
+          args: Prisma.AyahCorrespondenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AyahCorrespondenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AyahCorrespondencePayload>[]
+        }
+        delete: {
+          args: Prisma.AyahCorrespondenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AyahCorrespondencePayload>
+        }
+        update: {
+          args: Prisma.AyahCorrespondenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AyahCorrespondencePayload>
+        }
+        deleteMany: {
+          args: Prisma.AyahCorrespondenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AyahCorrespondenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AyahCorrespondenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AyahCorrespondencePayload>[]
+        }
+        upsert: {
+          args: Prisma.AyahCorrespondenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AyahCorrespondencePayload>
+        }
+        aggregate: {
+          args: Prisma.AyahCorrespondenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAyahCorrespondence>
+        }
+        groupBy: {
+          args: Prisma.AyahCorrespondenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AyahCorrespondenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AyahCorrespondenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AyahCorrespondenceCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2411,7 +3236,8 @@ export const AyahScalarFieldEnum = {
   manzil: 'manzil',
   ruku: 'ruku',
   marker: 'marker',
-  numberInHafs: 'numberInHafs'
+  numberInHafs: 'numberInHafs',
+  mushafId: 'mushafId'
 } as const
 
 export type AyahScalarFieldEnum = (typeof AyahScalarFieldEnum)[keyof typeof AyahScalarFieldEnum]
@@ -2583,6 +3409,7 @@ export const ActivityScalarFieldEnum = {
   rangeEndSurah: 'rangeEndSurah',
   rangeEndAyah: 'rangeEndAyah',
   nachat: 'nachat',
+  adaa: 'adaa',
   tikrar: 'tikrar',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2699,6 +3526,157 @@ export const RecitationSegmentScalarFieldEnum = {
 } as const
 
 export type RecitationSegmentScalarFieldEnum = (typeof RecitationSegmentScalarFieldEnum)[keyof typeof RecitationSegmentScalarFieldEnum]
+
+
+export const MushafActionEventScalarFieldEnum = {
+  id: 'id',
+  learnerId: 'learnerId',
+  occurredAt: 'occurredAt',
+  action: 'action',
+  label: 'label',
+  details: 'details',
+  causeId: 'causeId',
+  causeLabel: 'causeLabel',
+  color: 'color',
+  createdAt: 'createdAt'
+} as const
+
+export type MushafActionEventScalarFieldEnum = (typeof MushafActionEventScalarFieldEnum)[keyof typeof MushafActionEventScalarFieldEnum]
+
+
+export const MushafActionEventAyahScalarFieldEnum = {
+  eventId: 'eventId',
+  ayahId: 'ayahId'
+} as const
+
+export type MushafActionEventAyahScalarFieldEnum = (typeof MushafActionEventAyahScalarFieldEnum)[keyof typeof MushafActionEventAyahScalarFieldEnum]
+
+
+export const HadefScalarFieldEnum = {
+  id: 'id',
+  learnerId: 'learnerId',
+  title: 'title',
+  description: 'description',
+  nachat: 'nachat',
+  adaa: 'adaa',
+  riwayaId: 'riwayaId',
+  tariqId: 'tariqId',
+  wajhId: 'wajhId',
+  allowRepeatedContent: 'allowRepeatedContent',
+  startDate: 'startDate',
+  durationValue: 'durationValue',
+  durationUnit: 'durationUnit',
+  endDate: 'endDate',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HadefScalarFieldEnum = (typeof HadefScalarFieldEnum)[keyof typeof HadefScalarFieldEnum]
+
+
+export const HadefTargetScalarFieldEnum = {
+  id: 'id',
+  hadefId: 'hadefId',
+  scope: 'scope',
+  startValue: 'startValue',
+  endValue: 'endValue',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HadefTargetScalarFieldEnum = (typeof HadefTargetScalarFieldEnum)[keyof typeof HadefTargetScalarFieldEnum]
+
+
+export const HadefTargetAyahScalarFieldEnum = {
+  targetId: 'targetId',
+  ayahId: 'ayahId',
+  createdAt: 'createdAt'
+} as const
+
+export type HadefTargetAyahScalarFieldEnum = (typeof HadefTargetAyahScalarFieldEnum)[keyof typeof HadefTargetAyahScalarFieldEnum]
+
+
+export const HadefScheduleScalarFieldEnum = {
+  id: 'id',
+  hadefId: 'hadefId',
+  recurring: 'recurring',
+  repeatEvery: 'repeatEvery',
+  repeatPeriod: 'repeatPeriod',
+  weekdays: 'weekdays',
+  timeOfDay: 'timeOfDay',
+  dailyTargetQuantity: 'dailyTargetQuantity',
+  dailyTargetUnit: 'dailyTargetUnit',
+  catchUpAllowed: 'catchUpAllowed',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HadefScheduleScalarFieldEnum = (typeof HadefScheduleScalarFieldEnum)[keyof typeof HadefScheduleScalarFieldEnum]
+
+
+export const HadefOccurrenceScalarFieldEnum = {
+  id: 'id',
+  hadefId: 'hadefId',
+  scheduledFor: 'scheduledFor',
+  targetAyahCount: 'targetAyahCount',
+  status: 'status',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HadefOccurrenceScalarFieldEnum = (typeof HadefOccurrenceScalarFieldEnum)[keyof typeof HadefOccurrenceScalarFieldEnum]
+
+
+export const HadefAyahProgressScalarFieldEnum = {
+  id: 'id',
+  hadefId: 'hadefId',
+  ayahId: 'ayahId',
+  firstRecordedAt: 'firstRecordedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type HadefAyahProgressScalarFieldEnum = (typeof HadefAyahProgressScalarFieldEnum)[keyof typeof HadefAyahProgressScalarFieldEnum]
+
+
+export const HadefActivityAyahScalarFieldEnum = {
+  id: 'id',
+  hadefId: 'hadefId',
+  activityAyahTraceId: 'activityAyahTraceId',
+  ayahId: 'ayahId',
+  occurrenceId: 'occurrenceId',
+  recordedAt: 'recordedAt',
+  evidenceStatus: 'evidenceStatus',
+  createdAt: 'createdAt'
+} as const
+
+export type HadefActivityAyahScalarFieldEnum = (typeof HadefActivityAyahScalarFieldEnum)[keyof typeof HadefActivityAyahScalarFieldEnum]
+
+
+export const HadefReminderScalarFieldEnum = {
+  id: 'id',
+  hadefId: 'hadefId',
+  enabled: 'enabled',
+  timeOfDay: 'timeOfDay',
+  weekdays: 'weekdays',
+  channel: 'channel',
+  message: 'message',
+  lastSentAt: 'lastSentAt',
+  nextTriggerAt: 'nextTriggerAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HadefReminderScalarFieldEnum = (typeof HadefReminderScalarFieldEnum)[keyof typeof HadefReminderScalarFieldEnum]
+
+
+export const AyahCorrespondenceScalarFieldEnum = {
+  warshAyahId: 'warshAyahId',
+  hafsAyahId: 'hafsAyahId'
+} as const
+
+export type AyahCorrespondenceScalarFieldEnum = (typeof AyahCorrespondenceScalarFieldEnum)[keyof typeof AyahCorrespondenceScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -3055,6 +4033,160 @@ export type EnumRecitationGradeFieldRefInput<$PrismaModel> = FieldRefInputType<$
 export type ListEnumRecitationGradeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RecitationGrade[]'>
     
 
+
+/**
+ * Reference to a field of type 'HadefNachat'
+ */
+export type EnumHadefNachatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefNachat'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefNachat[]'
+ */
+export type ListEnumHadefNachatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefNachat[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefAdaa'
+ */
+export type EnumHadefAdaaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefAdaa'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefAdaa[]'
+ */
+export type ListEnumHadefAdaaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefAdaa[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefDurationUnit'
+ */
+export type EnumHadefDurationUnitFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefDurationUnit'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefDurationUnit[]'
+ */
+export type ListEnumHadefDurationUnitFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefDurationUnit[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefStatus'
+ */
+export type EnumHadefStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefStatus[]'
+ */
+export type ListEnumHadefStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefTargetScope'
+ */
+export type EnumHadefTargetScopeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefTargetScope'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefTargetScope[]'
+ */
+export type ListEnumHadefTargetScopeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefTargetScope[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefFrequencyPeriod'
+ */
+export type EnumHadefFrequencyPeriodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefFrequencyPeriod'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefFrequencyPeriod[]'
+ */
+export type ListEnumHadefFrequencyPeriodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefFrequencyPeriod[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefWeekday[]'
+ */
+export type ListEnumHadefWeekdayFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefWeekday[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefWeekday'
+ */
+export type EnumHadefWeekdayFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefWeekday'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefQuantityUnit'
+ */
+export type EnumHadefQuantityUnitFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefQuantityUnit'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefQuantityUnit[]'
+ */
+export type ListEnumHadefQuantityUnitFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefQuantityUnit[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefOccurrenceStatus'
+ */
+export type EnumHadefOccurrenceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefOccurrenceStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefOccurrenceStatus[]'
+ */
+export type ListEnumHadefOccurrenceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefOccurrenceStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefEvidenceStatus'
+ */
+export type EnumHadefEvidenceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefEvidenceStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefEvidenceStatus[]'
+ */
+export type ListEnumHadefEvidenceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefEvidenceStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefReminderChannel'
+ */
+export type EnumHadefReminderChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefReminderChannel'>
+    
+
+
+/**
+ * Reference to a field of type 'HadefReminderChannel[]'
+ */
+export type ListEnumHadefReminderChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HadefReminderChannel[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -3231,6 +4363,17 @@ export type GlobalOmitConfig = {
   passwordResetToken?: Prisma.PasswordResetTokenOmit
   recitation?: Prisma.RecitationOmit
   recitationSegment?: Prisma.RecitationSegmentOmit
+  mushafActionEvent?: Prisma.MushafActionEventOmit
+  mushafActionEventAyah?: Prisma.MushafActionEventAyahOmit
+  hadef?: Prisma.HadefOmit
+  hadefTarget?: Prisma.HadefTargetOmit
+  hadefTargetAyah?: Prisma.HadefTargetAyahOmit
+  hadefSchedule?: Prisma.HadefScheduleOmit
+  hadefOccurrence?: Prisma.HadefOccurrenceOmit
+  hadefAyahProgress?: Prisma.HadefAyahProgressOmit
+  hadefActivityAyah?: Prisma.HadefActivityAyahOmit
+  hadefReminder?: Prisma.HadefReminderOmit
+  ayahCorrespondence?: Prisma.AyahCorrespondenceOmit
 }
 
 /* Types for Logging */

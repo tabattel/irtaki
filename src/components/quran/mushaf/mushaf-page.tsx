@@ -1,9 +1,22 @@
 "use client";
 
+import {
+  type SecondaryMode,
+  SECONDARY_MODES,
+  MODE_BUTTON_IMAGES,
+  QURAN_ACTIVITY_MODES,
+} from "./mushaf-mode-config";
+
+
 import { MushafModeTrackingPanel } from "./mushaf-mode-tracking-panel";
 import { MushafSilentTrackingControl } from "./mushaf-silent-tracking-control";
+import { MushafAdaaPicker } from "./mushaf-adaa-picker";
 import { createPortal } from "react-dom";
 import { MushafIcon, type MushafIconName } from "./mushaf-icon";
+import { MushafModePicker } from "./mushaf-mode-picker";
+import { MushafSecondaryMenuShell } from "./mushaf-secondary-menu";
+import { MushafSecondaryToolbar } from "./mushaf-secondary-toolbar";
+import { MushafAudioRangePanel } from "./mushaf-audio-range-panel";
 
 function emojiToIconName(emoji: string): MushafIconName {
   const map: Record<string, MushafIconName> = {
@@ -51,12 +64,12 @@ import {
 import { getMushafPageLayout, type MushafPageLayout } from "@/lib/api/mushaf";
 
 import { MushafLine } from "./mushaf-line";
+import { normalizeMushafAyahs } from "./mushaf-ayah-utils";
 import {
   MushafHistoryContent,
   type MushafHistoryView,
 } from "./mushaf-history-content";
 import { recordMushafActionJournalEvent } from "./mushaf-action-journal";
-import { MushafTilawaRecorder } from "./mushaf-tilawa-recorder";
 import { MushafTarteelController } from "./mushaf-tarteel-controller";
 import { createTarteelTracker, type TarteelTracker } from "./mushaf-tarteel-tracker";
 import { MushafTarteelDetails } from "./mushaf-tarteel-details";
@@ -95,11 +108,9 @@ type TrackedTaskAction =
   | "tadabbur"
   | "qiraa"
   | "listen"
-  | "recite"
+  | "tartil"
   | "khatma"
-  | "tahajjud"
-  | "tarteel1"
-  | "tarteel2";
+  | "tahajjud";
 
 type ActiveLearningTask = {
   learnerId: string;
@@ -115,7 +126,7 @@ const TRACKED_TASK_OPTIONS: Array<{
 }> = [
   { action: "qiraa", label: "القراءة" },
   { action: "listen", label: "الاستماع" },
-  { action: "recite", label: "التلاوة" },
+  { action: "tartil", label: "ترتيل" },
   { action: "talkin", label: "التلقين" },
   { action: "memorize", label: "الحفظ" },
   { action: "tathbit", label: "التثبيت" },
@@ -123,8 +134,6 @@ const TRACKED_TASK_OPTIONS: Array<{
   { action: "tadabbur", label: "التدبر" },
   { action: "khatma", label: "الختمة" },
   { action: "tahajjud", label: "التهجد" },
-  { action: "tarteel1", label: "ترتيل ١" },
-  { action: "tarteel2", label: "ترتيل ٢" },
 ];
 
 const TRACKED_TASK_LABELS: Record<TrackedTaskAction, string> = {
@@ -135,11 +144,9 @@ const TRACKED_TASK_LABELS: Record<TrackedTaskAction, string> = {
   tadabbur: "التدبر",
   qiraa: "القراءة",
   listen: "الاستماع",
-  recite: "التلاوة",
+  tartil: "ترتيل",
   khatma: "الختمة",
   tahajjud: "التهجد",
-  tarteel1: "ترتيل ١",
-  tarteel2: "ترتيل ٢",
 };
 
 function activeTaskStorageKey(learnerId: string): string {
@@ -155,79 +162,10 @@ type MushafAnnotation = {
   updatedAt: string;
 };
 
-type SecondaryMode =
-  | "qiraa"
-  | "listening"
-  | "recitation"
-  | "tartil"
-  | "talqin"
-  | "memorization"
-  | "tathbit"
-  | "review"
-  | "tadabbur"
-  | "khatma"
-  | "tahajjud"
-  | "tarteel1"
-  | "tarteel2"
-  | "progress"
-  | "goals"
-  | "history"
-  | "exercises"
-  | "data";
-
-const SECONDARY_MODES: Array<{
-  id: SecondaryMode;
-  label: string;
-  icon: string;
-}> = [
-  { id: "qiraa", label: "القراءة", icon: "📖" },
-  { id: "listening", label: "الاستماع", icon: "🎧" },
-  { id: "tartil", label: "ترتيل", icon: "🎙️" },
-  { id: "talqin", label: "التلقين", icon: "🗣️" },
-  { id: "memorization", label: "الحفظ", icon: "🧠" },
-  { id: "tathbit", label: "التثبيت", icon: "📌" },
-  { id: "review", label: "المراجعة", icon: "🔄" },
-  { id: "tadabbur", label: "التدبر", icon: "👓" },
-  { id: "khatma", label: "الختمة", icon: "📿" },
-  { id: "tahajjud", label: "التهجد", icon: "🌙" },
-];
-
-const MODE_BUTTON_IMAGES: Record<string, string> = {
-  qiraa: "/icons/boutons/qiraa.png",
-  listening: "/icons/boutons/istima3.png",
-  recitation: "/icons/boutons/tilawa.png",
-  tartil: "/icons/boutons/tartil.png",
-  talqin: "/icons/boutons/telkine.png",
-  memorization: "/icons/boutons/hifd.png",
-  tathbit: "/icons/boutons/tathbit.png",
-  review: "/icons/boutons/moraja3a.png",
-  tadabbur: "/icons/boutons/tadabor.png",
-  khatma: "/icons/boutons/khatma.jpg",
-  tahajjud: "/icons/boutons/tahajod.png",
-  tarteel1: "/icons/boutons/tarteel1.png",
-  tarteel2: "/icons/boutons/tarteel2.png",
-};
-
-const QURAN_ACTIVITY_MODES = new Set<SecondaryMode>([
-  "qiraa",
-  "listening",
-  "recitation",
-  "talqin",
-  "memorization",
-  "tathbit",
-  "review",
-  "tadabbur",
-  "khatma",
-  "tahajjud",
-  "tarteel1",
-  "tarteel2",
-]);
-
-// Mode d'activité de la page -> action proposée par défaut dans la fenêtre Tarteel.
 const MODE_TO_PROGRESS_ACTION: Partial<Record<SecondaryMode, string>> = {
   qiraa: "qiraa",
   listening: "listen",
-  recitation: "recite",
+  tartil: "tartil",
   talqin: "talkin",
   memorization: "memorize",
   tathbit: "tathbit",
@@ -552,6 +490,27 @@ async function saveCloudMushafSnapshot(learnerId: string): Promise<void> {
 }
 
 const AUDIO_RECITER_STORAGE_KEY = "irtaki.audio.reciter";
+const WARSH_AUDIO_RECITER_STORAGE_KEY = "irtaki.audio.warsh.reciter";
+
+const HAFS_AUDIO_RECITERS: ReadonlyArray<readonly [string, string]> = [
+  ["hafs-afassi", "العفاسي"],
+  ["hafs-abdelbasset", "عبد الباسط"],
+  ["hafs-soudais", "السديس"],
+  ["hafs-houssari", "الحصري"],
+  ["hafs-chatir", "أبو شاطر"],
+  ["hafs-djebril", "جبريل"],
+];
+
+const WARSH_AUDIO_RECITERS: ReadonlyArray<readonly [string, string]> = [
+  ["warsh-abdelbasset", "عبد الباسط عبد الصمد"],
+  ["warsh-hosary", "محمود خليل الحصري"],
+  ["warsh-dosary", "إبراهيم الدوسري"],
+  ["warsh-laayoun", "العيون الكوشي"],
+  ["warsh-gharbi", "مصطفى الغربي"],
+  ["warsh-omar", "عمر القزابري"],
+  ["warsh-saber", "صابر عبد الحكم"],
+  ["warsh-yacine", "ياسين الجزائري"],
+];
 const AUDIO_CONTINUATION_STORAGE_KEY = "irtaki.audio.continuation";
 const AUDIO_RATE_STORAGE_KEY = "irtaki.audio.playback-rate";
 const AUDIO_AUTOPLAY_NEXT_STORAGE_KEY = "irtaki.audio.autoplay-next";
@@ -655,6 +614,7 @@ export function MushafPage({
         for (const [key, value] of Object.entries(local)) {
           if (
             key === "irtaki.mushaf.personalization.v1" ||
+            key.startsWith("irtaki.mushaf.personalization.v1.riwaya.") ||
             key.startsWith("irtaki.mushaf.mode.") ||
             key.startsWith("irtaki.mushaf.position.")
           ) {
@@ -974,7 +934,7 @@ export function MushafPage({
       const t0 = performance.now();
       try {
         // Cache localStorage + timing du chargement.
-        const CACHE_KEY = "irtaki.tarteel.catalog.v1";
+        const CACHE_KEY = `irtaki.tarteel.catalog.v1.${mushafId}`;
         const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
         let catalog: Awaited<ReturnType<typeof getAllAyahs>> = [];
 
@@ -1006,7 +966,7 @@ export function MushafPage({
 
         if (catalog.length === 0) {
           const tGetAll = performance.now();
-          catalog = await getAllAyahs();
+          catalog = await getAllAyahs(mushafId);
           console.info(
             "[TARTEEL] getAllAyahs :",
             ((performance.now() - tGetAll) / 1000).toFixed(2),
@@ -1961,6 +1921,8 @@ export function MushafPage({
     "tarteel1" | "tarteel2" | null
   >(null);
 
+  const [silentControlsOpen, setSilentControlsOpen] = useState(false);
+
   const activeTarteelMode: "tarteel1" | "tarteel2" | null =
     tarteelBarMode ??
     (secondaryMode === "tarteel1" || secondaryMode === "tarteel2"
@@ -2028,15 +1990,27 @@ export function MushafPage({
     label: string,
     targets: string[],
     details?: string,
+    metadata?: {
+      causeId?: string;
+      causeLabel?: string;
+      color?: string;
+    },
   ) {
     const references = journalReferencesForTargets(targets);
     if (references.length === 0) return;
+
+    const learnerId = getStoredActiveLearnerId();
+
+    // Aucune nouvelle entrée Idjraa sans learner actif.
+    if (!learnerId) return;
 
     recordMushafActionJournalEvent({
       action,
       label,
       references,
+      ...(learnerId ? { learnerId } : {}),
       ...(details ? { details } : {}),
+      ...(metadata ?? {}),
     });
   }
   const [listeningAyahsHidden, setListeningAyahsHidden] = useState(() => {
@@ -2055,6 +2029,63 @@ export function MushafPage({
   const listeningAyahsHiddenRef = useRef(false);
   const audioCurrentAyahIdRef = useRef<number | null>(null);
 
+  const [listeningSummary, setListeningSummary] = useState<{
+    startedAt: string;
+    endedAt: string;
+    durationMs: number;
+    startSurah: number;
+    startAyah: number;
+    endSurah: number;
+    endAyah: number;
+    completedPasses: number;
+    reciterLabel: string;
+  } | null>(null);
+  const [listeningSummarySaving, setListeningSummarySaving] = useState(false);
+
+  const listeningSessionRef = useRef<{
+    startedAt: string | null;
+    activeSince: number | null;
+    durationMs: number;
+    startSurah: number | null;
+    startAyah: number | null;
+    endSurah: number | null;
+    endAyah: number | null;
+    completedPasses: number;
+  }>({
+    startedAt: null,
+    activeSince: null,
+    durationMs: 0,
+    startSurah: null,
+    startAyah: null,
+    endSurah: null,
+    endAyah: null,
+    completedPasses: 0,
+  });
+
+  function finishListeningSegment() {
+    const session = listeningSessionRef.current;
+    if (session.activeSince === null) return;
+
+    session.durationMs += Math.max(
+      0,
+      Math.round(performance.now() - session.activeSince),
+    );
+    session.activeSince = null;
+  }
+
+  function resetListeningSession() {
+    listeningSessionRef.current = {
+      startedAt: null,
+      activeSince: null,
+      durationMs: 0,
+      startSurah: null,
+      startAyah: null,
+      endSurah: null,
+      endAyah: null,
+      completedPasses: 0,
+    };
+  }
+
   useEffect(() => {
     listeningAyahsHiddenRef.current = listeningAyahsHidden;
     try {
@@ -2068,34 +2099,36 @@ export function MushafPage({
   }, [listeningAyahsHidden]);
   const [modePickerOpen, setModePickerOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [tilawaUiStatus, setTilawaUiStatus] = useState<
-    "idle" | "recording" | "paused" | "stopped" | "playing" | "playback-paused"
-  >("idle");
-
-  useEffect(() => {
-    function handleTilawaStatus(event: Event) {
-      const status = (event as CustomEvent<{ status?: string }>).detail?.status;
-      if (
-        status === "idle" || status === "recording" || status === "paused" ||
-        status === "stopped" || status === "playing" || status === "playback-paused"
-      ) {
-        setTilawaUiStatus(status);
-      }
-    }
-
-    window.addEventListener("irtaki:tilawa-status", handleTilawaStatus);
-    return () => window.removeEventListener("irtaki:tilawa-status", handleTilawaStatus);
-  }, []);
   const [repeatEnabled, setRepeatEnabled] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [reciterPickerOpen, setReciterPickerOpen] = useState(false);
+  const reciterContextRef = useRef(mushafId);
+
   const [selectedReciter, setSelectedReciter] = useState(() => {
+    const isWarsh = mushafId === 4;
+    const availableReciters = isWarsh
+      ? WARSH_AUDIO_RECITERS
+      : HAFS_AUDIO_RECITERS;
+    const defaultReciter = isWarsh
+      ? "warsh-abdelbasset"
+      : "hafs-afassi";
+    const storageKey = isWarsh
+      ? WARSH_AUDIO_RECITER_STORAGE_KEY
+      : AUDIO_RECITER_STORAGE_KEY;
+
     if (typeof window === "undefined") {
-      return "hafs-afassi";
+      return defaultReciter;
     }
 
-    return getMushafStorageItem(AUDIO_RECITER_STORAGE_KEY) ?? "hafs-afassi";
+    const stored = getMushafStorageItem(storageKey);
+
+    return availableReciters.some(([id]) => id === stored)
+      ? stored ?? defaultReciter
+      : defaultReciter;
   });
+
+  const audioReciters =
+    mushafId === 4 ? WARSH_AUDIO_RECITERS : HAFS_AUDIO_RECITERS;
   const [audioStartSurah, setAudioStartSurah] = useState("");
   const [audioStartAyah, setAudioStartAyah] = useState("");
   const [audioEndSurah, setAudioEndSurah] = useState("114");
@@ -2700,24 +2733,12 @@ export function MushafPage({
     setContextMenuMessage(null);
   }
 
-  function applyContextColor(action: "colors" | "highlight", color: string) {
-    const activeColorButton =
-      typeof document !== "undefined"
-        ? (document.activeElement?.closest(
-            'button[aria-label^="Appliquer la couleur"]',
-          ) as HTMLButtonElement | null)
-        : null;
-
-    const rectangleLabels = activeColorButton
-      ? Array.from(activeColorButton.querySelectorAll("span"))
-          .map((element) => element.textContent?.trim() ?? "")
-          .filter(Boolean)
-      : [];
-
-    const rectangleName =
-      rectangleLabels.length > 0
-        ? rectangleLabels[rectangleLabels.length - 1]
-        : "";
+  function applyContextColor(
+    action: "colors" | "highlight",
+    color: string,
+    colorId: string,
+    causeLabel: string,
+  ) {
 
     const targets: string[] = [];
 
@@ -2778,7 +2799,12 @@ export function MushafPage({
           ? "تلوين"
           : "تظليل",
       targets,
-      rectangleName || "اسم المستطيل غير متاح",
+      causeLabel,
+      {
+        causeId: colorId,
+        causeLabel,
+        color,
+      },
     );
 
     setOpenColorPaletteAction(null);
@@ -2840,7 +2866,11 @@ export function MushafPage({
   const silenceCancelRef = useRef<(() => void) | null>(null);
   const silenceDoneRef = useRef(false);
   const ayahPlayCountRef = useRef(1);
+  // Fix double-play : empêche l'effet de source audio de jouer
+  // quand playCurrentAyah est sur le point de le faire lui-même.
+  const audioPlayPendingRef = useRef(false);
   const handleEndedRef = useRef<() => void>(() => {});
+  const handledEndedEventsRef = useRef<WeakSet<Event>>(new WeakSet());
   const audioSettingsRef = useRef({
     ayahRepeat: "1",
     selectionRepeat: "1",
@@ -2874,17 +2904,33 @@ export function MushafPage({
       setError(null);
 
       try {
-        const [ayahData, layoutData, surahData] = await Promise.all([
-          getAyahsByPage(pageNumber),
+        const [rawAyahData, layoutData, surahData] = await Promise.all([
+          getAyahsByPage(pageNumber, mushafId),
           getMushafPageLayout(mushafId, pageNumber),
           getSurahs(),
         ]);
+
+        const ayahData = normalizeMushafAyahs(rawAyahData, mushafId);
 
         if (!cancelled) {
           setAyahs(ayahData);
           setLayout(layoutData);
           setSurahs(surahData);
-          setSelectedAyahId(externalSelectedAyahId);
+
+          // Une sélection externe prioritaire est appliquée si elle existe.
+          // Sinon, conserver la sélection locale uniquement si elle appartient
+          // encore à la page chargée.
+          if (externalSelectedAyahId !== undefined) {
+            setSelectedAyahId(externalSelectedAyahId);
+          } else {
+            setSelectedAyahId((current) =>
+              current !== undefined &&
+              ayahData.some((ayah) => ayah.id === current)
+                ? current
+                : undefined,
+            );
+          }
+
           setSelectedWords(new Set());
           setMenu(null);
         }
@@ -2906,11 +2952,10 @@ export function MushafPage({
     };
   }, [mushafId, pageNumber]);
 
-  // Synchroniser la sélection lorsque l'ayah externe change,
-  // même si la page du Mushaf reste identique.
+  // Synchroniser la sélection lorsqu'une ayah externe est fournie.
+  // L'absence de paramètre externe ne doit pas effacer la sélection locale.
   useEffect(() => {
-    if (!externalSelectedAyahId) {
-      setSelectedAyahId(undefined);
+    if (externalSelectedAyahId === undefined) {
       return;
     }
 
@@ -3576,6 +3621,7 @@ export function MushafPage({
           learnerId,
           activityId: activeTask.activityId,
           status: "completed",
+          adaa: activeTarteelMode ?? "silence",
           ayahIds,
           ...(pageMetadata
             ? {
@@ -3592,6 +3638,7 @@ export function MushafPage({
           learnerId,
           action,
           riwayaId,
+          adaa: activeTarteelMode ?? "silence",
           ayahIds,
           ...(pageMetadata
             ? {
@@ -3658,17 +3705,9 @@ export function MushafPage({
               key={option.action}
               type="button"
               className="rounded-lg border px-3 py-2 text-right"
-              disabled={
-                taskBusy || !learnerId ||
-                (option.action === "recite" && tilawaUiStatus !== "idle")
-              }
+              disabled={taskBusy || !learnerId}
               onClick={() => {
-                if (option.action === "recite") {
-                  setTaskError(null);
-                  dispatchTilawaCommand("start", true);
-                } else {
-                  void completeContextTask(option.action);
-                }
+                void completeContextTask(option.action);
               }}
             >
               {option.label}
@@ -3690,183 +3729,6 @@ export function MushafPage({
     );
   }
 
-
-  function dispatchTilawaCommand(
-    command: "activate" | "toggle" | "start" | "open-library",
-    tracked = false,
-  ) {
-    const learnerId = getStoredActiveLearnerId();
-
-    if (!learnerId) {
-      showSecondaryMessage("اختر المستخدم الحالي أولاً");
-      return;
-    }
-
-    if (command === "open-library") {
-      window.dispatchEvent(
-        new CustomEvent("irtaki:tilawa-command", {
-          detail: {
-            command,
-            learnerId,
-            ayahIds: [],
-            ayahs: [],
-            tracked: false,
-          },
-        }),
-      );
-      return;
-    }
-
-    // Une commande sur un enregistrement déjà démarré ne doit pas
-    // recalculer son propriétaire ni ses ayahs.
-    if (command === "toggle" && tilawaUiStatus !== "idle") {
-      window.dispatchEvent(
-        new CustomEvent("irtaki:tilawa-command", {
-          detail: {
-            command,
-            learnerId,
-            ayahIds: [],
-            ayahs: [],
-            tracked: false,
-          },
-        }),
-      );
-      return;
-    }
-
-    let ayahIds = getTaskAyahIds();
-
-    if (ayahIds.length === 0) {
-      const fallbackId =
-        menu?.type === "word"
-          ? contextAyahId()
-          : menu?.type === "ayah"
-            ? menu.ayahId
-            : selectedAyahId;
-
-      const targetId = fallbackId ?? ayahs[0]?.id;
-      if (typeof targetId === "number") ayahIds = [targetId];
-    }
-
-    ayahIds = [...new Set(ayahIds)];
-
-    const references = ayahIds
-      .map((id) => ayahs.find((ayah) => ayah.id === id))
-      .filter((ayah): ayah is AyahDto => Boolean(ayah))
-      .map((ayah) => ({
-        surahNumber: ayah.surahNumber,
-        ayahNumber: ayah.number,
-        surahName:
-          surahs.find((surah) => surah.number === ayah.surahNumber)?.name ??
-          `سورة ${ayah.surahNumber}`,
-      }));
-
-    if (references.length === 0) {
-      showSecondaryMessage("حدد آية من المصحف أولاً");
-      return;
-    }
-
-    const effectiveAyahIds = references.map((ayah) =>
-      ayahs.find(
-        (item) =>
-          item.surahNumber === ayah.surahNumber &&
-          item.number === ayah.ayahNumber,
-      )!.id,
-    );
-
-    const pageMetadata = getTaskPageLineMetadata(effectiveAyahIds);
-
-    window.dispatchEvent(
-      new CustomEvent("irtaki:tilawa-command", {
-        detail: {
-          command,
-          learnerId,
-          ayahIds: effectiveAyahIds,
-          ayahs: references,
-          tracked,
-          pageMetadata: pageMetadata
-            ? {
-                lineNumbersByAyah: pageMetadata.lineNumbersByAyah,
-                pageLineCount: pageMetadata.pageLineCount,
-                pageNumber: pageMetadata.pageNumber,
-              }
-            : null,
-        },
-      }),
-    );
-  }
-
-  function renderTilawaMainButton(label: string) {
-    const recording = tilawaUiStatus === "recording";
-    const playing = tilawaUiStatus === "playing";
-    const paused = tilawaUiStatus === "paused";
-    const isActive = recording || playing;
-
-    const ariaLabel = recording
-      ? "إيقاف التسجيل مؤقتاً"
-      : paused
-        ? "استئناف التسجيل"
-        : playing
-          ? "إيقاف التشغيل مؤقتاً"
-          : tilawaUiStatus === "playback-paused"
-            ? "استئناف التشغيل"
-            : tilawaUiStatus === "stopped"
-              ? "تشغيل التسجيل"
-              : "بدء تسجيل التلاوة";
-
-    return (
-      <button
-        type="button"
-        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white shadow-md shadow-rose-600/20 transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
-        aria-label={`${label}: ${ariaLabel}`}
-        title={ariaLabel}
-        onClick={() => {
-          const startTrackedActivity = tilawaUiStatus === "idle";
-
-          dispatchTilawaCommand(
-            startTrackedActivity ? "start" : "toggle",
-            startTrackedActivity,
-          );
-        }}
-      >
-        {isActive ? (
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="h-6 w-6"
-            fill="white"
-          >
-            <rect x="6" y="4" width="4" height="16" rx="1" />
-            <rect x="14" y="4" width="4" height="16" rx="1" />
-          </svg>
-        ) : paused || tilawaUiStatus === "stopped" ||
-          tilawaUiStatus === "playback-paused" ? (
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="h-6 w-6"
-            fill="white"
-          >
-            <path d="M7 4.5a1 1 0 0 1 1.5-.86l11 7.5a1 1 0 0 1 0 1.72l-11 7.5A1 1 0 0 1 7 19.5z" />
-          </svg>
-        ) : (
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="h-6 w-6"
-            fill="none"
-            stroke="white"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <rect x="9" y="2" width="6" height="12" rx="3" />
-            <path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8" />
-          </svg>
-        )}
-      </button>
-    );
-  }
 
   function getWordFromPoint(x: number, y: number): WordSelection | null {
     const element = document.elementFromPoint(x, y);
@@ -4163,8 +4025,41 @@ export function MushafPage({
   }
 
   useEffect(() => {
-    setMushafStorageItem(AUDIO_RECITER_STORAGE_KEY, selectedReciter);
-  }, [selectedReciter]);
+    const isWarsh = mushafId === 4;
+    const storageKey = isWarsh
+      ? WARSH_AUDIO_RECITER_STORAGE_KEY
+      : AUDIO_RECITER_STORAGE_KEY;
+    const availableReciters = isWarsh
+      ? WARSH_AUDIO_RECITERS
+      : HAFS_AUDIO_RECITERS;
+    const defaultReciter = isWarsh
+      ? "warsh-abdelbasset"
+      : "hafs-afassi";
+
+    // Lors d'un changement de Mushaf, charger la préférence de cette riwaya
+    // sans enregistrer temporairement le réciteur de l'ancienne riwaya.
+    if (reciterContextRef.current !== mushafId) {
+      reciterContextRef.current = mushafId;
+
+      const stored = getMushafStorageItem(storageKey);
+      const nextReciter = availableReciters.some(
+        ([id]) => id === stored,
+      )
+        ? stored ?? defaultReciter
+        : defaultReciter;
+
+      setSelectedReciter(nextReciter);
+      return;
+    }
+
+    if (!availableReciters.some(([id]) => id === selectedReciter)) {
+      setSelectedReciter(defaultReciter);
+      setMushafStorageItem(storageKey, defaultReciter);
+      return;
+    }
+
+    setMushafStorageItem(storageKey, selectedReciter);
+  }, [mushafId, selectedReciter]);
 
   useEffect(() => {
     const stored = Number(getMushafStorageItem(AUDIO_RATE_STORAGE_KEY));
@@ -4196,6 +4091,24 @@ export function MushafPage({
       targetAyah.surahNumber,
       targetAyah.number,
     ].join(":");
+
+    // Idempotence : si cette ayah est déjà le lecteur actif
+    // et qu'elle est en cours de lecture, ne pas la réactiver.
+    // Cette vérification doit précéder la lecture de la Map :
+    // le lecteur est retiré de la Map après sa première activation.
+    const activeAudio = audioRef.current;
+
+    if (
+      audioSourceKeyRef.current === key &&
+      activeAudio &&
+      !activeAudio.paused
+    ) {
+      console.log(
+        "[AUDIO][GAPLESS] déjà actif, réactivation ignorée",
+        { key },
+      );
+      return true;
+    }
 
     const nextAudio = audioPreloadedPlayersRef.current.get(key);
 
@@ -4244,8 +4157,56 @@ export function MushafPage({
       readyState: nextAudio.readyState,
     });
 
+    console.log('[PLAY][activatePreloadedAudio]', new Error().stack);
     void nextAudio.play().then(
-      () => setIsPlaying(true),
+      () => {
+        // Enregistrer l'ayah réellement activée dans la session d'écoute.
+        // Le lecteur préchargé peut être différent de l'ancien élément audio.
+        if (secondaryMode === "listening") {
+          const session = listeningSessionRef.current;
+
+          if (!session.startedAt) {
+            session.startedAt = new Date().toISOString();
+          }
+
+          if (session.activeSince === null) {
+            session.activeSince = performance.now();
+          }
+
+          const position = [
+            targetAyah.surahNumber,
+            targetAyah.number,
+          ];
+
+          const start = session.startSurah === null
+            ? null
+            : [session.startSurah, session.startAyah!];
+
+          const end = session.endSurah === null
+            ? null
+            : [session.endSurah, session.endAyah!];
+
+          if (
+            start === null ||
+            position[0] < start[0] ||
+            (position[0] === start[0] && position[1] < start[1])
+          ) {
+            session.startSurah = position[0];
+            session.startAyah = position[1];
+          }
+
+          if (
+            end === null ||
+            position[0] > end[0] ||
+            (position[0] === end[0] && position[1] > end[1])
+          ) {
+            session.endSurah = position[0];
+            session.endAyah = position[1];
+          }
+        }
+
+        setIsPlaying(true);
+      },
       (error) => {
         console.warn("[AUDIO][GAPLESS] lecture refusée", error);
         setIsPlaying(false);
@@ -4256,45 +4217,42 @@ export function MushafPage({
     return true;
   }
 
-  function getEndedAudioPosition():
-    { surahNumber: number; number: number } | undefined {
-    const audio = audioRef.current;
-    const source = audio?.currentSrc || audio?.src || "";
-    const match = source.match(/\/api\/audio\/[^/]+\/(\d+)\/(\d+)(?:[?#]|$)/);
-
-    if (match) {
-      return {
-        surahNumber: Number(match[1]),
-        number: Number(match[2]),
-      };
-    }
-
-    const currentAyah = getCurrentAudioAyah();
-    return currentAyah
-      ? {
-          surahNumber: currentAyah.surahNumber,
-          number: currentAyah.number,
-        }
-      : undefined;
-  }
-
   function getEndedAudioAyah() {
     const audio = audioRef.current;
     const source = audio?.currentSrc || audio?.src || "";
     const match = source.match(/\/api\/audio\/[^/]+\/(\d+)\/(\d+)(?:[?#]|$)/);
 
+    // La référence du lecteur actif identifie aussi les sources Blob.
+    const activeAyahId = audioCurrentAyahIdRef.current;
+    const activeAyah =
+      activeAyahId !== null
+        ? ayahs.find((ayah) => ayah.id === activeAyahId)
+        : undefined;
+
     if (match) {
       const surahNumber = Number(match[1]);
       const ayahNumber = Number(match[2]);
-      const endedAyah = ayahs.find(
+      const sourceAyah = ayahs.find(
         (ayah) =>
           ayah.surahNumber === surahNumber && ayah.number === ayahNumber,
       );
 
-      if (endedAyah) return endedAyah;
+      if (sourceAyah) return sourceAyah;
     }
 
-    return getCurrentAudioAyah();
+    return activeAyah ?? getCurrentAudioAyah();
+  }
+
+  function getEndedAudioPosition():
+    { surahNumber: number; number: number } | undefined {
+    const endedAyah = getEndedAudioAyah();
+
+    return endedAyah
+      ? {
+          surahNumber: endedAyah.surahNumber,
+          number: endedAyah.number,
+        }
+      : undefined;
   }
 
   function getAudioUrl(
@@ -4302,7 +4260,9 @@ export function MushafPage({
     surahNumber: number,
     ayahNumber: number,
   ) {
-    return `/api/audio/${reciterId}/${surahNumber}/${ayahNumber}`;
+    return mushafId === 4
+      ? `/api/audio/warsh/${reciterId}/${surahNumber}/${ayahNumber}`
+      : `/api/audio/${reciterId}/${surahNumber}/${ayahNumber}`;
   }
 
   function readAudioContinuation(): AudioContinuation | undefined {
@@ -4426,7 +4386,11 @@ export function MushafPage({
       currentAyah.number,
     ].join(":");
 
+    // Synchroniser l'identifiant avant tout lancement du lecteur.
+    audioCurrentAyahIdRef.current = currentAyah.id;
+
     if (audioSourceKeyRef.current !== sourceKey) {
+      ayahPlayCountRef.current = 1;
       audio.src = getAudioUrl(
         selectedReciter,
         currentAyah.surahNumber,
@@ -4439,12 +4403,15 @@ export function MushafPage({
     audio.playbackRate = playbackRate;
 
     try {
+      console.log('[PLAY][playCurrentAyah]', new Error().stack);
       await audio.play();
       setIsPlaying(true);
       showSecondaryMessage("تشغيل");
     } catch {
       setIsPlaying(false);
       showSecondaryMessage("تعذر تشغيل الصوت");
+    } finally {
+      audioPlayPendingRef.current = false;
     }
   }
 
@@ -4460,6 +4427,141 @@ export function MushafPage({
     audio.pause();
     setIsPlaying(false);
     showSecondaryMessage("إيقاف");
+  }
+
+  function stopPlayback() {
+    const audio = audioRef.current;
+    const isListeningSession = secondaryMode === "listening";
+
+    if (isListeningSession) {
+      finishListeningSegment();
+    }
+
+    // Annuler toute reprise automatique ou continuation.
+    audioShouldContinueRef.current = false;
+    removeMushafSessionStorageItem(AUDIO_AUTOPLAY_NEXT_STORAGE_KEY);
+
+    // Annuler les attentes et les répétitions de plage.
+    cancelSilence();
+    ayahPlayCountRef.current = 1;
+    clearAudioContinuation();
+    clearAudioLoop();
+
+    // Arrêter le lecteur actif.
+    if (audio) {
+      audio.pause();
+      try {
+        audio.currentTime = 0;
+      } catch {
+        // Le lecteur peut ne pas être encore initialisé.
+      }
+    }
+
+    setIsPlaying(false);
+
+    if (isListeningSession) {
+      const session = listeningSessionRef.current;
+
+      if (
+        session.startedAt &&
+        session.startSurah !== null &&
+        session.startAyah !== null &&
+        session.endSurah !== null &&
+        session.endAyah !== null
+      ) {
+        const reciterLabels: Record<string, string> = {
+          "hafs-afassi": "العفاسي",
+          "hafs-abdelbasset": "عبد الباسط",
+          "hafs-soudais": "السديس",
+          "hafs-houssari": "الحصري",
+          "hafs-chatir": "أبو شاطر",
+          "hafs-djebril": "جبريل",
+          "warsh-abdelbasset": "عبد الباسط عبد الصمد",
+          "warsh-hosary": "محمود خليل الحصري",
+          "warsh-dosary": "إبراهيم الدوسري",
+          "warsh-laayoun": "العيون الكوشي",
+          "warsh-gharbi": "مصطفى الغربي",
+          "warsh-omar": "عمر القزابري",
+          "warsh-saber": "صابر عبد الحكم",
+          "warsh-yacine": "ياسين الجزائري",
+        };
+
+        setListeningSummary({
+          startedAt: session.startedAt,
+          endedAt: new Date().toISOString(),
+          durationMs: session.durationMs,
+          startSurah: session.startSurah,
+          startAyah: session.startAyah,
+          endSurah: session.endSurah,
+          endAyah: session.endAyah,
+          // Total réellement terminé : passages complets × répétitions par ayah.
+          completedPasses:
+            session.completedPasses *
+            (ayahRepeatCount === "n"
+              ? 1
+              : Math.max(1, Number(ayahRepeatCount) || 1)),
+          reciterLabel: reciterLabels[selectedReciter] ?? selectedReciter,
+        });
+      }
+    }
+
+    showSecondaryMessage("انتهى الاستماع");
+  }
+
+  async function saveListeningSummary() {
+    const summary = listeningSummary;
+    const learnerId = getStoredActiveLearnerId();
+
+    if (!summary || !learnerId) {
+      showSecondaryMessage("يرجى اختيار المستخدم الحالي");
+      return;
+    }
+
+    setListeningSummarySaving(true);
+
+    try {
+      const response = await fetch("/api/learning/activities", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          intent: "track-mushaf-range",
+          learnerId,
+          mode: "listening",
+          startSurah: summary.startSurah,
+          startAyah: summary.startAyah,
+          endSurah: summary.endSurah,
+          endAyah: summary.endAyah,
+          riwayaId,
+          tikrar: Math.min(99, summary.completedPasses),
+          startedAt: summary.startedAt,
+          durationMs: summary.durationMs,
+        }),
+      });
+
+      const payload = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(
+          typeof payload?.error === "string"
+            ? payload.error
+            : "LISTENING_ACTIVITY_SAVE_FAILED",
+        );
+      }
+
+      setListeningSummary(null);
+      resetListeningSession();
+      showSecondaryMessage("تم حفظ نشاط الاستماع");
+    } catch (error) {
+      console.error("[LISTENING] save failed", error);
+      showSecondaryMessage("تعذر حفظ نشاط الاستماع");
+    } finally {
+      setListeningSummarySaving(false);
+    }
+  }
+
+  function closeListeningSummary() {
+    setListeningSummary(null);
+    resetListeningSession();
   }
 
   function togglePlayback() {
@@ -4641,10 +4743,12 @@ export function MushafPage({
     }
 
     try {
-      const [startAyahs, endAyahs] = await Promise.all([
-        getAyahsByPage(startPage),
-        getAyahsByPage(endPage),
+      const [rawStartAyahs, rawEndAyahs] = await Promise.all([
+        getAyahsByPage(startPage, mushafId),
+        getAyahsByPage(endPage, mushafId),
       ]);
+      const startAyahs = normalizeMushafAyahs(rawStartAyahs, mushafId);
+      const endAyahs = normalizeMushafAyahs(rawEndAyahs, mushafId);
 
       const first = startAyahs[0];
       const last = endAyahs[endAyahs.length - 1];
@@ -4677,6 +4781,47 @@ export function MushafPage({
     } catch {
       showSecondaryMessage("تعذر تحميل الصفحات المحددة");
     }
+  }
+
+  function applyAudioAyahRange() {
+    const startSurah = Number(audioStartSurah);
+    const startAyah = Number(audioStartAyah);
+    const endSurah = Number(audioEndSurah);
+    const endAyah = Number(audioEndAyah);
+
+    const startSurahData = surahs.find(
+      (surah) => surah.number === startSurah,
+    );
+    const endSurahData = surahs.find(
+      (surah) => surah.number === endSurah,
+    );
+
+    if (
+      !startSurahData ||
+      !endSurahData ||
+      !Number.isInteger(startAyah) ||
+      !Number.isInteger(endAyah) ||
+      startAyah < 1 ||
+      endAyah < 1 ||
+      startAyah > startSurahData.numberOfAyahs ||
+      endAyah > endSurahData.numberOfAyahs
+    ) {
+      showSecondaryMessage("الرجاء التحقق من السورة ورقم الآية");
+      return;
+    }
+
+    if (
+      startSurah > endSurah ||
+      (startSurah === endSurah && startAyah > endAyah)
+    ) {
+      showSecondaryMessage("البداية يجب أن تسبق النهاية");
+      return;
+    }
+
+    audioRangeUserModifiedRef.current = true;
+    setAudioStartPage(String(startSurahData.firstPage));
+    setAudioEndPage(String(endSurahData.firstPage));
+    showSecondaryMessage("تم تطبيق نطاق الآيات");
   }
 
   function getContextAudioRange(): {
@@ -4941,14 +5086,7 @@ export function MushafPage({
             role="menu"
             aria-label="اختيار القارئ"
           >
-            {[
-              ["hafs-afassi", "العفاسي"],
-              ["hafs-abdelbasset", "عبد الباسط"],
-              ["hafs-soudais", "السديس"],
-              ["hafs-houssari", "الحصري"],
-              ["hafs-chatir", "أبو شاطر"],
-              ["hafs-djebril", "جبريل"],
-            ].map(([id, label]) => (
+            {audioReciters.map(([id, label]) => (
               <button
                 key={id}
                 type="button"
@@ -5025,7 +5163,7 @@ export function MushafPage({
     }
 
     try {
-      const startSurahAyahs = await getAyahsBySurah(startSurah);
+      const startSurahAyahs = await getAyahsBySurah(startSurah, mushafId);
       const targetAyah = startSurahAyahs.find(
         (ayah) => ayah.number === startAyah,
       );
@@ -5050,7 +5188,11 @@ export function MushafPage({
 
       if (selectionSilenceEnabled) {
         try {
-          const durationResponse = await fetch("/api/audio/duration", {
+          const durationResponse = await fetch(
+            mushafId === 4
+              ? "/api/audio/warsh/duration"
+              : "/api/audio/duration",
+            {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -5060,7 +5202,8 @@ export function MushafPage({
               endSurah,
               endAyah,
             }),
-          });
+            },
+          );
 
           if (!durationResponse.ok) {
             throw new Error("Audio duration request failed");
@@ -5117,6 +5260,7 @@ export function MushafPage({
       setMoreMenuOpen(false);
       setReciterPickerOpen(false);
       setModePickerOpen(false);
+      audioPlayPendingRef.current = true;
       setIsPlaying(true);
 
       if (startPage === pageNumber) {
@@ -5126,7 +5270,11 @@ export function MushafPage({
         );
 
         if (visibleTargetAyah) {
-          setSelectedAyahId(visibleTargetAyah.id);
+          // Fix double-play : ne re-sélectionner que si différent, sinon
+          // le re-render rejoue l'audio via l'effet de source.
+          if (selectedAyahId !== visibleTargetAyah.id) {
+            setSelectedAyahId(visibleTargetAyah.id);
+          }
 
           const beforeSelectionCoefficient = Number(
             audioSettingsRef.current.silenceBeforeSelection,
@@ -5203,7 +5351,7 @@ export function MushafPage({
     }
 
     try {
-      const surahAyahs = await getAyahsBySurah(startSurah);
+      const surahAyahs = await getAyahsBySurah(startSurah, mushafId);
       const targetAyah = surahAyahs.find((ayah) => ayah.number === startAyah);
 
       if (
@@ -5479,6 +5627,10 @@ export function MushafPage({
 
     const previousMode = secondaryModeRef.current;
 
+    // Un Adaa choisi dans le mode précédent ne doit pas être transmis.
+    setTarteelBarMode(null);
+    activeTarteelModeRef.current = null;
+
     const currentPageIsValid =
       Number.isInteger(pageNumber) &&
       pageNumber >= 1 &&
@@ -5611,9 +5763,19 @@ export function MushafPage({
       const el = audioRef.current;
       if (!el) return;
 
+      // Fix double-play : ne PAS modifier selectedAyahId ici. Cela
+      // provoquerait un re-render, donc un second play via l'effet
+      // de source. Pour une répétition, l'ayah reste la même : la
+      // sélection visuelle n'a pas besoin d'être mise à jour.
+      const replayedAyah = getEndedAudioAyah();
+      if (replayedAyah) {
+        audioCurrentAyahIdRef.current = replayedAyah.id;
+      }
+
       const startPlayback = () => {
         silenceCancelRef.current = null;
         el.currentTime = 0;
+        console.log('[PLAY][replayCurrentAyah]', new Error().stack);
         void el.play().catch(() => {
           setIsPlaying(false);
         });
@@ -5652,7 +5814,25 @@ export function MushafPage({
       startPlayback();
     }
 
-    function handleEnded() {
+    function handleEnded(event?: Event) {
+      // Ignorer la fin d'un ancien lecteur après le changement de lecteur actif.
+      const endedPlayer = event?.currentTarget;
+      if (endedPlayer && endedPlayer !== audioRef.current) {
+        console.log("[AUDIO] ended ignoré : lecteur inactif");
+        return;
+      }
+
+      // Un même événement ended ne doit être traité qu'une seule fois.
+      if (event) {
+        if (handledEndedEventsRef.current.has(event)) {
+          console.warn("[AUDIO] ended ignoré : événement déjà traité");
+          return;
+        }
+        handledEndedEventsRef.current.add(event);
+      }
+
+      finishListeningSegment();
+
       const currentAyah = getEndedAudioAyah();
       const endedPosition = getEndedAudioPosition() ?? currentAyah;
       const rangeContinuation = readAudioContinuation();
@@ -5744,6 +5924,11 @@ export function MushafPage({
       }
       silenceDoneRef.current = false;
 
+      // Une répétition n'est comptée qu'à la fin réelle de la plage.
+      if (secondaryMode === "listening" && rangeContinuation && atRangeEnd) {
+        listeningSessionRef.current.completedPasses += 1;
+      }
+
       // Répétition de la plage début/fin.
       if (rangeContinuation && atRangeEnd) {
         const selectionTarget =
@@ -5813,7 +5998,7 @@ export function MushafPage({
       }
       ayahPlayCountRef.current = 1;
 
-      if (repeatEnabled) {
+      if (repeatEnabled && settings.ayahRepeat === "n") {
         const currentAudio = audioRef.current;
 
         if (!currentAudio) {
@@ -5821,6 +6006,7 @@ export function MushafPage({
         }
 
         currentAudio.currentTime = 0;
+        console.log('[PLAY][handleEnded-repeatEnabled]', new Error().stack);
         void currentAudio.play().catch(() => {
           setIsPlaying(false);
         });
@@ -5860,8 +6046,12 @@ export function MushafPage({
           const nextPage = pageNumber + 1;
           console.log("[AUDIO] fetch next page", nextPage); // DEBUG-AUDIO
 
-          void getAyahsByPage(nextPage)
-            .then((nextPageAyahs) => {
+          void getAyahsByPage(nextPage, mushafId)
+            .then((rawNextPageAyahs) => {
+              const nextPageAyahs = normalizeMushafAyahs(
+                rawNextPageAyahs,
+                mushafId,
+              );
               const firstAyah = nextPageAyahs[0];
 
               if (!firstAyah) {
@@ -5925,9 +6115,58 @@ export function MushafPage({
     }
 
     function handlePlaying() {
-      if (!listeningAyahsHiddenRef.current) return;
-      const ayahId = audioCurrentAyahIdRef.current;
-      if (ayahId === null) return;
+      // En écoute, privilégier l'ayah correspondant à la source audio active.
+      const sourceHeardAyah =
+        secondaryMode === "listening" ? getEndedAudioAyah() : undefined;
+      const ayahId =
+        sourceHeardAyah?.id ?? audioCurrentAyahIdRef.current;
+
+      if (secondaryMode === "listening") {
+        const session = listeningSessionRef.current;
+
+        if (!session.startedAt) {
+          session.startedAt = new Date().toISOString();
+        }
+        if (session.activeSince === null) {
+          session.activeSince = performance.now();
+        }
+
+        if (ayahId !== null) {
+          const heardAyah =
+            sourceHeardAyah ??
+            ayahs.find((ayah) => ayah.id === ayahId);
+
+          if (heardAyah) {
+            const position = [heardAyah.surahNumber, heardAyah.number];
+            const start = session.startSurah === null
+              ? null
+              : [session.startSurah, session.startAyah!];
+            const end = session.endSurah === null
+              ? null
+              : [session.endSurah, session.endAyah!];
+
+            if (
+              start === null ||
+              position[0] < start[0] ||
+              (position[0] === start[0] && position[1] < start[1])
+            ) {
+              session.startSurah = position[0];
+              session.startAyah = position[1];
+            }
+
+            if (
+              end === null ||
+              position[0] > end[0] ||
+              (position[0] === end[0] && position[1] > end[1])
+            ) {
+              session.endSurah = position[0];
+              session.endAyah = position[1];
+            }
+          }
+        }
+      }
+
+      if (!listeningAyahsHiddenRef.current || ayahId === null) return;
 
       setListeningRevealedAyahIds((revealed) => {
         if (revealed.has(ayahId)) return revealed;
@@ -5954,17 +6193,23 @@ export function MushafPage({
       "ayahs",
       ayahs.length,
     ); // DEBUG-AUDIO
+    function handlePaused() {
+      finishListeningSegment();
+    }
+
     handleEndedRef.current = handleEnded;
     audio.addEventListener("ended", handleEnded);
     audio.addEventListener("playing", handlePlaying);
+    audio.addEventListener("pause", handlePaused);
     audio.addEventListener("error", handleError);
 
     return () => {
       audio.removeEventListener("ended", handleEnded);
       audio.removeEventListener("playing", handlePlaying);
+      audio.removeEventListener("pause", handlePaused);
       audio.removeEventListener("error", handleError);
     };
-  }, [repeatEnabled, ayahs, pageNumber, riwayaId, selectedAyahId]);
+  }, [repeatEnabled, ayahs, pageNumber, riwayaId, selectedAyahId, secondaryMode]);
 
   // Précharger le prochain fichier audio avant la fin de l'ayah courante.
   // Le Blob évite de dépendre du cache HTTP lorsque la source change.
@@ -6140,8 +6385,12 @@ export function MushafPage({
         if (startOnPage) {
           preloadAyahAudio(startOnPage);
         } else {
-          void getAyahsByPage(loop.startPage)
-            .then((startPageAyahs) => {
+          void getAyahsByPage(loop.startPage, mushafId)
+            .then((rawStartPageAyahs) => {
+              const startPageAyahs = normalizeMushafAyahs(
+                rawStartPageAyahs,
+                mushafId,
+              );
               const startAyah = startPageAyahs.find(
                 (ayah) =>
                   ayah.surahNumber === loop.startSurah &&
@@ -6161,8 +6410,12 @@ export function MushafPage({
     if (nextAyah) {
       preloadAyahAudio(nextAyah);
     } else if (pageNumber < TOTAL_PAGES) {
-      void getAyahsByPage(pageNumber + 1)
-        .then((nextPageAyahs) => {
+      void getAyahsByPage(pageNumber + 1, mushafId)
+        .then((rawNextPageAyahs) => {
+          const nextPageAyahs = normalizeMushafAyahs(
+            rawNextPageAyahs,
+            mushafId,
+          );
           if (nextPageAyahs[0]) preloadAyahAudio(nextPageAyahs[0]);
         })
         .catch(() => {});
@@ -6171,6 +6424,11 @@ export function MushafPage({
 
   useEffect(() => {
     const audio = audioRef.current;
+    if (audioPlayPendingRef.current) {
+      console.log("[AUDIO] source effect skipped (play pending)");
+      return;
+    }
+
     const continuation = readAudioContinuation();
 
     const continuationAyah =
@@ -6209,6 +6467,7 @@ export function MushafPage({
     if (audioSourceKeyRef.current === sourceKey) {
       if (isContinuationTarget && audio.paused && !silenceCancelRef.current) {
         audio.playbackRate = playbackRate;
+        console.log('[PLAY][sourceEffect-continuation]', new Error().stack);
         void audio.play().then(
           () => setIsPlaying(true),
           () => {
@@ -6246,6 +6505,7 @@ export function MushafPage({
 
     if (shouldResume) {
       const startPlayback = () => {
+        console.log('[PLAY][sourceEffect-start]', new Error().stack);
         void audio.play().then(
           () => setIsPlaying(true),
           (err) => {
@@ -6414,6 +6674,9 @@ export function MushafPage({
 
   useEffect(() => {
     if (pageNumber !== 605) return;
+    // La navigation vers le journal réinitialise également l’Adaa actif.
+    setTarteelBarMode(null);
+    activeTarteelModeRef.current = null;
     secondaryModeRef.current = "history";
     setSecondaryMode("history");
     setModePickerOpen(false);
@@ -6478,7 +6741,6 @@ export function MushafPage({
         </p>
       )}
       <audio ref={audioRef} preload="auto" className="hidden" />
-      <MushafTilawaRecorder />
       <header className="mb-3 grid grid-cols-3 items-center gap-1 text-xs text-[var(--muted)] sm:mb-6 sm:gap-2 sm:text-sm">
         <span className="text-right tabular-nums">
           صفحة {pageNumber} / {pageNumber === 605 ? 605 : TOTAL_PAGES}
@@ -6522,7 +6784,10 @@ export function MushafPage({
         />
       ) : (
         <div
-          className="mushaf-hafs-text space-y-0 text-center sm:space-y-1"
+          className={[
+            mushafId === 4 ? "mushaf-warsh-text" : "mushaf-hafs-text",
+            "space-y-0 text-center sm:space-y-1",
+          ].join(" ")}
           data-mushaf-lines={
             layout!.lines.filter((line) => line.type === "ayah").length
           }
@@ -6530,6 +6795,7 @@ export function MushafPage({
           {layout!.lines.map((line) => (
             <MushafLine
               key={line.line}
+              mushafId={mushafId}
               line={line}
               ayahs={ayahs}
               surahNames={surahNames}
@@ -6642,7 +6908,9 @@ export function MushafPage({
                       current === "colors" ? null : "colors",
                     )
                   }
-                  onSelect={(color) => applyContextColor("colors", color)}
+                  onSelect={(color, colorId, causeLabel) =>
+                    applyContextColor("colors", color, colorId, causeLabel)
+                  }
                   onLabelChange={(id, label) =>
                     setColorPaletteLabels((current) => ({
                       ...current,
@@ -6661,7 +6929,9 @@ export function MushafPage({
                       current === "highlight" ? null : "highlight",
                     )
                   }
-                  onSelect={(color) => applyContextColor("highlight", color)}
+                  onSelect={(color, colorId, causeLabel) =>
+                    applyContextColor("highlight", color, colorId, causeLabel)
+                  }
                   onLabelChange={(id, label) =>
                     setColorPaletteLabels((current) => ({
                       ...current,
@@ -6889,7 +7159,9 @@ export function MushafPage({
                       current === "colors" ? null : "colors",
                     )
                   }
-                  onSelect={(color) => applyContextColor("colors", color)}
+                  onSelect={(color, colorId, causeLabel) =>
+                    applyContextColor("colors", color, colorId, causeLabel)
+                  }
                   onLabelChange={(id, label) =>
                     setColorPaletteLabels((current) => ({
                       ...current,
@@ -6908,7 +7180,9 @@ export function MushafPage({
                       current === "highlight" ? null : "highlight",
                     )
                   }
-                  onSelect={(color) => applyContextColor("highlight", color)}
+                  onSelect={(color, colorId, causeLabel) =>
+                    applyContextColor("highlight", color, colorId, causeLabel)
+                  }
                   onLabelChange={(id, label) =>
                     setColorPaletteLabels((current) => ({
                       ...current,
@@ -7070,7 +7344,9 @@ export function MushafPage({
                       current === "colors" ? null : "colors",
                     )
                   }
-                  onSelect={(color) => applyContextColor("colors", color)}
+                  onSelect={(color, colorId, causeLabel) =>
+                    applyContextColor("colors", color, colorId, causeLabel)
+                  }
                   onLabelChange={(id, label) =>
                     setColorPaletteLabels((current) => ({
                       ...current,
@@ -7089,7 +7365,9 @@ export function MushafPage({
                       current === "highlight" ? null : "highlight",
                     )
                   }
-                  onSelect={(color) => applyContextColor("highlight", color)}
+                  onSelect={(color, colorId, causeLabel) =>
+                    applyContextColor("highlight", color, colorId, causeLabel)
+                  }
                   onLabelChange={(id, label) =>
                     setColorPaletteLabels((current) => ({
                       ...current,
@@ -7306,15 +7584,11 @@ export function MushafPage({
         </div>
       )}
     </article>
-      <div
-  hidden={!menuExpanded && !barsVisible}
-        role="region"
-        aria-label="القائمة الثانوية للمصحف"
-        dir="rtl"
-        data-expanded={menuExpanded ? "true" : "false"}
-        data-bars={barsVisible || menuExpanded ? "on" : "off"}
-        data-view={menuView}
-        data-snap={menuSnap}
+      <MushafSecondaryMenuShell
+        expanded={menuExpanded}
+        barsVisible={barsVisible}
+        view={menuView}
+        snap={menuSnap}
         onClickCapture={(e) => {
           const target = e.target as Element;
           if (target.closest("[data-sheet-close]")) return;
@@ -7356,293 +7630,8 @@ export function MushafPage({
             setMenuExpanded(true);
           }
         }}
-        className={`mushaf-bottom-menu fixed inset-x-0 bottom-0 border-t border-[var(--border)] bg-[var(--background)] shadow-lg ${
-          menuExpanded ? "z-50 overflow-hidden rounded-t-2xl" : "z-40 px-1 pt-0.5"
-        }`}
-        style={{
-          paddingBottom: menuExpanded
-            ? 0
-            : "calc(env(safe-area-inset-bottom) + 2px)",
-        }}
       >
-        <style>{`
-          /* ── Barres réduites : masquées au repos, affichées 2 s après un appui (mobile) ── */
-          @media (max-width: 767px) {
-            .mushaf-bottom-menu {
-              transition: opacity .18s ease, visibility 0s linear 0s;
-            }
-            .mushaf-bottom-menu[data-bars="off"] {
-              opacity: 0;
-              visibility: hidden;
-              pointer-events: none;
-              transition: opacity .18s ease, visibility 0s linear .18s;
-            }
-          }
-          @media (prefers-reduced-motion: reduce) {
-            .mushaf-bottom-menu { transition: none !important; }
-          }
 
-          /* ── Feuille ── */
-          [data-menu-sheet] { transition: max-height .2s ease; }
-          [data-expanded="false"] [data-menu-sheet] { height: auto; max-height: none; }
-          [data-expanded="true"] [data-menu-sheet] { height: auto; }
-          [data-expanded="true"][data-snap="half"] [data-menu-sheet] { max-height: 60dvh; }
-          [data-expanded="true"][data-snap="full"] [data-menu-sheet] { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px); }
-          [data-expanded="true"][data-view="tools"] [data-menu-sheet] {
-            box-sizing: border-box;
-            height: 100px;
-            min-height: 100px;
-            max-height: 100px;
-          }
-          [data-expanded="true"][data-view="tools"] [data-sheet-body] {
-            box-sizing: border-box;
-            flex: 0 0 56px;
-            height: 56px;
-            min-height: 56px;
-            padding: 0;
-            overflow: hidden;
-          }
-          [data-expanded="true"] [data-sheet-body] {
-            flex: 1 0 auto;
-            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + .75rem);
-          }
-
-          /* ── Ordre vertical : barre > choix du mode > réglages du mode > sélection > recherche ── */
-          [data-menu-toolbar] { order: -10; }
-          [data-tarteel-ctl] { order: -9; }
-          [data-tarteel-ctl]:empty { display: none; }
-          [data-mode-picker] { order: -5; }
-          [data-mode-note] { order: -4; }
-          [data-reciter-picker] { order: -3; }
-          [data-mode-settings],
-          [data-sheet-body] > [aria-label="إعدادات التلاوة"],
-          [data-sheet-body] > [aria-label="إعدادات الاستماع"] { order: -2; }
-          [data-view="details"] [data-mode-note],
-          [data-view="tools"] [data-mode-note],
-          [data-view="tools"] [data-mode-picker] { display: none !important; }
-
-          /* ── Barre réduite sous la poignée (collante) ── */
-          [data-expanded="true"] [data-menu-toolbar]:not([data-wrap]) {
-            position: sticky; top: 44px; z-index: 15;
-            background: var(--background);
-            border-bottom: 1px solid var(--border);
-            padding: .125rem 0 .375rem;
-          }
-          [data-expanded="true"][data-view="tools"] [data-menu-toolbar] { order: 10; margin-top: auto; }
-
-          /* ── Barre secondaire réduite : boutons agrandis, une seule ligne ── */
-          [data-menu-toolbar] {
-            --mh: 40px;
-            display: flex;
-            flex-wrap: nowrap !important;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 8px !important;
-            min-height: 54px;
-            width: 100%;
-            max-width: 100%;
-            overflow-x: auto !important;
-            overflow-y: hidden !important;
-            padding: 4px 6px 8px;
-            scrollbar-width: none;
-            -webkit-overflow-scrolling: touch;
-          }
-
-          [data-menu-toolbar]::-webkit-scrollbar {
-            display: none;
-          }
-
-          [data-menu-toolbar] > * {
-            flex: 0 0 auto !important;
-          }
-
-          [data-menu-toolbar] [role="toolbar"] {
-            display: flex;
-            flex-wrap: nowrap !important;
-            align-items: center;
-            flex-shrink: 0 !important;
-            gap: 8px !important;
-            overflow-x: visible !important;
-            overflow-y: hidden !important;
-          }
-
-          [data-menu-toolbar] button {
-            box-sizing: border-box;
-            width: var(--mh) !important;
-            min-width: var(--mh) !important;
-            height: var(--mh) !important;
-            min-height: var(--mh) !important;
-            padding: 0 !important;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            font-size: 14px !important;
-            line-height: 1.2 !important;
-            white-space: nowrap;
-            flex: 0 0 auto !important;
-            touch-action: manipulation;
-          }
-
-          [data-menu-toolbar] button svg {
-            width: 20px !important;
-            height: 20px !important;
-            flex: 0 0 20px;
-          }
-
-          [data-menu-toolbar] button img {
-            width: 40px !important;
-            height: 40px !important;
-            max-width: 40px !important;
-            max-height: 40px !important;
-            object-fit: contain !important;
-          }
-
-          [data-menu-toolbar] button.w-10,
-          [data-menu-toolbar] button.rounded-full {
-            width: 40px !important;
-            min-width: 40px !important;
-            height: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-          }
-
-          [data-menu-toolbar] .h-10 {
-            height: 40px !important;
-            min-height: 40px !important;
-          }
-
-          [data-menu-toolbar] [role="toolbar"] [aria-live] {
-            min-width: 6rem !important;
-            max-width: 9rem !important;
-            padding: 0 8px !important;
-            font-size: 12px !important;
-          }
-
-          [data-menu-toolbar] [aria-label="المزيد من الخيارات"] {
-            width: 40px !important;
-            min-width: 40px !important;
-            height: 40px !important;
-            min-height: 40px !important;
-            font-size: 22px !important;
-            padding: 0 !important;
-          }
-          /* ── Verrouillage barre secondaire sur une seule ligne ── */
-          [data-menu-toolbar] {
-            display: flex !important;
-            flex-wrap: nowrap !important;
-            justify-content: flex-start !important;
-            overflow-x: auto !important;
-            overflow-y: hidden !important;
-            white-space: nowrap !important;
-          }
-
-          [data-menu-toolbar] > *,
-          [data-menu-toolbar] [role="toolbar"],
-          [data-menu-toolbar] [role="toolbar"] > * {
-            flex-shrink: 0 !important;
-            white-space: nowrap !important;
-          }
-
-          [data-menu-toolbar] [role="toolbar"] {
-            display: flex !important;
-            flex-wrap: nowrap !important;
-            width: max-content !important;
-            max-width: none !important;
-          }
-
-          [data-menu-toolbar] [class*="flex-wrap"] {
-            flex-wrap: nowrap !important;
-          }
-
-          [data-menu-toolbar] button,
-          [data-menu-toolbar] [role="button"] {
-            flex-shrink: 0 !important;
-            white-space: nowrap !important;
-          }
-
-          /* ── Titres des boutons de la barre secondaire réduite ── */
-          [data-menu-toolbar] button[data-toolbar-labeled="true"] {
-            width: max-content !important;
-            min-width: 48px !important;
-            height: 58px !important;
-            min-height: 58px !important;
-            padding: 0 2px !important;
-            display: inline-flex !important;
-            flex-direction: column !important;
-            align-items: center !important;
-            justify-content: flex-start !important;
-            gap: 0 !important;
-          }
-
-          [data-menu-toolbar] button[data-toolbar-labeled="true"] img {
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            max-width: 40px !important;
-            max-height: 40px !important;
-            object-fit: contain !important;
-            flex: 0 0 40px !important;
-          }
-
-          [data-menu-toolbar] [data-toolbar-label] {
-            display: block;
-            max-width: 110px;
-            font-size: 13px;
-            line-height: 16px;
-            font-weight: 500;
-            text-align: center;
-            white-space: nowrap;
-          }
-
-          [data-expanded="true"] [data-menu-toolbar] button[data-toolbar-labeled="true"] {
-            width: 40px !important;
-            min-width: 40px !important;
-            height: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-          }
-
-          [data-expanded="true"] [data-menu-toolbar] [data-toolbar-label] {
-            display: none !important;
-          }
-
-          /* ── Masquer uniquement l'icône du compte ── */
-          [role="button"][aria-label="فتح لوحة الحساب"] > svg:first-child {
-            display: none !important;
-          }
-
-
-          /* ── Choix du mode : tuiles tactiles ── */
-          [data-mode-picker] {
-            position: static !important; transform: none !important; translate: none !important;
-            width: auto !important; max-width: none !important; max-height: none !important;
-            margin: 0 !important; box-shadow: none !important; overflow: visible !important;
-            border-top-width: 0 !important; padding-top: .25rem !important;
-          }
-          [data-mode-picker] .flex-wrap,
-          [data-mode-picker] [role="menu"] {
-            display: grid !important;
-            grid-template-columns: repeat(auto-fit, 64px) !important;
-            gap: .5rem;
-          }
-          [data-mode-picker] button {
-            min-height: 48px; font-size: .95rem; border-radius: .75rem;
-            justify-content: center; padding-inline: .75rem;
-          }
-
-          /* ── Détails : lisibles et tactiles sur mobile ── */
-          [data-expanded="true"] [data-sheet-body] > :not([data-menu-toolbar]) {
-            min-width: 0; max-width: 100% !important; overflow-wrap: anywhere;
-          }
-          [data-expanded="true"] [data-sheet-body] > :not([data-menu-toolbar]) button {
-            min-height: 44px; touch-action: manipulation;
-          }
-          [data-expanded="true"] [data-sheet-body] > :not([data-menu-toolbar]) :is(input, select, textarea) {
-            min-height: 44px; font-size: 16px !important; max-width: 100%;
-          }
-        `}</style>
         <div
           ref={menuDetailRef}
           data-menu-sheet
@@ -7715,546 +7704,157 @@ export function MushafPage({
               menuExpanded ? "px-2" : "[&>*:not([data-menu-toolbar])]:hidden"
             }`}
           >
-            <div
-              data-menu-toolbar
-              data-wrap={menuExpanded && menuView === "tools" ? "true" : undefined}
-              className={`flex items-center ${
-                menuExpanded && menuView === "tools"
-                  ? "flex-wrap justify-center gap-1.5"
-                  : "w-full min-w-0 flex-nowrap gap-1 overflow-x-auto overflow-y-hidden"
-              }`}
-            >
-                <button
-                  type="button"
-                  data-menu-opener
-                  aria-label={
-                    SECONDARY_MODES.find((mode) => mode.id === secondaryMode)
-                      ?.label
-                  }
-                  title={
-                    SECONDARY_MODES.find((mode) => mode.id === secondaryMode)
-                      ?.label
-                  }
-                  style={{
-                    width: 72,
-                    height: 72,
-                    minWidth: 72,
-                    minHeight: 72,
-                    padding: 0,
-                    border: 0,
-                    borderRadius: 0,
-                    background: "transparent",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                  aria-expanded={modePickerOpen}
-                  aria-haspopup="menu"
-                  onClick={() => {
-                    setModePickerOpen((open) => !open);
-                    setReciterPickerOpen(false);
-                  }}
-                >
-                  <img
-                    src={MODE_BUTTON_IMAGES[secondaryMode]}
-                    alt=""
-                    aria-hidden="true"
-                    width={72}
-                    height={72}
+            {secondaryMode === "listening" && (
+              <div
+                data-menu-toolbar
+                data-reciter-picker
+                className="flex w-full min-w-0 flex-col gap-2 border-b border-[var(--border)] pb-3"
+                role="menu"
+                aria-label="اختيار القارئ"
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  width: "100%",
+                  minWidth: 0,
+                  gap: "8px",
+                }}
+              >
+                {[
+                  audioReciters.slice(0, 4),
+                  audioReciters.slice(4, 8),
+                ].map((reciterRow, rowIndex) => (
+                  <div
+                    key={`reciter-row-${rowIndex}`}
+                    data-reciter-row={rowIndex + 1}
                     style={{
-                      width: 72,
-                      height: 72,
-                      objectFit: "contain",
-                    }}
-                  />
-                </button>
-
-                <button data-toolbar-labeled="true"
-                  type="button"
-                  className="flex h-22 w-22 shrink-0 items-center justify-center"
-                  aria-label={
-                    listeningAyahsHidden
-                      ? "إظهار آيات الصفحة"
-                      : "إخفاء آيات الصفحة"
-                  }
-                  title={
-                    listeningAyahsHidden
-                      ? "إظهار آيات الصفحة"
-                      : "إخفاء آيات الصفحة"
-                  }
-                  aria-pressed={listeningAyahsHidden}
-                  onClick={toggleGlobalTextVisibility}
-                >
-                  <img
-              src={listeningAyahsHidden ? "/icons/boutons/cacher.png" : "/icons/boutons/afficher.png"}
-              alt=""
-              aria-hidden="true"
-              className="h-20 w-20 object-contain"
-            />
-                  <span data-toolbar-label>{listeningAyahsHidden ? "إظهار" : "إخفاء"}</span>
-</button>
-
-                {QURAN_ACTIVITY_MODES.has(secondaryMode) &&
-                  secondaryMode !== "listening" && (
-                    <MushafSilentTrackingControl
-                      key={`${mushafId}.${riwayaId}`}
-                      mode={secondaryMode}
-                      modeLabel={
-                        SECONDARY_MODES.find(
-                          (item) => item.id === secondaryMode,
-                        )?.label ?? secondaryMode
-                      }
-                      mushafId={mushafId}
-                      pageNumber={pageNumber}
-                      pageAyahs={ayahs}
-                      surahNames={surahs.map((surah) => ({
-                        number: surah.number,
-                        name: surah.name,
-                      }))}
-                      riwayaId={riwayaId}
-                      getLearnerId={getStoredActiveLearnerId}
-                      readPreference={getMushafStorageItem}
-                      writePreference={setMushafStorageItem}
-                    />
-                  )}
-
-              {secondaryMode !== "listening" && (
-                <>
-                  <button data-toolbar-labeled="true"
-                    type="button"
-                    data-tarteel-quick-mode="tarteel1"
-                    aria-label="Tarteel 1"
-                    title="Tarteel 1"
-                    aria-pressed={activeTarteelMode === "tarteel1"}
-                    className="flex h-[72px] w-[72px] shrink-0 items-center justify-center border-0 bg-transparent p-0"
-                    onClick={() => {
-                      selectSecondaryMode("tarteel1");
-                      setMoreMenuOpen(false);
-                      setModePickerOpen(false);
-                      setReciterPickerOpen(false);
+                      display: "flex",
+                      flexDirection: "row",
+                      flexWrap: "nowrap",
+                      alignItems: "stretch",
+                      width: "100%",
+                      minWidth: 0,
+                      gap: "8px",
                     }}
                   >
-                    <img
-                      src="/icons/boutons/tarteel1.png"
-                      alt=""
-                      aria-hidden="true"
-                      width={72}
-                      height={72}
-                      className="h-[72px] w-[72px] object-contain"
-                    />
-                    <span data-toolbar-label>ترتيل سريع</span>
-</button>
-
-                  <div
-                    id="irtaki-tarteel-inline-slot-tarteel1"
-                    style={{ display: "contents" }}
-                  />
-
-                  <button data-toolbar-labeled="true"
-                    type="button"
-                    data-tarteel-quick-mode="tarteel2"
-                    aria-label="Tarteel 2"
-                    title="Tarteel 2"
-                    aria-pressed={activeTarteelMode === "tarteel2"}
-                    className="flex h-[72px] w-[72px] shrink-0 items-center justify-center border-0 bg-transparent p-0"
-                    onClick={() => {
-                      selectSecondaryMode("tarteel2");
-                      setMoreMenuOpen(false);
-                      setModePickerOpen(false);
-                      setReciterPickerOpen(false);
-                    }}
-                  >
-                    <img
-                      src="/icons/boutons/tarteel2.png"
-                      alt=""
-                      aria-hidden="true"
-                      width={72}
-                      height={72}
-                      className="h-[72px] w-[72px] object-contain"
-                    />
-                    <span data-toolbar-label>ترتيل محكم</span>
-</button>
-
-                  <div
-                    id="irtaki-tarteel-inline-slot-tarteel2"
-                    style={{ display: "contents" }}
-                  />
-                </>
-              )}
-
-
-                {secondaryMode === "listening" && (
-                  <>
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label="التالي"
-                      onClick={() => navigateAyah(1)}
-                    >
-                      ⏭
-                    </button>
-
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label={isPlaying ? "إيقاف" : "تشغيل"}
-                      aria-pressed={isPlaying}
-                      onClick={togglePlayback}
-                    >
-                      {isPlaying ? <MushafIcon name="pause" size={18} /> : <MushafIcon name="play" size={18} />}
-                    </button>
-
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                      aria-label="السابق"
-                      onClick={() => navigateAyah(-1)}
-                    >
-                      ⏮
-                    </button>
-
-                    <div className="relative">
+                    {reciterRow.map(([id, label]) => (
                       <button
+                        key={id}
                         type="button"
-                        className="rounded-lg border px-2 py-1.5 text-xs"
-                        aria-label="عدد تكرار الآية"
-                        title="عدد تكرار الآية"
-                        aria-expanded={ayahRepeatToolbarOpen}
-                        onClick={() => {
-                          setAyahRepeatToolbarOpen((open) => !open);
-                          setSelectionRepeatToolbarOpen(false);
-                          setReciterPickerOpen(false);
-                          setModePickerOpen(false);
+                        role="menuitemradio"
+                        aria-checked={selectedReciter === id}
+                        style={{
+                          display: "block",
+                          boxSizing: "border-box",
+                          flex: "1 1 0",
+                          width: "100%",
+                          minWidth: 0,
+                          minHeight: "76px",
+                          height: "auto",
+                          padding: "10px 4px",
+                          whiteSpace: "normal",
+                          overflowWrap: "anywhere",
+                          wordBreak: "normal",
+                          fontSize: "13px",
+                          lineHeight: 1.7,
+                          textAlign: "center",
+                          overflow: "visible",
+                          textOverflow: "clip",
                         }}
-                      >
-                        <span aria-hidden="true">↻¹</span>{" "}
-                        {ayahRepeatCount === "n" ? "∞" : ayahRepeatCount}
-                      </button>
-
-                      {ayahRepeatToolbarOpen && (
-                        <div
-                          role="group"
-                          aria-label="خيارات عدد تكرار الآية"
-                          className="absolute bottom-full left-1/2 z-50 mb-2 grid w-48 -translate-x-1/2 grid-cols-5 gap-1 rounded-lg border bg-[var(--background)] p-2 shadow-lg"
-                        >
-                          <div className="col-span-5 text-center text-xs font-semibold">
-                            تكرار الآية
-                          </div>
-                          {REPEAT_VALUES.map((value) => (
-                            <button
-                              key={value}
-                              type="button"
-                              aria-pressed={ayahRepeatCount === value}
-                              onClick={() => {
-                                setAyahRepeatCount(value);
-                                setAyahRepeatToolbarOpen(false);
-                              }}
-                              className={
-                                ayahRepeatCount === value
-                                  ? "rounded-md border bg-[var(--foreground)] px-2 py-2 text-sm text-[var(--background)]"
-                                  : "rounded-md border px-2 py-2 text-sm"
-                              }
-                            >
-                              {value === "n" ? "∞" : value}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="relative">
-                      <button
-                        type="button"
-                        className="rounded-lg border px-2 py-1.5 text-xs"
-                        aria-label="عدد تكرار التحديد"
-                        title="عدد تكرار التحديد"
-                        aria-expanded={selectionRepeatToolbarOpen}
-                        onClick={() => {
-                          setSelectionRepeatToolbarOpen((open) => !open);
-                          setAyahRepeatToolbarOpen(false);
-                          setReciterPickerOpen(false);
-                          setModePickerOpen(false);
-                        }}
-                      >
-                        <span aria-hidden="true">↻▤</span>{" "}
-                        {selectionRepeatCount === "n"
-                          ? "∞"
-                          : selectionRepeatCount}
-                      </button>
-
-                      {selectionRepeatToolbarOpen && (
-                        <div
-                          role="group"
-                          aria-label="خيارات عدد تكرار التحديد"
-                          className="absolute bottom-full left-1/2 z-50 mb-2 grid w-48 -translate-x-1/2 grid-cols-5 gap-1 rounded-lg border bg-[var(--background)] p-2 shadow-lg"
-                        >
-                          <div className="col-span-5 text-center text-xs font-semibold">
-                            تكرار التحديد
-                          </div>
-                          {REPEAT_VALUES.map((value) => (
-                            <button
-                              key={value}
-                              type="button"
-                              aria-pressed={selectionRepeatCount === value}
-                              onClick={() => {
-                                setSelectionRepeatCount(value);
-                                setSelectionRepeatToolbarOpen(false);
-                              }}
-                              className={
-                                selectionRepeatCount === value
-                                  ? "rounded-md border bg-[var(--foreground)] px-2 py-2 text-sm text-[var(--background)]"
-                                  : "rounded-md border px-2 py-2 text-sm"
-                              }
-                            >
-                              {value === "n" ? "∞" : value}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs"
-                      aria-label="سرعة التشغيل"
-                      onClick={cyclePlaybackRate}
-                    >
-                      ⏱ {playbackRate}×
-                    </button>
-
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs"
-                      aria-label="اختيار القارئ"
-                      aria-expanded={reciterPickerOpen}
-                      onClick={() => {
-                        setReciterPickerOpen((open) => !open);
-                        setModePickerOpen(false);
-                      }}
-                    >
-                      🎙️ القارئ
-                    </button>
-                  </>
-                )}
-
-                {secondaryMode === "recitation" && (
-                  <div className="hidden">
-                    {renderTilawaMainButton("التسجيل")}
-                  </div>
-                )}
-
-                <div
-                  id="irtaki-tilawa-toolbar-slot"
-                  className={
-                    secondaryMode === "recitation" ? "contents" : "hidden"
-                  }
-                />
-
-                {secondaryMode === "recitation" && (
-                  <button
-                    type="button"
-                    className="hidden rounded-lg border px-2 py-1.5 text-xs min-h-[40px]"
-                    aria-label="تشغيل المرجع"
-                    aria-pressed={isPlaying}
-                    title={isPlaying ? "إيقاف المرجع" : "تشغيل المرجع"}
-                    onClick={togglePlayback}
-                  >
-                    {isPlaying ? <MushafIcon name="pause" size={18} /> : <MushafIcon name="play" size={18} />}
-                  </button>
-                )}
-
-                {secondaryMode === "recitation" && (
-                  <button
-                    type="button"
-                    className="hidden min-h-10 rounded-lg border px-3 py-2 text-sm"
-                    aria-label={
-                      listeningAyahsHidden
-                        ? "إظهار نص الآيات"
-                        : "إخفاء نص الآيات"
-                    }
-                    aria-pressed={listeningAyahsHidden}
-                    title={
-                      listeningAyahsHidden
-                        ? "إظهار نص الآيات"
-                        : "إخفاء نص الآيات"
-                    }
-                    onClick={toggleGlobalTextVisibility}
-                  >
-                    {listeningAyahsHidden
-                      ? "👁 إظهار النص"
-                      : "🙈 إخفاء النص"}
-                  </button>
-                )}
-
-
-
-
-                {secondaryMode === "progress" && <></>}
-
-                {secondaryMode !== "listening" &&
-                secondaryMode === "progress" ? (
-                  <div
-                    className="flex max-w-full flex-wrap items-center gap-2"
-                    role="group"
-                    aria-label="إظهار وإخفاء تعديلات الأوضاع"
-                  >
-                    {SECONDARY_MODES.filter(
-                      (item) =>
-                        ![
-                          "progress",
-                          "goals",
-                          "data",
-                          "history",
-                          "exercises",
-                        ].includes(item.id),
-                    ).map((item) => {
-                      const visible = hiddenModificationModes[item.id] !== true;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          role="menuitemcheckbox"
-                          aria-checked={visible}
-                          aria-pressed={visible}
-                          aria-label={`${item.label}: ${visible ? "إخفاء التعديلات" : "إظهار التعديلات"}`}
-                          title={`${item.label}: ${visible ? "إخفاء تعديلات النشاط" : "إظهار تعديلات النشاط"}`}
-                          className={
-                            visible
-                              ? "shrink-0 rounded-lg border bg-[var(--foreground)] px-2 py-2 text-sm text-[var(--background)]"
-                              : "shrink-0 rounded-lg border px-2 py-2 text-sm"
-                          }
-                          onClick={() =>
-                            setHiddenModificationModes((current) => ({
-                              ...current,
-                              [item.id]: current[item.id] !== true,
-                            }))
-                          }
-                        >
-                          <MushafIcon name={emojiToIconName(item.icon)} size={14} /> </button>
-                      );
-                    })}
-                  </div>
-                ) : secondaryMode !== "recitation" &&
-                  secondaryMode !== "history" &&
-                  secondaryMode !== "tarteel1" &&
-                  secondaryMode !== "tarteel2" ? (
-                  <>
-                    {[
-                      { id: "highlight", label: "تظليل", icon: "🖍️" },
-                      { id: "colors", label: "تلوين", icon: "🎨" },
-                      { id: "underline", label: "تسطير", icon: "〰️" },
-                    ].map((option) => {
-                      const key = `${secondaryMode}:${option.id}`;
-                      const previewingOriginal =
-                        previewOriginalOptions[key] === true;
-                      const enabled = !previewingOriginal;
-
-                      return (
-                        <button data-toolbar-labeled="true"
-                          key={option.id}
-                          type="button"
-                          aria-label={`اختصار سريع: ${option.label}`}
-                          title={`${option.label}: ${previewingOriginal ? "الأصل معروض" : "عرض الأصل"}`}
-                          aria-pressed={previewingOriginal}
-                          className={
-                            option.id === "highlight" || option.id === "colors" || option.id === "underline"
-                              ? "flex h-22 w-22 shrink-0 items-center justify-center border-0 bg-transparent p-0 shadow-none"
-                              : enabled
-                                ? "rounded-lg border bg-[var(--foreground)] px-2 py-2 text-sm text-[var(--background)]"
-                                : "rounded-lg border px-2 py-2 text-sm"
-                          }
-                          onClick={() => toggleOriginalPreview(option.id)}
-                        >
-                          {option.id === "highlight" ? (
-                            <img
-                              src={enabled ? "/icons/boutons/tadlil-on.png" : "/icons/boutons/tadlil-off.png"}
-                              alt=""
-                              aria-hidden="true"
-                              className="h-20 w-20 object-contain"
-                            />
-                          ) : option.id === "colors" || option.id === "underline" ? (
-                            <img
-                              src={
-                                option.id === "colors"
-                                  ? enabled ? "/icons/boutons/talwin-on.png" : "/icons/boutons/talwin-off.png"
-                                  : enabled ? "/icons/boutons/tastir-on.png" : "/icons/boutons/tastir-off.png"
-                              }
-                              alt=""
-                              aria-hidden="true"
-                              className="h-20 w-20 object-contain"
-                            />
-                          ) : (
-                            <MushafIcon name={emojiToIconName(option.icon)} size={14} />
-                          )} {option.id === "highlight" || option.id === "colors" || option.id === "underline" ? (<span data-toolbar-label>{option.label}</span>) : option.label}
-                        </button>
-                      );
-                    })}
-                  </>
-                ) : null}
-
-                {secondaryMode === "history" && (
-                  <div
-                    className="flex flex-wrap items-center justify-center gap-1"
-                    role="group"
-                    aria-label="اختيار عرض السجل"
-                  >
-                    {[
-                      { id: "day", label: "اليوم", view: "day" },
-                      { id: "ayahs", label: "الآية", view: "ayahs" },
-                      { id: "pages", label: "الصفحة", view: "pages" },
-                      { id: "action", label: "الإجراء", view: "action" },
-                      { id: "activity", label: "النشاط", view: "activity" },
-                    ].map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
                         className={
-                          historyView === item.view
-                            ? "rounded-lg border bg-[var(--foreground)] px-2 py-2 text-sm text-[var(--background)]"
-                            : "rounded-lg border px-2 py-2 text-sm"
+                          selectedReciter === id
+                            ? "min-w-0 h-auto rounded-lg border bg-[var(--foreground)] px-1 py-2 text-center text-[13px] leading-6 whitespace-normal break-words text-[var(--background)]"
+                            : "min-w-0 h-auto rounded-lg border px-1 py-2 text-center text-[13px] leading-6 whitespace-normal break-words"
                         }
-                        aria-pressed={historyView === item.view}
-                        aria-label={`history-view-${item.id}`}
-                        title={item.label}
                         onClick={() => {
-                          setMoreMenuOpen(false);
-                          setModePickerOpen(false);
+                          setSelectedReciter(id);
                           setReciterPickerOpen(false);
-                          setHistoryView(item.view as MushafHistoryView);
+                          showSecondaryMessage(`القارئ: ${label}`);
                         }}
                       >
-                        {item.label}
+                        <span
+                          dir="auto"
+                          style={{
+                            display: "block",
+                            width: "100%",
+                            minWidth: 0,
+                            whiteSpace: "normal",
+                            overflowWrap: "anywhere",
+                            wordBreak: "normal",
+                            fontSize: "13px",
+                            lineHeight: 1.7,
+                            textAlign: "center",
+                          }}
+                        >
+                          🎙️ {label}
+                        </span>
                       </button>
                     ))}
                   </div>
-                )}
-
-              <button
-                  type="button"
-                  className={
-                    moreMenuOpen
-                      ? "rounded-lg border bg-[var(--foreground)] px-3 py-2 text-[var(--background)]"
-                      : "rounded-lg border px-3 py-2"
-                  }
-                  aria-label="المزيد من الخيارات"
-                  aria-expanded={moreMenuOpen}
-                  aria-haspopup="menu"
-                  onClick={() => {
-                    setMoreMenuOpen((open) => !open);
-                    setModePickerOpen(false);
-                    setReciterPickerOpen(false);
-                  }}
-                >
-                  <img
-                    src="/icons/boutons/detail.png"
-                    alt=""
-                    aria-hidden="true"
-                    width={40}
-                    height={40}
-                    className="h-10 w-10 object-contain"
-                  />
-                </button>
+                ))}
               </div>
+            )}
+
+            <MushafSecondaryToolbar
+              secondaryMode={secondaryMode}
+              menuExpanded={menuExpanded}
+              menuView={menuView}
+              reciterPickerOpen={reciterPickerOpen}
+              modePickerOpen={modePickerOpen}
+              setModePickerOpen={setModePickerOpen}
+              setReciterPickerOpen={setReciterPickerOpen}
+              listeningAyahsHidden={listeningAyahsHidden}
+              toggleGlobalTextVisibility={toggleGlobalTextVisibility}
+              activeTarteelMode={activeTarteelMode}
+              silentControlsOpen={silentControlsOpen}
+              setSilentControlsOpen={setSilentControlsOpen}
+              mushafId={mushafId}
+              pageNumber={pageNumber}
+              ayahs={ayahs}
+              surahs={surahs}
+              riwayaId={riwayaId}
+              getStoredActiveLearnerId={getStoredActiveLearnerId}
+              getMushafStorageItem={getMushafStorageItem}
+              setMushafStorageItem={setMushafStorageItem}
+              onAdaaSelect={(mode) => {
+                if (mode === "silence") {
+                  setTarteelBarMode(null);
+                  activeTarteelModeRef.current = null;
+                  setSilentControlsOpen(true);
+                } else {
+                  setSilentControlsOpen(false);
+                  setTarteelBarMode(mode);
+                  activeTarteelModeRef.current = mode;
+                }
+
+                setMoreMenuOpen(false);
+                setModePickerOpen(false);
+                setReciterPickerOpen(false);
+              }}
+              navigateAyah={navigateAyah}
+              isPlaying={isPlaying}
+              togglePlayback={togglePlayback}
+              onStopPlayback={stopPlayback}
+              ayahRepeatToolbarOpen={ayahRepeatToolbarOpen}
+              setAyahRepeatToolbarOpen={setAyahRepeatToolbarOpen}
+              selectionRepeatToolbarOpen={selectionRepeatToolbarOpen}
+              setSelectionRepeatToolbarOpen={setSelectionRepeatToolbarOpen}
+              ayahRepeatCount={ayahRepeatCount}
+              setAyahRepeatCount={setAyahRepeatCount}
+              selectionRepeatCount={selectionRepeatCount}
+              setSelectionRepeatCount={setSelectionRepeatCount}
+              repeatValues={REPEAT_VALUES}
+              playbackRate={playbackRate}
+              cyclePlaybackRate={cyclePlaybackRate}
+              hiddenModificationModes={hiddenModificationModes}
+              setHiddenModificationModes={setHiddenModificationModes}
+              emojiToIconName={emojiToIconName}
+              previewOriginalOptions={previewOriginalOptions}
+              toggleOriginalPreview={toggleOriginalPreview}
+              historyView={historyView}
+              setHistoryView={setHistoryView}
+              moreMenuOpen={moreMenuOpen}
+              setMoreMenuOpen={setMoreMenuOpen}
+            />
 
               {activeTarteelMode !== null && (
                 <div data-tarteel-ctl
@@ -8282,308 +7882,37 @@ export function MushafPage({
 
               {moreMenuOpen && (
                 <>
-                  <div
-                    className="flex min-w-[min(92vw,42rem)] flex-col gap-3 border-t border-[var(--border)] pt-3"
-                    role="menu"
-                    aria-label="تحديد"
-                  >
-                    <div className="text-center text-sm font-semibold">
-                      تحديد
-                    </div>
-
-                    <div className="flex flex-col gap-3">
-                      <div className="grid grid-cols-3 gap-2">
-                        <div className="col-span-3 text-sm font-semibold">
-                          البداية
-                        </div>
-                        <label className="flex min-w-0 flex-col gap-1 text-xs">
-                          الصفحة
-                          <input
-                            type="number"
-                            min="1"
-                            max={TOTAL_PAGES}
-                            value={audioStartPage}
-                            onChange={(event) =>
-                              setAudioStartPage(event.target.value)
-                            }
-                            onBlur={() => {
-                              setAudioEndPage(audioStartPage);
-                              void applyAudioPages(
-                                audioStartPage,
-                                audioStartPage,
-                              );
-                            }}
-                            className="w-full min-w-0 rounded-lg border bg-transparent px-2 py-2 text-sm"
-                          />
-                        </label>
-                        <label className="relative flex min-w-0 flex-col gap-1 text-xs">
-                          السورة
-                          <input
-                            role="combobox"
-                            aria-label="سورة البداية"
-                            aria-expanded={audioStartSurahPickerOpen}
-                            aria-controls="audio-start-surah-options"
-                            autoComplete="off"
-                            value={audioStartSurahQuery}
-                            placeholder="اسم أو رقم"
-                            onFocus={() => {
-                              setAudioStartSurahPickerQuery("");
-                              setAudioStartSurahPickerOpen(true);
-                            }}
-                            onClick={() => {
-                              if (!audioStartSurahPickerOpen) {
-                                setAudioStartSurahPickerQuery("");
-                                setAudioStartSurahPickerOpen(true);
-                              }
-                            }}
-                            onBlur={() => setAudioStartSurahPickerOpen(false)}
-                            onChange={(event) => {
-                              setAudioStartSurahPickerQuery(event.target.value);
-                              setAudioStartSurahPickerOpen(true);
-                              changeAudioStartSurah(event.target.value);
-                            }}
-                            className="w-full min-w-0 rounded-lg border bg-transparent px-2 py-2 text-sm"
-                          />
-                          {audioStartSurahPickerOpen && (
-                            <div
-                              id="audio-start-surah-options"
-                              role="listbox"
-                              aria-label="اختيار سورة البداية"
-                              className="absolute top-full right-0 left-0 z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border border-[var(--border)] bg-white text-gray-900 shadow-lg dark:bg-gray-900 dark:text-white"
-                            >
-                              {getFilteredAudioSurahs(
-                                audioStartSurahPickerQuery,
-                              ).map((surah) => (
-                                <button
-                                  key={surah.number}
-                                  type="button"
-                                  role="option"
-                                  aria-selected={
-                                    Number(audioStartSurah) === surah.number
-                                  }
-                                  onMouseDown={(event) =>
-                                    event.preventDefault()
-                                  }
-                                  onClick={() => {
-                                    changeAudioStartSurah(
-                                      `${surah.number} - ${getAudioSurahLabel(surah)}`,
-                                    );
-                                    setAudioStartSurahPickerQuery("");
-                                    setAudioStartSurahPickerOpen(false);
-                                  }}
-                                  className="block w-full px-3 py-2 text-right text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
-                                >
-                                  {surah.number} - {getAudioSurahLabel(surah)}
-                                </button>
-                              ))}
-                              {getFilteredAudioSurahs(
-                                audioStartSurahPickerQuery,
-                              ).length === 0 && (
-                                <div className="px-3 py-2 text-sm">
-                                  لا توجد سورة مطابقة
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </label>
-                        <label className="flex min-w-0 flex-col gap-1 text-xs">
-                          الآية
-                          <input
-                            type="number"
-                            min="1"
-                            max={
-                              surahs.find(
-                                (surah) =>
-                                  surah.number === Number(audioStartSurah),
-                              )?.numberOfAyahs ?? 1
-                            }
-                            value={audioStartAyah}
-                            onChange={(event) => {
-                              audioRangeUserModifiedRef.current = true;
-                              setAudioStartAyah(event.target.value);
-                            }}
-                            className="w-full min-w-0 rounded-lg border bg-transparent px-2 py-2 text-sm"
-                          />
-                        </label>
-                      </div>
-
-                      <div className="grid grid-cols-3 gap-2">
-                        <div className="col-span-3 text-sm font-semibold">
-                          النهاية
-                        </div>
-                        <label className="flex min-w-0 flex-col gap-1 text-xs">
-                          الصفحة
-                          <input
-                            type="number"
-                            min="1"
-                            max={TOTAL_PAGES}
-                            value={audioEndPage}
-                            onChange={(event) =>
-                              setAudioEndPage(event.target.value)
-                            }
-                            onBlur={() => {
-                              void applyAudioPages(
-                                audioStartPage,
-                                audioEndPage,
-                              );
-                            }}
-                            className="w-full min-w-0 rounded-lg border bg-transparent px-2 py-2 text-sm"
-                          />
-                        </label>
-                        <label className="relative flex min-w-0 flex-col gap-1 text-xs">
-                          السورة
-                          <input
-                            role="combobox"
-                            aria-label="سورة النهاية"
-                            aria-expanded={audioEndSurahPickerOpen}
-                            aria-controls="audio-end-surah-options"
-                            autoComplete="off"
-                            value={
-                              audioEndSurahPickerOpen
-                                ? audioEndSurahPickerQuery
-                                : audioEndSurahQuery
-                            }
-                            placeholder="اسم أو رقم"
-                            onFocus={() => {
-                              setAudioEndSurahPickerQuery("");
-                              setAudioEndSurahPickerOpen(true);
-                            }}
-                            onClick={() => {
-                              if (!audioEndSurahPickerOpen) {
-                                setAudioEndSurahPickerQuery("");
-                                setAudioEndSurahPickerOpen(true);
-                              }
-                            }}
-                            onBlur={() => setAudioEndSurahPickerOpen(false)}
-                            onChange={(event) => {
-                              setAudioEndSurahPickerQuery(event.target.value);
-                              setAudioEndSurahPickerOpen(true);
-                            }}
-                            className="w-full min-w-0 rounded-lg border bg-transparent px-2 py-2 text-sm"
-                          />
-                          {audioEndSurahPickerOpen && (
-                            <div
-                              id="audio-end-surah-options"
-                              role="listbox"
-                              aria-label="اختيار سورة النهاية"
-                              className="absolute top-full right-0 left-0 z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border border-[var(--border)] bg-white text-gray-900 shadow-lg dark:bg-gray-900 dark:text-white"
-                            >
-                              {getFilteredAudioSurahs(
-                                audioEndSurahPickerQuery,
-                              ).map((surah) => (
-                                <button
-                                  key={surah.number}
-                                  type="button"
-                                  role="option"
-                                  aria-selected={
-                                    Number(audioEndSurah) === surah.number
-                                  }
-                                  onMouseDown={(event) =>
-                                    event.preventDefault()
-                                  }
-                                  onClick={() => {
-                                    changeAudioEndSurah(
-                                      `${surah.number} - ${getAudioSurahLabel(surah)}`,
-                                    );
-                                    setAudioEndSurahPickerQuery("");
-                                    setAudioEndSurahPickerOpen(false);
-                                  }}
-                                  className="block w-full px-3 py-2 text-right text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
-                                >
-                                  {surah.number} - {getAudioSurahLabel(surah)}
-                                </button>
-                              ))}
-                              {getFilteredAudioSurahs(audioEndSurahPickerQuery)
-                                .length === 0 && (
-                                <div className="px-3 py-2 text-sm">
-                                  لا توجد سورة مطابقة
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </label>
-                        <label className="flex min-w-0 flex-col gap-1 text-xs">
-                          الآية
-                          <input
-                            type="number"
-                            min="1"
-                            max={
-                              surahs.find(
-                                (surah) =>
-                                  surah.number === Number(audioEndSurah),
-                              )?.numberOfAyahs ?? 1
-                            }
-                            value={audioEndAyah}
-                            onChange={(event) => {
-                              audioRangeUserModifiedRef.current = true;
-                              setAudioEndAyah(event.target.value);
-                            }}
-                            className="w-full min-w-0 rounded-lg border bg-transparent px-2 py-2 text-sm"
-                          />
-                        </label>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => void applyAudioPages()}
-                          className="rounded-lg border px-3 py-2 text-sm font-semibold"
-                        >
-                          تطبيق نطاق الصفحات
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const startSurah = Number(audioStartSurah);
-                            const startAyah = Number(audioStartAyah);
-                            const endSurah = Number(audioEndSurah);
-                            const endAyah = Number(audioEndAyah);
-
-                            const startSurahData = surahs.find(
-                              (surah) => surah.number === startSurah,
-                            );
-                            const endSurahData = surahs.find(
-                              (surah) => surah.number === endSurah,
-                            );
-
-                            if (
-                              !startSurahData ||
-                              !endSurahData ||
-                              !Number.isInteger(startAyah) ||
-                              !Number.isInteger(endAyah) ||
-                              startAyah < 1 ||
-                              endAyah < 1 ||
-                              startAyah > startSurahData.numberOfAyahs ||
-                              endAyah > endSurahData.numberOfAyahs
-                            ) {
-                              showSecondaryMessage(
-                                "الرجاء التحقق من السورة ورقم الآية",
-                              );
-                              return;
-                            }
-
-                            if (
-                              startSurah > endSurah ||
-                              (startSurah === endSurah && startAyah > endAyah)
-                            ) {
-                              showSecondaryMessage(
-                                "البداية يجب أن تسبق النهاية",
-                              );
-                              return;
-                            }
-
-                            audioRangeUserModifiedRef.current = true;
-                            setAudioStartPage(String(startSurahData.firstPage));
-                            setAudioEndPage(String(endSurahData.firstPage));
-                            showSecondaryMessage("تم تطبيق نطاق الآيات");
-                          }}
-                          className="rounded-lg border px-3 py-2 text-sm font-semibold"
-                        >
-                          تطبيق نطاق الآيات
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                  <MushafAudioRangePanel
+                    TOTAL_PAGES={TOTAL_PAGES}
+                    surahs={surahs}
+                    audioStartSurah={audioStartSurah}
+                    audioStartAyah={audioStartAyah}
+                    audioEndSurah={audioEndSurah}
+                    audioEndAyah={audioEndAyah}
+                    audioStartSurahQuery={audioStartSurahQuery}
+                    audioEndSurahQuery={audioEndSurahQuery}
+                    audioStartSurahPickerOpen={audioStartSurahPickerOpen}
+                    audioEndSurahPickerOpen={audioEndSurahPickerOpen}
+                    audioStartSurahPickerQuery={audioStartSurahPickerQuery}
+                    audioEndSurahPickerQuery={audioEndSurahPickerQuery}
+                    audioStartPage={audioStartPage}
+                    audioEndPage={audioEndPage}
+                    setAudioStartPage={setAudioStartPage}
+                    setAudioEndPage={setAudioEndPage}
+                    setAudioStartAyah={setAudioStartAyah}
+                    setAudioEndAyah={setAudioEndAyah}
+                    setAudioStartSurahPickerOpen={setAudioStartSurahPickerOpen}
+                    setAudioEndSurahPickerOpen={setAudioEndSurahPickerOpen}
+                    setAudioStartSurahPickerQuery={setAudioStartSurahPickerQuery}
+                    setAudioEndSurahPickerQuery={setAudioEndSurahPickerQuery}
+                    audioRangeUserModifiedRef={audioRangeUserModifiedRef}
+                    getFilteredAudioSurahs={getFilteredAudioSurahs}
+                    getAudioSurahLabel={getAudioSurahLabel}
+                    changeAudioStartSurah={changeAudioStartSurah}
+                    changeAudioEndSurah={changeAudioEndSurah}
+                    applyAudioPages={applyAudioPages}
+                    onApplyAyahRange={applyAudioAyahRange}
+                  />
 
                   <button
                     type="button"
@@ -8730,30 +8059,51 @@ export function MushafPage({
                     )}
                     {searchResults.length > 0 && (
                       <ul className="max-h-64 space-y-1 overflow-y-auto overscroll-contain">
-                        {searchResults.map((h, i) => (
-                          <li
-                            key={`${h.surah}-${h.ayah}-${i}`}
-                            className="cursor-pointer rounded-lg border border-[var(--border)] p-2 text-sm transition-colors hover:bg-[var(--background)] focus:outline-none focus:ring-2 focus:ring-[var(--foreground)]"
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => {
-                              if (!h.id || !h.page) return;
-                              setMoreMenuOpen(false);
-                              router.push(
-                                `/coran/${riwayaId}/page/${h.page}?ayah=${h.id}`,
-                              );
-                            }}
-                            onKeyDown={(e) => {
-                              if (!h.id || !h.page) return;
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                setMoreMenuOpen(false);
-                                router.push(
-                                  `/coran/${riwayaId}/page/${h.page}?ayah=${h.id}`,
+                        {searchResults.map((h, i) => {
+                          const openHit = async () => {
+                            if (!h.id || !h.page) return;
+                            setMoreMenuOpen(false);
+                            if (mushafId !== 2) {
+                              try {
+                                const surahAyahs = await getAyahsBySurah(
+                                  h.surah,
+                                  mushafId,
                                 );
+                                const matched = surahAyahs.find(
+                                  (item) => item.number === h.ayah,
+                                );
+                                if (matched) {
+                                  router.push(
+                                    `/coran/${riwayaId}/page/${matched.pageNumber}?ayah=${matched.id}`,
+                                  );
+                                  return;
+                                }
+                              } catch {
+                                // Fallback to hit coordinates below.
                               }
-                            }}
-                          >
+                            }
+                            router.push(
+                              `/coran/${riwayaId}/page/${h.page}?ayah=${h.id}`,
+                            );
+                          };
+
+                          return (
+                            <li
+                              key={`${h.surah}-${h.ayah}-${i}`}
+                              className="cursor-pointer rounded-lg border border-[var(--border)] p-2 text-sm transition-colors hover:bg-[var(--background)] focus:outline-none focus:ring-2 focus:ring-[var(--foreground)]"
+                              role="button"
+                              tabIndex={0}
+                              onClick={() => {
+                                void openHit();
+                              }}
+                              onKeyDown={(e) => {
+                                if (!h.id || !h.page) return;
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  void openHit();
+                                }
+                              }}
+                            >
                             <div className="flex items-center justify-between gap-2 text-xs text-[var(--muted)]">
                               <span>
                                 {h.surahName ? `${h.surahName} · ` : ""}
@@ -8773,7 +8123,8 @@ export function MushafPage({
                               {h.text}
                             </p>
                           </li>
-                        ))}
+                          );
+                        })}
                       </ul>
                     )}
                   </div>
@@ -8814,70 +8165,6 @@ export function MushafPage({
                     writePreference={setMushafStorageItem}
                   />
                 )}
-
-              {moreMenuOpen && secondaryMode === "recitation" && (
-                <div data-mode-settings
-                  className="flex max-h-[75dvh] min-w-[min(92vw,42rem)] flex-col gap-3 overflow-y-auto overscroll-contain border-t border-[var(--border)] pt-3"
-                  role="menu"
-                  aria-label="إعدادات التلاوة"
-                >
-                  <div className="text-center text-sm font-semibold">
-                    إعدادات التلاوة
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs"
-                      onClick={() => void openAnnotations(selectedAyahId)}
-                    >
-                      📝 ملاحظات الآية
-                    </button>
-
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs"
-                      aria-label="الآية السابقة"
-                      onClick={() => navigateAyah(-1)}
-                    >
-                      ⏮ الآية السابقة
-                    </button>
-
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs"
-                      aria-label="الآية التالية"
-                      onClick={() => navigateAyah(1)}
-                    >
-                      ⏭ الآية التالية
-                    </button>
-
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs"
-                      aria-pressed={isPlaying}
-                      onClick={togglePlayback}
-                    >
-                      {isPlaying ? (<><MushafIcon name="pause" size={16} /> إيقاف المرجع</>) : (<><MushafIcon name="play" size={16} /> تشغيل المرجع</>)}
-                    </button>
-
-                    <button
-                      type="button"
-                      className="rounded-lg border px-2 py-1.5 text-xs"
-                      onClick={() =>
-                        showSecondaryMessage("التسجيل الصوتي غير متاح بعد")
-                      }
-                    >
-                      🎙️ التسجيل الصوتي
-                    </button>
-                  </div>
-
-                  <p className="text-xs text-[var(--muted-foreground)]">
-                    تُحفظ الملاحظات ضمن وضع التلاوة بشكل مستقل عن بقية الأوضاع.
-                    التسجيل الصوتي الفعلي لم يُنفذ بعد.
-                  </p>
-                </div>
-              )}
 
               {moreMenuOpen && secondaryMode === "listening" && (
                 <div data-mode-settings
@@ -9086,12 +8373,11 @@ export function MushafPage({
                       className="rounded-lg border bg-transparent px-3 py-2 text-sm"
                       aria-label="اختيار القارئ"
                     >
-                      <option value="hafs-afassi">العفاسي</option>
-                      <option value="hafs-abdelbasset">عبد الباسط</option>
-                      <option value="hafs-soudais">السديس</option>
-                      <option value="hafs-houssari">الحصري</option>
-                      <option value="hafs-chatir">أبو شاطر</option>
-                      <option value="hafs-djebril">جبريل</option>
+                      {audioReciters.map(([id, label]) => (
+                        <option key={id} value={id}>
+                          {label}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -9099,112 +8385,21 @@ export function MushafPage({
 
               {modePickerOpen && (
                 <div data-mode-picker className="space-y-3 border-t border-[var(--border)] pt-3">
-                  <div
-                    className="grid justify-center"
-                    style={{
-                      gridTemplateColumns: "repeat(auto-fit, 64px)",
-                      gap: "4px",
-                      justifyContent: "center",
-                    }}
-                    role="menu"
-                    aria-label="أنشطة القرآن"
-                  >
-                    {SECONDARY_MODES
-                      .slice(0, 12)
-                      .filter(
-                        (mode) =>
-                          mode.id !== "tarteel1" &&
-                          mode.id !== "tarteel2"
-                      )
-                      .map((mode) => (
-                      <button
-                        key={mode.id}
-                        type="button"
-                        role="menuitemradio"
-                        aria-label={mode.label}
-                        title={mode.label}
-                        aria-checked={secondaryMode === mode.id}
-                        className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--jannah-green)]"
-                        style={{
-                          width: 64,
-                          height: 60,
-                          minWidth: 64,
-                          minHeight: 60,
-                          padding: 0,
-                          border: 0,
-                          borderRadius: 4,
-                          background: "transparent",
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: 1,
-                          outline: secondaryMode === mode.id
-                            ? "2px solid var(--jannah-green)"
-                            : "none",
-                        }}
-                        onClick={() => selectSecondaryMode(mode.id)}
-                      >
-                        <img
-                          src={MODE_BUTTON_IMAGES[mode.id]}
-                          alt=""
-                          aria-hidden="true"
-                          width={40}
-                          height={40}
-                          style={{
-                            width: 40,
-                            height: 40,
-                            objectFit: "contain",
-                          }}
-                        />
-                        <span
-                          className="block text-center text-[10px] leading-3 whitespace-nowrap"
-                          dir="auto"
-                        >
-                          {mode.label}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+                  <MushafModePicker
+                    modes={SECONDARY_MODES}
+                    getImage={(modeId) =>
+                      MODE_BUTTON_IMAGES[modeId as SecondaryMode]
+                    }
+                    selectedMode={secondaryMode}
+                    onSelect={(modeId) =>
+                      selectSecondaryMode(modeId as SecondaryMode)
+                    }
+                  />
 
                 </div>
               )}
 
-              {reciterPickerOpen && secondaryMode === "listening" && (
-                <div data-reciter-picker
-                  className="flex flex-wrap justify-center gap-2 border-t border-[var(--border)] pt-3"
-                  role="menu"
-                  aria-label="اختيار القارئ"
-                >
-                  {[
-                    ["hafs-afassi", "العفاسي"],
-                    ["hafs-abdelbasset", "عبد الباسط"],
-                    ["hafs-soudais", "السديس"],
-                    ["hafs-houssari", "الحصري"],
-                    ["hafs-chatir", "أبو شاطر"],
-                    ["hafs-djebril", "جبريل"],
-                  ].map(([id, label]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={selectedReciter === id}
-                      className={
-                        selectedReciter === id
-                          ? "rounded-lg border bg-[var(--foreground)] px-3 py-2 text-sm text-[var(--background)]"
-                          : "rounded-lg border px-3 py-2 text-sm"
-                      }
-                      onClick={() => {
-                        setSelectedReciter(id);
-                        setReciterPickerOpen(false);
-                        showSecondaryMessage(`القارئ: ${label}`);
-                      }}
-                    >
-                      🎙️ {label}
-                    </button>
-                  ))}
-                </div>
-              )}
+
 
               {secondaryMessage && (
                 <div
@@ -9221,7 +8416,103 @@ export function MushafPage({
               </div>
             </div>
         </div>
-      </div>
+      </MushafSecondaryMenuShell>
+
+      {listeningSummary && (
+        <div
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 p-4"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              closeListeningSummary();
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="listening-summary-title"
+            className="w-full max-w-md space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--background)] p-5 shadow-2xl"
+            dir="rtl"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="listening-summary-title" className="text-lg font-bold">
+                ملخص الاستماع
+              </h2>
+              <button
+                type="button"
+                onClick={closeListeningSummary}
+                className="rounded-lg border px-3 py-1 text-sm"
+                aria-label="إغلاق"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between gap-3">
+                <span className="text-[var(--muted)]">القارئ</span>
+                <strong>{listeningSummary.reciterLabel}</strong>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-[var(--muted)]">الرواية</span>
+                <strong>{riwayaId === 2 ? "ورش عن نافع" : riwayaId === 10 ? "حفص عن عاصم" : `رقم ${riwayaId}`}</strong>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-[var(--muted)]">الطريق</span>
+                <strong>غير محدد</strong>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-[var(--muted)]">بداية الاستماع</span>
+                <strong>{new Date(listeningSummary.startedAt).toLocaleString("fr-FR")}</strong>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-[var(--muted)]">نهاية الاستماع</span>
+                <strong>{new Date(listeningSummary.endedAt).toLocaleString("fr-FR")}</strong>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-[var(--muted)]">المدة الفعلية دون توقف</span>
+                <strong>
+                  {Math.floor(listeningSummary.durationMs / 60000)} د
+                  {" "}
+                  {Math.floor((listeningSummary.durationMs % 60000) / 1000)} ث
+                </strong>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-[var(--muted)]">الآيات المسموعة</span>
+                <strong>
+                  {listeningSummary.startSurah}:{listeningSummary.startAyah}
+                  {" — "}
+                  {listeningSummary.endSurah}:{listeningSummary.endAyah}
+                </strong>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-[var(--muted)]">التكرارات المكتملة</span>
+                <strong>{listeningSummary.completedPasses}</strong>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pt-2">
+              <button
+                type="button"
+                disabled={listeningSummarySaving}
+                onClick={() => void saveListeningSummary()}
+                className="flex-1 rounded-xl bg-[var(--foreground)] px-4 py-3 text-sm font-semibold text-[var(--background)] disabled:opacity-50"
+              >
+                {listeningSummarySaving ? "جارٍ الحفظ..." : "حفظ النشاط"}
+              </button>
+              <button
+                type="button"
+                disabled={listeningSummarySaving}
+                onClick={closeListeningSummary}
+                className="flex-1 rounded-xl border px-4 py-3 text-sm font-semibold disabled:opacity-50"
+              >
+                إغلاق
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
       </>
   );
 }

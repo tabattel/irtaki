@@ -24,7 +24,9 @@ export class ActivityRepository {
     endedAt?: Date;
     durationSec?: number;
     notes?: string;
+    nachat?: string;
     riwayaId?: number;
+    adaa?: "tarteel1" | "tarteel2" | "silence";
     tariqId?: number;
     wajhId?: number;
   }): Promise<Activity> {
@@ -37,7 +39,9 @@ export class ActivityRepository {
         endedAt: input.endedAt,
         durationSec: input.durationSec,
         notes: input.notes,
+        nachat: input.nachat,
         riwayaId: input.riwayaId,
+        adaa: input.adaa,
         tariqId: input.tariqId,
         wajhId: input.wajhId,
       },
@@ -107,6 +111,8 @@ export class ActivityRepository {
       startedAt?: Date;
       endedAt?: Date | null;
       durationSec?: number | null;
+      adaa?: "tarteel1" | "tarteel2" | "silence";
+      nachat?: string;
       notes?: string | null;
     },
   ): Promise<Activity> {

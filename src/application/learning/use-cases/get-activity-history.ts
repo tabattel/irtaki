@@ -12,6 +12,11 @@ export type ActivityHistoryTrace = {
   ayahNumber: number;
   surahNumber: number;
   pageNumber: number;
+  tikrar?: number | null;
+  adaa?: string | null;
+  nachat?: string | null;
+  durationSec?: number | null;
+  mushafMode?: string | null;
   lineNumbers?: number[];
   pageLineCount?: number | null;
   riwayaId?: number | null;
@@ -19,6 +24,8 @@ export type ActivityHistoryTrace = {
   riwayaShortName?: string | null;
   riwayaFullName?: string | null;
   tariqName?: string | null;
+  wajhId?: number | null;
+  wajhName?: string | null;
 };
 
 export type GetActivityHistoryDependencies = {
@@ -60,6 +67,12 @@ export async function getActivityHistory(
       ayahNumber: trace.ayahNumber,
       surahNumber: trace.surahNumber,
       pageNumber: trace.pageNumber,
+        adaa: trace.adaa ?? null,
+        nachat: trace.nachat ?? null,
+        durationSec: trace.durationSec ?? null,
+        mushafMode: trace.mushafMode ?? null,
+        tikrar: trace.tikrar ?? null,
+        endedAt: trace.endedAt?.toISOString() ?? null,
       ...(trace.lineNumbers !== undefined
         ? { lineNumbers: trace.lineNumbers }
         : {}),
@@ -78,6 +91,12 @@ export async function getActivityHistory(
       riwayaShortName: trace.riwayaShortName ?? null,
       riwayaFullName: trace.riwayaFullName ?? null,
       tariqName: trace.tariqName ?? null,
+      ...(trace.wajhId !== undefined
+        ? { wajhId: trace.wajhId }
+        : {}),
+      ...(trace.wajhName !== undefined
+        ? { wajhName: trace.wajhName }
+        : {}),
     })),
   };
 }

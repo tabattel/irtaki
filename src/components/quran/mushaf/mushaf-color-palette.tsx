@@ -27,7 +27,7 @@ type MushafColorPaletteProps = {
   open: boolean;
   labels: Record<string, string>;
   onToggle: () => void;
-  onSelect: (color: string) => void;
+  onSelect: (color: string, colorId: string, causeLabel: string) => void;
   onLabelChange: (id: string, label: string) => void;
 };
 
@@ -232,7 +232,7 @@ export function MushafColorPalette({
                   className="absolute inset-0 z-0 h-full w-full rounded-lg"
                   title={`Appliquer ${option.label}`}
                   aria-label={`Appliquer la couleur ${index + 1} : ${option.label}`}
-                  onClick={() => onSelect(color)}
+                  onClick={() => onSelect(color, option.id, specification)}
                 >
                   {specification ? (
                     <span className="pointer-events-none absolute inset-x-1 top-6 bottom-1 line-clamp-2 text-center text-xs leading-tight font-semibold break-words text-black">

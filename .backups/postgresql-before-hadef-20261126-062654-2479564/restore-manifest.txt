@@ -1,0 +1,219 @@
+;
+; Archive created at 2026-11-26 06:26:54 CET
+;     dbname: irtaki
+;     TOC Entries: 208
+;     Compression: gzip
+;     Dump Version: 1.15-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+;     Dumped by pg_dump version: 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+;
+;
+; Selected TOC Entries:
+;
+894; 1247 16842 TYPE public AccountProvider irtaki
+960; 1247 20612 TYPE public ActivityAyahTraceStatus irtaki
+936; 1247 18696 TYPE public ActivityResultStatus irtaki
+912; 1247 18146 TYPE public AudioFormat irtaki
+924; 1247 18640 TYPE public FrequencyPeriod irtaki
+921; 1247 18600 TYPE public GoalAction irtaki
+930; 1247 18664 TYPE public GoalStatus irtaki
+933; 1247 18678 TYPE public GoalTargetScope irtaki
+957; 1247 20566 TYPE public ProgressUnit irtaki
+870; 1247 16402 TYPE public QiraaRegion irtaki
+981; 1247 32924 TYPE public RecitationGrade irtaki
+975; 1247 32908 TYPE public RecitationMode irtaki
+978; 1247 32914 TYPE public RecitationStatus irtaki
+873; 1247 16414 TYPE public SurahRevelationType irtaki
+927; 1247 18648 TYPE public Weekday irtaki
+223; 1259 16855 TABLE public Account irtaki
+232; 1259 18731 TABLE public Activity irtaki
+235; 1259 20623 TABLE public ActivityAyahTrace irtaki
+233; 1259 18739 TABLE public ActivityResult irtaki
+226; 1259 17788 TABLE public Annotation irtaki
+228; 1259 18156 TABLE public AudioTrack irtaki
+221; 1259 16454 TABLE public Ayah irtaki
+225; 1259 16871 TABLE public ChildProfile irtaki
+230; 1259 18713 TABLE public Goal irtaki
+231; 1259 18723 TABLE public GoalTarget irtaki
+229; 1259 18705 TABLE public Learner irtaki
+236; 1259 20646 TABLE public LearnerPreference irtaki
+219; 1259 16440 TABLE public Mushaf irtaki
+237; 1259 31119 TABLE public PasswordResetToken irtaki
+234; 1259 18747 TABLE public ProgressRecord irtaki
+216; 1259 16419 TABLE public Qiraa irtaki
+240; 1259 32931 TABLE public Recitation irtaki
+242; 1259 32943 TABLE public RecitationSegment irtaki
+241; 1259 32942 SEQUENCE public RecitationSegment_tid_seq irtaki
+3770; 0 0 SEQUENCE OWNED BY public RecitationSegment_tid_seq irtaki
+227; 1259 18149 TABLE public Reciter irtaki
+217; 1259 16426 TABLE public Riwaya irtaki
+224; 1259 16863 TABLE public Session irtaki
+220; 1259 16447 TABLE public Surah irtaki
+218; 1259 16433 TABLE public Tariq irtaki
+222; 1259 16847 TABLE public User irtaki
+239; 1259 31558 TABLE public Wajh irtaki
+238; 1259 31557 SEQUENCE public Wajh_id_seq irtaki
+3771; 0 0 SEQUENCE OWNED BY public Wajh_id_seq irtaki
+215; 1259 16392 TABLE public _prisma_migrations irtaki
+3435; 2604 32946 DEFAULT public RecitationSegment tid irtaki
+3426; 2604 31561 DEFAULT public Wajh id irtaki
+3744; 0 16855 TABLE DATA public Account irtaki
+3753; 0 18731 TABLE DATA public Activity irtaki
+3756; 0 20623 TABLE DATA public ActivityAyahTrace irtaki
+3754; 0 18739 TABLE DATA public ActivityResult irtaki
+3747; 0 17788 TABLE DATA public Annotation irtaki
+3749; 0 18156 TABLE DATA public AudioTrack irtaki
+3742; 0 16454 TABLE DATA public Ayah irtaki
+3746; 0 16871 TABLE DATA public ChildProfile irtaki
+3751; 0 18713 TABLE DATA public Goal irtaki
+3752; 0 18723 TABLE DATA public GoalTarget irtaki
+3750; 0 18705 TABLE DATA public Learner irtaki
+3757; 0 20646 TABLE DATA public LearnerPreference irtaki
+3740; 0 16440 TABLE DATA public Mushaf irtaki
+3758; 0 31119 TABLE DATA public PasswordResetToken irtaki
+3755; 0 18747 TABLE DATA public ProgressRecord irtaki
+3737; 0 16419 TABLE DATA public Qiraa irtaki
+3761; 0 32931 TABLE DATA public Recitation irtaki
+3763; 0 32943 TABLE DATA public RecitationSegment irtaki
+3748; 0 18149 TABLE DATA public Reciter irtaki
+3738; 0 16426 TABLE DATA public Riwaya irtaki
+3745; 0 16863 TABLE DATA public Session irtaki
+3741; 0 16447 TABLE DATA public Surah irtaki
+3739; 0 16433 TABLE DATA public Tariq irtaki
+3743; 0 16847 TABLE DATA public User irtaki
+3760; 0 31558 TABLE DATA public Wajh irtaki
+3736; 0 16392 TABLE DATA public _prisma_migrations irtaki
+3772; 0 0 SEQUENCE SET public RecitationSegment_tid_seq irtaki
+3773; 0 0 SEQUENCE SET public Wajh_id_seq irtaki
+3464; 2606 16862 CONSTRAINT public Account Account_pkey irtaki
+3525; 2606 20631 CONSTRAINT public ActivityAyahTrace ActivityAyahTrace_pkey irtaki
+3515; 2606 18746 CONSTRAINT public ActivityResult ActivityResult_pkey irtaki
+3508; 2606 18738 CONSTRAINT public Activity Activity_pkey irtaki
+3476; 2606 17795 CONSTRAINT public Annotation Annotation_pkey irtaki
+3485; 2606 18163 CONSTRAINT public AudioTrack AudioTrack_pkey irtaki
+3457; 2606 16460 CONSTRAINT public Ayah Ayah_pkey irtaki
+3472; 2606 16878 CONSTRAINT public ChildProfile ChildProfile_pkey irtaki
+3502; 2606 18730 CONSTRAINT public GoalTarget GoalTarget_pkey irtaki
+3494; 2606 18722 CONSTRAINT public Goal Goal_pkey irtaki
+3529; 2606 20653 CONSTRAINT public LearnerPreference LearnerPreference_pkey irtaki
+3489; 2606 18712 CONSTRAINT public Learner Learner_pkey irtaki
+3449; 2606 16446 CONSTRAINT public Mushaf Mushaf_pkey irtaki
+3532; 2606 31126 CONSTRAINT public PasswordResetToken PasswordResetToken_pkey irtaki
+3520; 2606 18755 CONSTRAINT public ProgressRecord ProgressRecord_pkey irtaki
+3441; 2606 16425 CONSTRAINT public Qiraa Qiraa_pkey irtaki
+3549; 2606 32952 CONSTRAINT public RecitationSegment RecitationSegment_pkey irtaki
+3543; 2606 32941 CONSTRAINT public Recitation Recitation_pkey irtaki
+3480; 2606 18155 CONSTRAINT public Reciter Reciter_pkey irtaki
+3443; 2606 16432 CONSTRAINT public Riwaya Riwaya_pkey irtaki
+3468; 2606 16870 CONSTRAINT public Session Session_pkey irtaki
+3453; 2606 16453 CONSTRAINT public Surah Surah_pkey irtaki
+3446; 2606 16439 CONSTRAINT public Tariq Tariq_pkey irtaki
+3462; 2606 16854 CONSTRAINT public User User_pkey irtaki
+3536; 2606 31569 CONSTRAINT public Wajh Wajh_pkey irtaki
+3439; 2606 16400 CONSTRAINT public _prisma_migrations _prisma_migrations_pkey irtaki
+3465; 1259 16881 INDEX public Account_provider_providerAccountId_key irtaki
+3466; 1259 16880 INDEX public Account_userId_idx irtaki
+3521; 1259 20632 INDEX public ActivityAyahTrace_activityId_ayahId_key irtaki
+3522; 1259 20634 INDEX public ActivityAyahTrace_activityId_status_idx irtaki
+3523; 1259 20633 INDEX public ActivityAyahTrace_ayahId_status_idx irtaki
+3526; 1259 20635 INDEX public ActivityAyahTrace_recordedAt_idx irtaki
+3513; 1259 18767 INDEX public ActivityResult_activityId_key irtaki
+3504; 1259 18765 INDEX public Activity_goalId_idx irtaki
+3505; 1259 18764 INDEX public Activity_learnerId_idx irtaki
+3506; 1259 42084 INDEX public Activity_learnerId_mushafMode_startedAt_idx irtaki
+3509; 1259 32761 INDEX public Activity_riwayaId_idx irtaki
+3510; 1259 18766 INDEX public Activity_startedAt_idx irtaki
+3511; 1259 32762 INDEX public Activity_tariqId_idx irtaki
+3512; 1259 40317 INDEX public Activity_wajhId_idx irtaki
+3474; 1259 17797 INDEX public Annotation_ayahId_idx irtaki
+3477; 1259 17798 INDEX public Annotation_userId_ayahId_idx irtaki
+3478; 1259 17796 INDEX public Annotation_userId_idx irtaki
+3482; 1259 18165 INDEX public AudioTrack_ayahId_idx irtaki
+3483; 1259 18167 INDEX public AudioTrack_ayahId_reciterId_format_key irtaki
+3486; 1259 18166 INDEX public AudioTrack_reciterId_idx irtaki
+3454; 1259 16467 INDEX public Ayah_juz_idx irtaki
+3455; 1259 16466 INDEX public Ayah_pageNumber_idx irtaki
+3458; 1259 16465 INDEX public Ayah_surahNumber_idx irtaki
+3459; 1259 16468 INDEX public Ayah_surahNumber_number_key irtaki
+3473; 1259 16884 INDEX public ChildProfile_userId_idx irtaki
+3500; 1259 18762 INDEX public GoalTarget_goalId_key irtaki
+3503; 1259 18763 INDEX public GoalTarget_scope_idx irtaki
+3491; 1259 18758 INDEX public Goal_learnerId_idx irtaki
+3492; 1259 18759 INDEX public Goal_parentGoalId_idx irtaki
+3495; 1259 32763 INDEX public Goal_riwayaId_idx irtaki
+3496; 1259 18761 INDEX public Goal_startDate_endDate_idx irtaki
+3497; 1259 18760 INDEX public Goal_status_idx irtaki
+3498; 1259 32764 INDEX public Goal_tariqId_idx irtaki
+3499; 1259 40327 INDEX public Goal_wajhId_idx irtaki
+3527; 1259 20654 INDEX public LearnerPreference_learnerId_key irtaki
+3487; 1259 18756 INDEX public Learner_childProfileId_key irtaki
+3490; 1259 18757 INDEX public Learner_userId_idx irtaki
+3450; 1259 16463 INDEX public Mushaf_riwayaId_idx irtaki
+3530; 1259 31129 INDEX public PasswordResetToken_expiresAt_idx irtaki
+3533; 1259 31127 INDEX public PasswordResetToken_tokenHash_key irtaki
+3534; 1259 31128 INDEX public PasswordResetToken_userId_idx irtaki
+3516; 1259 18770 INDEX public ProgressRecord_activityId_idx irtaki
+3517; 1259 18769 INDEX public ProgressRecord_goalId_recordedAt_idx irtaki
+3518; 1259 18768 INDEX public ProgressRecord_learnerId_recordedAt_idx irtaki
+3546; 1259 32959 INDEX public RecitationSegment_ayahId_idx irtaki
+3547; 1259 32960 INDEX public RecitationSegment_grade_idx irtaki
+3550; 1259 32961 INDEX public RecitationSegment_recitationId_ayahId_repetition_key irtaki
+3551; 1259 32958 INDEX public RecitationSegment_tid_key irtaki
+3539; 1259 32955 INDEX public Recitation_activityId_idx irtaki
+3540; 1259 32953 INDEX public Recitation_clientSessionId_key irtaki
+3541; 1259 32954 INDEX public Recitation_learnerId_startedAt_idx irtaki
+3544; 1259 32956 INDEX public Recitation_riwayaId_tariqId_wajhId_idx irtaki
+3545; 1259 32957 INDEX public Recitation_status_idx irtaki
+3481; 1259 18164 INDEX public Reciter_riwayaId_idx irtaki
+3444; 1259 16461 INDEX public Riwaya_qiraaId_idx irtaki
+3469; 1259 16882 INDEX public Session_token_key irtaki
+3470; 1259 16883 INDEX public Session_userId_idx irtaki
+3451; 1259 16464 INDEX public Surah_number_key irtaki
+3447; 1259 16462 INDEX public Tariq_riwayaId_idx irtaki
+3460; 1259 16879 INDEX public User_email_key irtaki
+3537; 1259 31570 INDEX public Wajh_tariqId_idx irtaki
+3538; 1259 31571 INDEX public Wajh_tariqId_name_key irtaki
+3556; 2606 16885 FK CONSTRAINT public Account Account_userId_fkey irtaki
+3581; 2606 20636 FK CONSTRAINT public ActivityAyahTrace ActivityAyahTrace_activityId_fkey irtaki
+3582; 2606 20641 FK CONSTRAINT public ActivityAyahTrace ActivityAyahTrace_ayahId_fkey irtaki
+3577; 2606 18806 FK CONSTRAINT public ActivityResult ActivityResult_activityId_fkey irtaki
+3572; 2606 18801 FK CONSTRAINT public Activity Activity_goalId_fkey irtaki
+3573; 2606 18796 FK CONSTRAINT public Activity Activity_learnerId_fkey irtaki
+3574; 2606 32765 FK CONSTRAINT public Activity Activity_riwayaId_fkey irtaki
+3575; 2606 32770 FK CONSTRAINT public Activity Activity_tariqId_fkey irtaki
+3576; 2606 40318 FK CONSTRAINT public Activity Activity_wajhId_fkey irtaki
+3559; 2606 17804 FK CONSTRAINT public Annotation Annotation_ayahId_fkey irtaki
+3560; 2606 17799 FK CONSTRAINT public Annotation Annotation_userId_fkey irtaki
+3562; 2606 18173 FK CONSTRAINT public AudioTrack AudioTrack_ayahId_fkey irtaki
+3563; 2606 18178 FK CONSTRAINT public AudioTrack AudioTrack_reciterId_fkey irtaki
+3555; 2606 16484 FK CONSTRAINT public Ayah Ayah_surahNumber_fkey irtaki
+3558; 2606 16895 FK CONSTRAINT public ChildProfile ChildProfile_userId_fkey irtaki
+3571; 2606 18791 FK CONSTRAINT public GoalTarget GoalTarget_goalId_fkey irtaki
+3566; 2606 18781 FK CONSTRAINT public Goal Goal_learnerId_fkey irtaki
+3567; 2606 18786 FK CONSTRAINT public Goal Goal_parentGoalId_fkey irtaki
+3568; 2606 32775 FK CONSTRAINT public Goal Goal_riwayaId_fkey irtaki
+3569; 2606 32780 FK CONSTRAINT public Goal Goal_tariqId_fkey irtaki
+3570; 2606 40328 FK CONSTRAINT public Goal Goal_wajhId_fkey irtaki
+3583; 2606 20655 FK CONSTRAINT public LearnerPreference LearnerPreference_learnerId_fkey irtaki
+3564; 2606 18776 FK CONSTRAINT public Learner Learner_childProfileId_fkey irtaki
+3565; 2606 18771 FK CONSTRAINT public Learner Learner_userId_fkey irtaki
+3554; 2606 16479 FK CONSTRAINT public Mushaf Mushaf_riwayaId_fkey irtaki
+3584; 2606 31130 FK CONSTRAINT public PasswordResetToken PasswordResetToken_userId_fkey irtaki
+3578; 2606 18821 FK CONSTRAINT public ProgressRecord ProgressRecord_activityId_fkey irtaki
+3579; 2606 18816 FK CONSTRAINT public ProgressRecord ProgressRecord_goalId_fkey irtaki
+3580; 2606 18811 FK CONSTRAINT public ProgressRecord ProgressRecord_learnerId_fkey irtaki
+3591; 2606 32992 FK CONSTRAINT public RecitationSegment RecitationSegment_ayahId_fkey irtaki
+3592; 2606 32987 FK CONSTRAINT public RecitationSegment RecitationSegment_recitationId_fkey irtaki
+3586; 2606 32967 FK CONSTRAINT public Recitation Recitation_activityId_fkey irtaki
+3587; 2606 32962 FK CONSTRAINT public Recitation Recitation_learnerId_fkey irtaki
+3588; 2606 32972 FK CONSTRAINT public Recitation Recitation_riwayaId_fkey irtaki
+3589; 2606 32977 FK CONSTRAINT public Recitation Recitation_tariqId_fkey irtaki
+3590; 2606 32982 FK CONSTRAINT public Recitation Recitation_wajhId_fkey irtaki
+3561; 2606 18168 FK CONSTRAINT public Reciter Reciter_riwayaId_fkey irtaki
+3552; 2606 16469 FK CONSTRAINT public Riwaya Riwaya_qiraaId_fkey irtaki
+3557; 2606 16890 FK CONSTRAINT public Session Session_userId_fkey irtaki
+3553; 2606 16474 FK CONSTRAINT public Tariq Tariq_riwayaId_fkey irtaki
+3585; 2606 31572 FK CONSTRAINT public Wajh Wajh_tariqId_fkey irtaki

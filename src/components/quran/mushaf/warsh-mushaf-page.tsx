@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
 type WarshLine = {
   lineNumber: number;
   type: "surah-title" | "ayah";
@@ -15,14 +14,19 @@ type WarshPageState =
 
 type WarshMushafPageProps = {
   pageNumber: number;
+  mushafId: number;
+  riwayaId: number;
 };
 
 export function WarshMushafPage({
   pageNumber,
+  mushafId,
+  riwayaId,
 }: WarshMushafPageProps) {
   const [pageState, setPageState] = useState<WarshPageState>({
     status: "loading",
   });
+
 
   useEffect(() => {
     let cancelled = false;
@@ -97,11 +101,20 @@ export function WarshMushafPage({
   }, [pageNumber]);
 
   return (
-    <article
+    <div
+      className="mx-auto w-full max-w-3xl pb-24"
+      dir="rtl"
+    >
+
+
+
+
+      <article
       className="mx-auto max-w-3xl rounded-xl border border-[var(--border)] bg-[var(--background)] p-2 sm:p-8"
       dir="rtl"
       data-mushaf-page={pageNumber}
-      data-mushaf-riwaya="2"
+      data-mushaf-id={mushafId}
+      data-mushaf-riwaya={riwayaId}
     >
       {pageState.status === "loading" && (
         <p role="status" className="p-8 text-center text-sm">
@@ -161,6 +174,7 @@ export function WarshMushafPage({
           })}
         </div>
       )}
-    </article>
+      </article>
+    </div>
   );
 }

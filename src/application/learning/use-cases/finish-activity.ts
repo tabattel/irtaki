@@ -7,6 +7,7 @@ export type FinishActivityInput = {
   learnerId: string;
   activityId: string;
   status: FinalActivityStatus;
+  adaa?: "tarteel1" | "tarteel2" | "silence";
 };
 
 export type FinishActivityDependencies = {
@@ -21,11 +22,17 @@ export type FinishActivityDependencies = {
       id: string;
       startedAt: Date;
       endedAt: Date | null;
+      action: string;
     } | null>;
     update(
       id: string,
       learnerId: string,
-      input: { endedAt: Date; durationSec: number },
+      input: {
+        endedAt: Date;
+        durationSec: number;
+        adaa?: "tarteel1" | "tarteel2" | "silence";
+        nachat?: string;
+      },
     ): Promise<unknown>;
   };
   activityAyahTraceRepository: {
@@ -75,6 +82,8 @@ export async function finishActivity(
   await dependencies.activityRepository.update(activity.id, input.learnerId, {
     endedAt,
     durationSec,
+    nachat: activity.action,
+    ...(input.adaa !== undefined ? { adaa: input.adaa } : {}),
   });
 
   const updatedTraceCount =

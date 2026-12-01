@@ -251,6 +251,12 @@ export class ActivityAyahTraceRepository {
             endedAt: true,
             riwayaId: true,
             tariqId: true,
+            wajhId: true,
+            adaa: true,
+            nachat: true,
+            durationSec: true,
+            mushafMode: true,
+            tikrar: true,
             result: {
               select: {
                 createdAt: true,
@@ -263,6 +269,11 @@ export class ActivityAyahTraceRepository {
               },
             },
             tariq: {
+              select: {
+                name: true,
+              },
+            },
+            wajh: {
               select: {
                 name: true,
               },
@@ -299,6 +310,13 @@ export class ActivityAyahTraceRepository {
       riwayaShortName: trace.activity.riwaya?.shortName ?? null,
       riwayaFullName: trace.activity.riwaya?.fullName ?? null,
       tariqName: trace.activity.tariq?.name ?? null,
+      wajhId: trace.activity.wajhId,
+      wajhName: trace.activity.wajh?.name ?? null,
+      adaa: trace.activity.adaa ?? null,
+      nachat: trace.activity.nachat ?? null,
+      durationSec: trace.activity.durationSec ?? null,
+      mushafMode: trace.activity.mushafMode ?? null,
+      tikrar: trace.activity.tikrar ?? null,
 }));
   }
 }

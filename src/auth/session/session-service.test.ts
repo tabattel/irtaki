@@ -8,6 +8,7 @@ describe("SessionService", () => {
       create: vi.fn(),
       findByTokenHash: vi.fn(),
       deleteById: vi.fn(),
+      deleteAllByUserId: vi.fn(),
       deleteExpired: vi.fn(),
     };
   }
@@ -129,4 +130,26 @@ describe("SessionService", () => {
 
     expect(repository.deleteById).not.toHaveBeenCalled();
   });
+
+  it("revokes every session belonging to a user", async () => {
+    const repository = createRepositoryMock();
+    const service = new SessionService(repository);
+
+    await service.revokeAllSessionsForUser("user-1");
+
+    expect(repository.deleteAllByUserId).toHaveBeenCalledOnce();
+    expect(repository.deleteAllByUserId).toHaveBeenCalledWith("user-1");
+  });
+
+  it("rejects an empty user id when revoking all sessions", async () => {
+    const repository = createRepositoryMock();
+    const service = new SessionService(repository);
+
+    await expect(service.revokeAllSessionsForUser(" ")).rejects.toThrow(
+      "User id is required",
+    );
+
+    expect(repository.deleteAllByUserId).not.toHaveBeenCalled();
+  });
+
 });

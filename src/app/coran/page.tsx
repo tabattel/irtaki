@@ -140,7 +140,29 @@ export default function QuranPage() {
             </span>
           </div>
         </Link>
-      </section>
+      
+        <Link
+          href="/coran/2"
+          className="group block rounded-2xl border-2 border-emerald-600 bg-emerald-50 p-5 shadow-sm transition hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 sm:p-7 mt-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold text-emerald-800">
+                المصحف المتاح حاليا
+              </p>
+              <h2 className="mt-2 text-2xl font-bold text-gray-900">
+                مصحف ورش عن نافع
+              </h2>
+              <p dir="ltr" className="mt-2 text-sm text-gray-700">
+                Mushaf Warsh an Nafi · Riwaya 2
+              </p>
+            </div>
+            <span className="rounded-xl bg-emerald-700 px-5 py-3 font-semibold text-white transition group-hover:bg-emerald-800">
+              فتح المصحف ←
+            </span>
+          </div>
+        </Link>
+</section>
 
       <section aria-labelledby="qiraat-list-title">
         <div className="mb-5">

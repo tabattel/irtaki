@@ -244,6 +244,7 @@ export type WajhWhereInput = {
   activities?: Prisma.ActivityListRelationFilter
   recitations?: Prisma.RecitationListRelationFilter
   goals?: Prisma.GoalListRelationFilter
+  hadefs?: Prisma.HadefListRelationFilter
 }
 
 export type WajhOrderByWithRelationInput = {
@@ -258,6 +259,7 @@ export type WajhOrderByWithRelationInput = {
   activities?: Prisma.ActivityOrderByRelationAggregateInput
   recitations?: Prisma.RecitationOrderByRelationAggregateInput
   goals?: Prisma.GoalOrderByRelationAggregateInput
+  hadefs?: Prisma.HadefOrderByRelationAggregateInput
 }
 
 export type WajhWhereUniqueInput = Prisma.AtLeast<{
@@ -276,6 +278,7 @@ export type WajhWhereUniqueInput = Prisma.AtLeast<{
   activities?: Prisma.ActivityListRelationFilter
   recitations?: Prisma.RecitationListRelationFilter
   goals?: Prisma.GoalListRelationFilter
+  hadefs?: Prisma.HadefListRelationFilter
 }, "id" | "tariqId_name">
 
 export type WajhOrderByWithAggregationInput = {
@@ -316,6 +319,7 @@ export type WajhCreateInput = {
   activities?: Prisma.ActivityCreateNestedManyWithoutWajhInput
   recitations?: Prisma.RecitationCreateNestedManyWithoutWajhInput
   goals?: Prisma.GoalCreateNestedManyWithoutWajhInput
+  hadefs?: Prisma.HadefCreateNestedManyWithoutWajhInput
 }
 
 export type WajhUncheckedCreateInput = {
@@ -329,6 +333,7 @@ export type WajhUncheckedCreateInput = {
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutWajhInput
   recitations?: Prisma.RecitationUncheckedCreateNestedManyWithoutWajhInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutWajhInput
+  hadefs?: Prisma.HadefUncheckedCreateNestedManyWithoutWajhInput
 }
 
 export type WajhUpdateInput = {
@@ -341,6 +346,7 @@ export type WajhUpdateInput = {
   activities?: Prisma.ActivityUpdateManyWithoutWajhNestedInput
   recitations?: Prisma.RecitationUpdateManyWithoutWajhNestedInput
   goals?: Prisma.GoalUpdateManyWithoutWajhNestedInput
+  hadefs?: Prisma.HadefUpdateManyWithoutWajhNestedInput
 }
 
 export type WajhUncheckedUpdateInput = {
@@ -354,6 +360,7 @@ export type WajhUncheckedUpdateInput = {
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutWajhNestedInput
   recitations?: Prisma.RecitationUncheckedUpdateManyWithoutWajhNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutWajhNestedInput
+  hadefs?: Prisma.HadefUncheckedUpdateManyWithoutWajhNestedInput
 }
 
 export type WajhCreateManyInput = {
@@ -544,6 +551,22 @@ export type WajhUpdateOneWithoutRecitationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WajhUpdateToOneWithWhereWithoutRecitationsInput, Prisma.WajhUpdateWithoutRecitationsInput>, Prisma.WajhUncheckedUpdateWithoutRecitationsInput>
 }
 
+export type WajhCreateNestedOneWithoutHadefsInput = {
+  create?: Prisma.XOR<Prisma.WajhCreateWithoutHadefsInput, Prisma.WajhUncheckedCreateWithoutHadefsInput>
+  connectOrCreate?: Prisma.WajhCreateOrConnectWithoutHadefsInput
+  connect?: Prisma.WajhWhereUniqueInput
+}
+
+export type WajhUpdateOneWithoutHadefsNestedInput = {
+  create?: Prisma.XOR<Prisma.WajhCreateWithoutHadefsInput, Prisma.WajhUncheckedCreateWithoutHadefsInput>
+  connectOrCreate?: Prisma.WajhCreateOrConnectWithoutHadefsInput
+  upsert?: Prisma.WajhUpsertWithoutHadefsInput
+  disconnect?: Prisma.WajhWhereInput | boolean
+  delete?: Prisma.WajhWhereInput | boolean
+  connect?: Prisma.WajhWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.WajhUpdateToOneWithWhereWithoutHadefsInput, Prisma.WajhUpdateWithoutHadefsInput>, Prisma.WajhUncheckedUpdateWithoutHadefsInput>
+}
+
 export type WajhCreateWithoutTariqInput = {
   name: string
   position?: number
@@ -553,6 +576,7 @@ export type WajhCreateWithoutTariqInput = {
   activities?: Prisma.ActivityCreateNestedManyWithoutWajhInput
   recitations?: Prisma.RecitationCreateNestedManyWithoutWajhInput
   goals?: Prisma.GoalCreateNestedManyWithoutWajhInput
+  hadefs?: Prisma.HadefCreateNestedManyWithoutWajhInput
 }
 
 export type WajhUncheckedCreateWithoutTariqInput = {
@@ -565,6 +589,7 @@ export type WajhUncheckedCreateWithoutTariqInput = {
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutWajhInput
   recitations?: Prisma.RecitationUncheckedCreateNestedManyWithoutWajhInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutWajhInput
+  hadefs?: Prisma.HadefUncheckedCreateNestedManyWithoutWajhInput
 }
 
 export type WajhCreateOrConnectWithoutTariqInput = {
@@ -615,6 +640,7 @@ export type WajhCreateWithoutGoalsInput = {
   tariq: Prisma.TariqCreateNestedOneWithoutWujuhInput
   activities?: Prisma.ActivityCreateNestedManyWithoutWajhInput
   recitations?: Prisma.RecitationCreateNestedManyWithoutWajhInput
+  hadefs?: Prisma.HadefCreateNestedManyWithoutWajhInput
 }
 
 export type WajhUncheckedCreateWithoutGoalsInput = {
@@ -627,6 +653,7 @@ export type WajhUncheckedCreateWithoutGoalsInput = {
   createdAt?: Date | string
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutWajhInput
   recitations?: Prisma.RecitationUncheckedCreateNestedManyWithoutWajhInput
+  hadefs?: Prisma.HadefUncheckedCreateNestedManyWithoutWajhInput
 }
 
 export type WajhCreateOrConnectWithoutGoalsInput = {
@@ -654,6 +681,7 @@ export type WajhUpdateWithoutGoalsInput = {
   tariq?: Prisma.TariqUpdateOneRequiredWithoutWujuhNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutWajhNestedInput
   recitations?: Prisma.RecitationUpdateManyWithoutWajhNestedInput
+  hadefs?: Prisma.HadefUpdateManyWithoutWajhNestedInput
 }
 
 export type WajhUncheckedUpdateWithoutGoalsInput = {
@@ -666,6 +694,7 @@ export type WajhUncheckedUpdateWithoutGoalsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutWajhNestedInput
   recitations?: Prisma.RecitationUncheckedUpdateManyWithoutWajhNestedInput
+  hadefs?: Prisma.HadefUncheckedUpdateManyWithoutWajhNestedInput
 }
 
 export type WajhCreateWithoutActivitiesInput = {
@@ -677,6 +706,7 @@ export type WajhCreateWithoutActivitiesInput = {
   tariq: Prisma.TariqCreateNestedOneWithoutWujuhInput
   recitations?: Prisma.RecitationCreateNestedManyWithoutWajhInput
   goals?: Prisma.GoalCreateNestedManyWithoutWajhInput
+  hadefs?: Prisma.HadefCreateNestedManyWithoutWajhInput
 }
 
 export type WajhUncheckedCreateWithoutActivitiesInput = {
@@ -689,6 +719,7 @@ export type WajhUncheckedCreateWithoutActivitiesInput = {
   createdAt?: Date | string
   recitations?: Prisma.RecitationUncheckedCreateNestedManyWithoutWajhInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutWajhInput
+  hadefs?: Prisma.HadefUncheckedCreateNestedManyWithoutWajhInput
 }
 
 export type WajhCreateOrConnectWithoutActivitiesInput = {
@@ -716,6 +747,7 @@ export type WajhUpdateWithoutActivitiesInput = {
   tariq?: Prisma.TariqUpdateOneRequiredWithoutWujuhNestedInput
   recitations?: Prisma.RecitationUpdateManyWithoutWajhNestedInput
   goals?: Prisma.GoalUpdateManyWithoutWajhNestedInput
+  hadefs?: Prisma.HadefUpdateManyWithoutWajhNestedInput
 }
 
 export type WajhUncheckedUpdateWithoutActivitiesInput = {
@@ -728,6 +760,7 @@ export type WajhUncheckedUpdateWithoutActivitiesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recitations?: Prisma.RecitationUncheckedUpdateManyWithoutWajhNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutWajhNestedInput
+  hadefs?: Prisma.HadefUncheckedUpdateManyWithoutWajhNestedInput
 }
 
 export type WajhCreateWithoutRecitationsInput = {
@@ -739,6 +772,7 @@ export type WajhCreateWithoutRecitationsInput = {
   tariq: Prisma.TariqCreateNestedOneWithoutWujuhInput
   activities?: Prisma.ActivityCreateNestedManyWithoutWajhInput
   goals?: Prisma.GoalCreateNestedManyWithoutWajhInput
+  hadefs?: Prisma.HadefCreateNestedManyWithoutWajhInput
 }
 
 export type WajhUncheckedCreateWithoutRecitationsInput = {
@@ -751,6 +785,7 @@ export type WajhUncheckedCreateWithoutRecitationsInput = {
   createdAt?: Date | string
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutWajhInput
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutWajhInput
+  hadefs?: Prisma.HadefUncheckedCreateNestedManyWithoutWajhInput
 }
 
 export type WajhCreateOrConnectWithoutRecitationsInput = {
@@ -778,6 +813,7 @@ export type WajhUpdateWithoutRecitationsInput = {
   tariq?: Prisma.TariqUpdateOneRequiredWithoutWujuhNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutWajhNestedInput
   goals?: Prisma.GoalUpdateManyWithoutWajhNestedInput
+  hadefs?: Prisma.HadefUpdateManyWithoutWajhNestedInput
 }
 
 export type WajhUncheckedUpdateWithoutRecitationsInput = {
@@ -789,6 +825,73 @@ export type WajhUncheckedUpdateWithoutRecitationsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutWajhNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutWajhNestedInput
+  hadefs?: Prisma.HadefUncheckedUpdateManyWithoutWajhNestedInput
+}
+
+export type WajhCreateWithoutHadefsInput = {
+  name: string
+  position?: number
+  isDefault?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  tariq: Prisma.TariqCreateNestedOneWithoutWujuhInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutWajhInput
+  recitations?: Prisma.RecitationCreateNestedManyWithoutWajhInput
+  goals?: Prisma.GoalCreateNestedManyWithoutWajhInput
+}
+
+export type WajhUncheckedCreateWithoutHadefsInput = {
+  id?: number
+  tariqId: number
+  name: string
+  position?: number
+  isDefault?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutWajhInput
+  recitations?: Prisma.RecitationUncheckedCreateNestedManyWithoutWajhInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutWajhInput
+}
+
+export type WajhCreateOrConnectWithoutHadefsInput = {
+  where: Prisma.WajhWhereUniqueInput
+  create: Prisma.XOR<Prisma.WajhCreateWithoutHadefsInput, Prisma.WajhUncheckedCreateWithoutHadefsInput>
+}
+
+export type WajhUpsertWithoutHadefsInput = {
+  update: Prisma.XOR<Prisma.WajhUpdateWithoutHadefsInput, Prisma.WajhUncheckedUpdateWithoutHadefsInput>
+  create: Prisma.XOR<Prisma.WajhCreateWithoutHadefsInput, Prisma.WajhUncheckedCreateWithoutHadefsInput>
+  where?: Prisma.WajhWhereInput
+}
+
+export type WajhUpdateToOneWithWhereWithoutHadefsInput = {
+  where?: Prisma.WajhWhereInput
+  data: Prisma.XOR<Prisma.WajhUpdateWithoutHadefsInput, Prisma.WajhUncheckedUpdateWithoutHadefsInput>
+}
+
+export type WajhUpdateWithoutHadefsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tariq?: Prisma.TariqUpdateOneRequiredWithoutWujuhNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutWajhNestedInput
+  recitations?: Prisma.RecitationUpdateManyWithoutWajhNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutWajhNestedInput
+}
+
+export type WajhUncheckedUpdateWithoutHadefsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tariqId?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutWajhNestedInput
+  recitations?: Prisma.RecitationUncheckedUpdateManyWithoutWajhNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutWajhNestedInput
 }
 
@@ -810,6 +913,7 @@ export type WajhUpdateWithoutTariqInput = {
   activities?: Prisma.ActivityUpdateManyWithoutWajhNestedInput
   recitations?: Prisma.RecitationUpdateManyWithoutWajhNestedInput
   goals?: Prisma.GoalUpdateManyWithoutWajhNestedInput
+  hadefs?: Prisma.HadefUpdateManyWithoutWajhNestedInput
 }
 
 export type WajhUncheckedUpdateWithoutTariqInput = {
@@ -822,6 +926,7 @@ export type WajhUncheckedUpdateWithoutTariqInput = {
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutWajhNestedInput
   recitations?: Prisma.RecitationUncheckedUpdateManyWithoutWajhNestedInput
   goals?: Prisma.GoalUncheckedUpdateManyWithoutWajhNestedInput
+  hadefs?: Prisma.HadefUncheckedUpdateManyWithoutWajhNestedInput
 }
 
 export type WajhUncheckedUpdateManyWithoutTariqInput = {
@@ -842,12 +947,14 @@ export type WajhCountOutputType = {
   activities: number
   recitations: number
   goals: number
+  hadefs: number
 }
 
 export type WajhCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activities?: boolean | WajhCountOutputTypeCountActivitiesArgs
   recitations?: boolean | WajhCountOutputTypeCountRecitationsArgs
   goals?: boolean | WajhCountOutputTypeCountGoalsArgs
+  hadefs?: boolean | WajhCountOutputTypeCountHadefsArgs
 }
 
 /**
@@ -881,6 +988,13 @@ export type WajhCountOutputTypeCountGoalsArgs<ExtArgs extends runtime.Types.Exte
   where?: Prisma.GoalWhereInput
 }
 
+/**
+ * WajhCountOutputType without action
+ */
+export type WajhCountOutputTypeCountHadefsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HadefWhereInput
+}
+
 
 export type WajhSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -894,6 +1008,7 @@ export type WajhSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   activities?: boolean | Prisma.Wajh$activitiesArgs<ExtArgs>
   recitations?: boolean | Prisma.Wajh$recitationsArgs<ExtArgs>
   goals?: boolean | Prisma.Wajh$goalsArgs<ExtArgs>
+  hadefs?: boolean | Prisma.Wajh$hadefsArgs<ExtArgs>
   _count?: boolean | Prisma.WajhCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["wajh"]>
 
@@ -935,6 +1050,7 @@ export type WajhInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   activities?: boolean | Prisma.Wajh$activitiesArgs<ExtArgs>
   recitations?: boolean | Prisma.Wajh$recitationsArgs<ExtArgs>
   goals?: boolean | Prisma.Wajh$goalsArgs<ExtArgs>
+  hadefs?: boolean | Prisma.Wajh$hadefsArgs<ExtArgs>
   _count?: boolean | Prisma.WajhCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WajhIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -951,6 +1067,7 @@ export type $WajhPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     activities: Prisma.$ActivityPayload<ExtArgs>[]
     recitations: Prisma.$RecitationPayload<ExtArgs>[]
     goals: Prisma.$GoalPayload<ExtArgs>[]
+    hadefs: Prisma.$HadefPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1358,6 +1475,7 @@ export interface Prisma__WajhClient<T, Null = never, ExtArgs extends runtime.Typ
   activities<T extends Prisma.Wajh$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wajh$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recitations<T extends Prisma.Wajh$recitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wajh$recitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   goals<T extends Prisma.Wajh$goalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wajh$goalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  hadefs<T extends Prisma.Wajh$hadefsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Wajh$hadefsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HadefPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1864,6 +1982,30 @@ export type Wajh$goalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
   take?: number
   skip?: number
   distinct?: Prisma.GoalScalarFieldEnum | Prisma.GoalScalarFieldEnum[]
+}
+
+/**
+ * Wajh.hadefs
+ */
+export type Wajh$hadefsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Hadef
+   */
+  select?: Prisma.HadefSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Hadef
+   */
+  omit?: Prisma.HadefOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HadefInclude<ExtArgs> | null
+  where?: Prisma.HadefWhereInput
+  orderBy?: Prisma.HadefOrderByWithRelationInput | Prisma.HadefOrderByWithRelationInput[]
+  cursor?: Prisma.HadefWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HadefScalarFieldEnum | Prisma.HadefScalarFieldEnum[]
 }
 
 /**

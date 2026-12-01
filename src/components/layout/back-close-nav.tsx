@@ -5,9 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const NAV_ITEMS = [
-  { href: "/objectifs", label: "الأهداف", icon: "🎯" },
+  { href: "/hadefs", label: "أهدافي", icon: "🎯" },
   { href: "/statistiques", label: "الإحصائيات", icon: "📊" },
-  { href: "/historique", label: "السجل", icon: "📅" },
   { href: "/suivis", label: "إنجازاتي", icon: "📋" },
 ] as const;
 

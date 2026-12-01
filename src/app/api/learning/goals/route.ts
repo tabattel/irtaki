@@ -6,7 +6,7 @@ type GoalInput = Parameters<Engine["createGoal"]>[1];
 
 const ALLOWED_ACTIONS = [
   "read", "listen", "recite", "memorize", "revise",
-  "tajwid", "tadabbur", "talkin", "tathbit",
+  "tadabbur", "talkin", "tathbit",
   "qiraa", "khatma", "tahajjud",
   "tarteel1", "tarteel2",
 ] as const;
@@ -203,6 +203,10 @@ export async function POST(request: Request) {
 
   if (body.riwayaId != null && riwayaId === undefined) {
     return Response.json({ error: "INVALID_RIWAYA_ID" }, { status: 400 });
+  }
+
+  if (riwayaId === undefined) {
+    return Response.json({ error: "RIWAYA_REQUIRED" }, { status: 400 });
   }
   if (body.tariqId != null && tariqId === undefined) {
     return Response.json({ error: "INVALID_TARIQ_ID" }, { status: 400 });

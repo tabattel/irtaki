@@ -66,4 +66,12 @@ export class SessionService {
 
     await this.sessionRepository.deleteById(session.id);
   }
+
+  async revokeAllSessionsForUser(userId: string): Promise<void> {
+    if (!userId.trim()) {
+      throw new Error("User id is required");
+    }
+
+    await this.sessionRepository.deleteAllByUserId(userId);
+  }
 }

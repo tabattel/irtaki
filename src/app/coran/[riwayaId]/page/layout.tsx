@@ -6,7 +6,11 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 
 import { MushafPage } from "@/components/quran/mushaf/mushaf-page";
-import { WarshMushafPage } from "@/components/quran/mushaf/warsh-mushaf-page";
+
+const MUSHAF_BY_RIWAYA: Readonly<Record<number, number>> = {
+  2: 4,
+  10: 2,
+};
 
 export default function MushafPersistentLayout({
   children,
@@ -34,7 +38,7 @@ export default function MushafPersistentLayout({
         <p className="mb-4 text-[var(--muted)]">
           رقم الصفحة يجب أن يكون بين 1 و605.
         </p>
-        <Link href="/coran/10/page/1" className="underline">
+        <Link href={`/coran/${riwayaId === 2 ? 2 : 10}/page/1`} className="underline">
           العودة إلى الصفحة الأولى
         </Link>
         {children}
@@ -42,34 +46,9 @@ export default function MushafPersistentLayout({
     );
   }
 
-  if (riwayaId === 2) {
-    if (pageNumber > 604) {
-      return (
-        <div
-          className="mx-auto max-w-3xl rounded-xl border border-[var(--border)] p-8 text-center"
-          dir="rtl"
-        >
-          <h1 className="mb-3 text-xl font-bold">رقم الصفحة غير صالح</h1>
-          <p className="mb-4 text-[var(--muted)]">
-            رقم الصفحة يجب أن يكون بين 1 و604.
-          </p>
-          <Link href="/coran/2/page/1" className="underline">
-            العودة إلى الصفحة الأولى
-          </Link>
-          {children}
-        </div>
-      );
-    }
+  const mushafId = MUSHAF_BY_RIWAYA[riwayaId];
 
-    return (
-      <div className="space-y-6">
-        <WarshMushafPage pageNumber={pageNumber} />
-        {children}
-      </div>
-    );
-  }
-
-  if (riwayaId !== 10) {
+  if (!mushafId) {
     return (
       <div
         className="mx-auto max-w-3xl rounded-xl border border-[var(--border)] p-8 text-center"
@@ -87,7 +66,7 @@ export default function MushafPersistentLayout({
   return (
     <div className="space-y-6">
       <MushafPage
-        mushafId={2}
+        mushafId={mushafId}
         riwayaId={riwayaId}
         pageNumber={pageNumber}
         selectedAyahId={

@@ -6,6 +6,7 @@ const startedAt = new Date("2026-09-23T10:00:00.000Z");
 const baseInput: StartActivityInput = {
   learnerId: "learner-1",
   goalId: "goal-1",
+  riwayaId: 10,
   action: "memorize",
   startedAt,
 };
@@ -24,6 +25,7 @@ function createGoal() {
     endDate: null,
     status: "active" as const,
     action: "memorize" as const,
+    riwayaId: 10,
   };
 }
 
@@ -78,6 +80,7 @@ describe("startActivity", () => {
     const input = {
       ...baseInput,
       goalId: undefined,
+      riwayaId: 10,
     };
 
     await startActivity("user-1", input, dependencies);
@@ -85,6 +88,45 @@ describe("startActivity", () => {
     expect(dependencies.goalRepository.findById).not.toHaveBeenCalled();
 
     expect(dependencies.activityRepository.create).toHaveBeenCalledWith(input);
+  });
+
+  it("hérite la Riwaya de l'objectif si elle n'est pas fournie", async () => {
+    const dependencies = createDependencies();
+    const input = { ...baseInput, riwayaId: undefined };
+
+    await startActivity("user-1", input, dependencies);
+
+    expect(dependencies.activityRepository.create).toHaveBeenCalledWith({
+      ...input,
+      riwayaId: 10,
+    });
+  });
+
+  it("refuse une Riwaya différente de celle de l'objectif", async () => {
+    const dependencies = createDependencies();
+
+    await expect(
+      startActivity(
+        "user-1",
+        { ...baseInput, riwayaId: 2 },
+        dependencies,
+      ),
+    ).rejects.toThrow("Activity riwayaId does not match goal riwayaId");
+
+    expect(dependencies.activityRepository.create).not.toHaveBeenCalled();
+  });
+
+  it("refuse une activité indépendante sans Riwaya", async () => {
+    const dependencies = createDependencies();
+    const input = { ...baseInput, goalId: undefined, riwayaId: undefined };
+
+    await expect(
+      startActivity("user-1", input, dependencies),
+    ).rejects.toThrow(
+      "Activity riwayaId is required and must be a positive integer",
+    );
+
+    expect(dependencies.activityRepository.create).not.toHaveBeenCalled();
   });
 
   it("refuse un learner inexistant", async () => {

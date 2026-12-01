@@ -6,7 +6,7 @@ import {
   listTarteelRecordingsLocally,
   updateTarteelRecordingRangeLocally,
   type StoredRecording,
-} from "./mushaf-tilawa-recorder";
+} from "./mushaf-tarteel-storage";
 
 type Props = {
   mode: "tarteel1" | "tarteel2" | "tartil";

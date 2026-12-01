@@ -15,13 +15,17 @@ type Props = {
 type TrackingRecord = {
   id: string;
   startedAt: string;
+  durationSec: number | null;
   rangeStartSurah: number | null;
   rangeStartAyah: number | null;
   rangeEndSurah: number | null;
   rangeEndAyah: number | null;
   riwayaId: number | null;
   tariqId: number | null;
+  wajhId: number | null;
+  action: string;
   nachat: string | null;
+  adaa: string | null;
   tikrar: number | null;
 };
 
@@ -30,11 +34,72 @@ type TariqOption = {
   name: string;
 };
 
-const NACHAT_LABELS: Record<string, string> = {
-  tarteel1: "ترتيل ١",
-  tarteel2: "ترتيل ٢",
+const ADAA_LABELS: Record<string, string> = {
+  tarteel1: "ترتيل سريع",
+  tarteel2: "ترتيل محكم",
+  silence: "صامت",
   silent: "صامت",
 };
+
+const ACTIVITY_LABELS: Record<string, string> = {
+  read: "قراءة",
+  qiraa: "القراءة",
+  listen: "استماع",
+  recite: "تلاوة",
+  talkin: "تلقين",
+  memorize: "حفظ",
+  tathbit: "تثبيت",
+  revise: "مراجعة",
+  tadabbur: "تدبر",
+  khatma: "ختمة",
+  tahajjud: "تهجد",
+};
+
+const LEGACY_ADAA_VALUES_IN_NACHAT = new Set([
+  "tarteel1",
+  "tarteel2",
+  "silent",
+  "silence",
+]);
+
+function getActivityLabel(
+  nachat: string | null,
+  action: string,
+): string {
+  const activity =
+    nachat && !LEGACY_ADAA_VALUES_IN_NACHAT.has(nachat)
+      ? nachat
+      : action;
+
+  return activity
+    ? ACTIVITY_LABELS[activity] ?? activity
+    : "—";
+}
+
+function formatSurahReference(
+  surahNumber: number | string | null,
+  ayahNumber: number | string | null,
+  surahNames: Record<number, string>,
+): string {
+  const parsedSurahNumber = Number(surahNumber);
+  const parsedAyahNumber = Number(ayahNumber);
+
+  if (
+    !Number.isInteger(parsedSurahNumber) ||
+    parsedSurahNumber < 1 ||
+    parsedSurahNumber > 114 ||
+    !Number.isInteger(parsedAyahNumber) ||
+    parsedAyahNumber < 1
+  ) {
+    return "—";
+  }
+
+  const surahName = surahNames[parsedSurahNumber];
+
+  if (!surahName) return "—";
+
+  return `${surahName} : ${parsedAyahNumber}`;
+}
 
 function formatDate(value: string): string {
   const date = new Date(value);
@@ -43,7 +108,28 @@ function formatDate(value: string): string {
   return new Intl.DateTimeFormat("ar-DZ", {
     dateStyle: "short",
     timeStyle: "short",
+    hourCycle: "h23",
   }).format(date);
+}
+
+function formatDuration(seconds: number | null): string {
+  if (
+    typeof seconds !== "number" ||
+    !Number.isSafeInteger(seconds) ||
+    seconds < 0
+  ) {
+    return "—";
+  }
+
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainingSeconds = seconds % 60;
+
+  return [
+    String(hours).padStart(2, "0"),
+    String(minutes).padStart(2, "0"),
+    String(remainingSeconds).padStart(2, "0"),
+  ].join(":");
 }
 
 export function MushafModeTrackingPanel({
@@ -59,13 +145,144 @@ export function MushafModeTrackingPanel({
   const [records, setRecords] = useState<TrackingRecord[]>([]);
   const [turuq, setTuruq] = useState<TariqOption[]>([]);
   const [selectedTariqId, setSelectedTariqId] = useState("");
-  const [nachat, setNachat] = useState("silent");
+  const [adaa, setAdaa] = useState("silence");
   const [tikrar, setTikrar] = useState("1");
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
+  const [surahNames, setSurahNames] = useState<Record<number, string>>({});
+  const [riwayaName, setRiwayaName] = useState("");
+
+  // Charger les noms officiels des sourates.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadSurahNames() {
+      try {
+        const response = await fetch("/api/surahs", {
+          cache: "force-cache",
+        });
+
+        if (!response.ok) {
+          throw new Error("SURAH_NAMES_LOAD_FAILED");
+        }
+
+        const payload: unknown = await response.json();
+
+        if (
+          typeof payload !== "object" ||
+          payload === null ||
+          !("data" in payload) ||
+          !Array.isArray(payload.data)
+        ) {
+          throw new Error("INVALID_SURAH_RESPONSE");
+        }
+
+        const names: Record<number, string> = {};
+
+        for (const value of payload.data) {
+          if (typeof value !== "object" || value === null) continue;
+
+          const row = value as Record<string, unknown>;
+
+          if (
+            typeof row.number !== "number" ||
+            !Number.isInteger(row.number) ||
+            row.number < 1 ||
+            row.number > 114 ||
+            typeof row.name !== "string"
+          ) {
+            continue;
+          }
+
+          const name = row.name
+            .trim()
+            .replace(/^سورة\s*/u, "")
+            .trim();
+
+          if (name) {
+            names[row.number] = name;
+          }
+        }
+
+        if (!cancelled) {
+          setSurahNames(names);
+        }
+      } catch {
+        if (!cancelled) {
+          setSurahNames({});
+        }
+      }
+    }
+
+    void loadSurahNames();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Charger le nom complet de la riwaya sélectionnée.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadRiwayaName() {
+      setRiwayaName("");
+
+      try {
+        const response = await fetch(
+          `/api/riwayat/${riwayaId}`,
+          { cache: "no-store" },
+        );
+
+        if (!response.ok) {
+          throw new Error("RIWAYA_LOAD_FAILED");
+        }
+
+        const payload: unknown = await response.json();
+
+        if (
+          typeof payload !== "object" ||
+          payload === null ||
+          !("data" in payload) ||
+          typeof payload.data !== "object" ||
+          payload.data === null
+        ) {
+          throw new Error("INVALID_RIWAYA_RESPONSE");
+        }
+
+        const data = payload.data as Record<string, unknown>;
+
+        const name =
+          typeof data.fullName === "string" && data.fullName.trim()
+            ? data.fullName.trim()
+            : typeof data.shortName === "string" &&
+                data.shortName.trim()
+              ? data.shortName.trim()
+              : "";
+
+        if (!name) {
+          throw new Error("RIWAYA_NAME_MISSING");
+        }
+
+        if (!cancelled) {
+          setRiwayaName(name);
+        }
+      } catch {
+        if (!cancelled) {
+          setRiwayaName("");
+        }
+      }
+    }
+
+    void loadRiwayaName();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [riwayaId]);
 
   useEffect(() => {
     const onTrackingChanged = (event: Event) => {
@@ -227,7 +444,7 @@ export function MushafModeTrackingPanel({
           endAyah: endA,
           riwayaId,
           tariqId: selectedTariqId ? Number(selectedTariqId) : null,
-          nachat,
+          adaa,
           tikrar: repeatCount,
         }),
       });
@@ -268,15 +485,15 @@ export function MushafModeTrackingPanel({
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <label className="flex flex-col gap-1 text-xs">
-          النشاط
+          الأداء
           <select
-            value={nachat}
-            onChange={(event) => setNachat(event.target.value)}
+            value={adaa}
+            onChange={(event) => setAdaa(event.target.value)}
             className="min-h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2"
           >
-            <option value="tarteel1">ترتيل ١</option>
-            <option value="tarteel2">ترتيل ٢</option>
-            <option value="silent">صامت</option>
+            <option value="tarteel1">ترتيل سريع</option>
+            <option value="tarteel2">ترتيل محكم</option>
+            <option value="silence">صامت</option>
           </select>
         </label>
 
@@ -311,12 +528,12 @@ export function MushafModeTrackingPanel({
 
       <div className="rounded-lg border border-[var(--border)] p-2 text-center text-xs">
         <div>
-          البداية: {startSurah || "—"} : {startAyah || "—"}
+          البداية: {formatSurahReference(startSurah, startAyah, surahNames)}
         </div>
         <div>
-          النهاية: {endSurah || "—"} : {endAyah || "—"}
+          النهاية: {formatSurahReference(endSurah, endAyah, surahNames)}
         </div>
-        <div>الرواية: #{riwayaId}</div>
+        <div>الرواية: {riwayaName || "—"}</div>
       </div>
 
       <button
@@ -351,12 +568,14 @@ export function MushafModeTrackingPanel({
           <thead>
             <tr className="border-b border-[var(--border)]">
               <th className="p-2">التاريخ والوقت</th>
+              <th className="p-2">النشاط</th>
               <th className="p-2">البداية</th>
               <th className="p-2">النهاية</th>
               <th className="p-2">الرواية</th>
               <th className="p-2">الطريق</th>
-              <th className="p-2">النشاط</th>
-              <th className="p-2">التكرار</th>
+              <th className="p-2">الوجه</th>
+              <th className="p-2">الأداء</th>
+              <th className="p-2">المدة</th>
             </tr>
           </thead>
 
@@ -375,26 +594,44 @@ export function MushafModeTrackingPanel({
                     {formatDate(record.startedAt)}
                   </td>
                   <td className="whitespace-nowrap p-2">
-                    {record.rangeStartSurah ?? "—"} :{" "}
-                    {record.rangeStartAyah ?? "—"}
+                    {getActivityLabel(record.nachat, record.action)}
                   </td>
                   <td className="whitespace-nowrap p-2">
-                    {record.rangeEndSurah ?? "—"} :{" "}
-                    {record.rangeEndAyah ?? "—"}
+                    {formatSurahReference(
+                      record.rangeStartSurah,
+                      record.rangeStartAyah,
+                      surahNames,
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap p-2">
+                    {formatSurahReference(
+                      record.rangeEndSurah,
+                      record.rangeEndAyah,
+                      surahNames,
+                    )}
                   </td>
                   <td className="p-2">
-                    {record.riwayaId ? `#${record.riwayaId}` : "—"}
+                    {record.riwayaId === riwayaId && riwayaName
+                      ? riwayaName
+                      : "—"}
                   </td>
                   <td className="p-2">
                     {tariq?.name ??
                       (record.tariqId ? `#${record.tariqId}` : "—")}
                   </td>
                   <td className="whitespace-nowrap p-2">
-                    {record.nachat
-                      ? NACHAT_LABELS[record.nachat] ?? record.nachat
+                    {record.wajhId !== null && record.wajhId !== undefined
+                      ? `#${record.wajhId}`
                       : "—"}
                   </td>
-                  <td className="p-2">{record.tikrar ?? "—"}</td>
+                  <td className="whitespace-nowrap p-2">
+                    {record.adaa
+                      ? ADAA_LABELS[record.adaa] ?? record.adaa
+                      : "—"}
+                  </td>
+                  <td className="whitespace-nowrap p-2">
+                    {formatDuration(record.durationSec)}
+                  </td>
                 </tr>
               );
             })}
@@ -402,7 +639,7 @@ export function MushafModeTrackingPanel({
             {!loading && records.length === 0 && (
               <tr>
                 <td
-                  colSpan={7}
+                  colSpan={9}
                   className="p-4 text-center text-[var(--muted)]"
                 >
                   لا توجد تسجيلات لهذا النشاط بعد
@@ -412,7 +649,7 @@ export function MushafModeTrackingPanel({
 
             {loading && (
               <tr>
-                <td colSpan={7} className="p-4 text-center">
+                <td colSpan={9} className="p-4 text-center">
                   جارٍ تحميل المتابعة…
                 </td>
               </tr>

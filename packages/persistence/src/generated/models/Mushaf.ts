@@ -221,6 +221,7 @@ export type MushafWhereInput = {
   bismillah?: Prisma.StringNullableFilter<"Mushaf"> | string | null
   riwayaId?: Prisma.IntFilter<"Mushaf"> | number
   riwaya?: Prisma.XOR<Prisma.RiwayaScalarRelationFilter, Prisma.RiwayaWhereInput>
+  ayahs?: Prisma.AyahListRelationFilter
 }
 
 export type MushafOrderByWithRelationInput = {
@@ -230,6 +231,7 @@ export type MushafOrderByWithRelationInput = {
   bismillah?: Prisma.SortOrderInput | Prisma.SortOrder
   riwayaId?: Prisma.SortOrder
   riwaya?: Prisma.RiwayaOrderByWithRelationInput
+  ayahs?: Prisma.AyahOrderByRelationAggregateInput
 }
 
 export type MushafWhereUniqueInput = Prisma.AtLeast<{
@@ -242,6 +244,7 @@ export type MushafWhereUniqueInput = Prisma.AtLeast<{
   bismillah?: Prisma.StringNullableFilter<"Mushaf"> | string | null
   riwayaId?: Prisma.IntFilter<"Mushaf"> | number
   riwaya?: Prisma.XOR<Prisma.RiwayaScalarRelationFilter, Prisma.RiwayaWhereInput>
+  ayahs?: Prisma.AyahListRelationFilter
 }, "id">
 
 export type MushafOrderByWithAggregationInput = {
@@ -274,6 +277,7 @@ export type MushafCreateInput = {
   description?: string | null
   bismillah?: string | null
   riwaya: Prisma.RiwayaCreateNestedOneWithoutMushafsInput
+  ayahs?: Prisma.AyahCreateNestedManyWithoutMushafInput
 }
 
 export type MushafUncheckedCreateInput = {
@@ -282,6 +286,7 @@ export type MushafUncheckedCreateInput = {
   description?: string | null
   bismillah?: string | null
   riwayaId: number
+  ayahs?: Prisma.AyahUncheckedCreateNestedManyWithoutMushafInput
 }
 
 export type MushafUpdateInput = {
@@ -290,6 +295,7 @@ export type MushafUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bismillah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   riwaya?: Prisma.RiwayaUpdateOneRequiredWithoutMushafsNestedInput
+  ayahs?: Prisma.AyahUpdateManyWithoutMushafNestedInput
 }
 
 export type MushafUncheckedUpdateInput = {
@@ -298,6 +304,7 @@ export type MushafUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bismillah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   riwayaId?: Prisma.IntFieldUpdateOperationsInput | number
+  ayahs?: Prisma.AyahUncheckedUpdateManyWithoutMushafNestedInput
 }
 
 export type MushafCreateManyInput = {
@@ -367,6 +374,11 @@ export type MushafSumOrderByAggregateInput = {
   riwayaId?: Prisma.SortOrder
 }
 
+export type MushafScalarRelationFilter = {
+  is?: Prisma.MushafWhereInput
+  isNot?: Prisma.MushafWhereInput
+}
+
 export type MushafCreateNestedManyWithoutRiwayaInput = {
   create?: Prisma.XOR<Prisma.MushafCreateWithoutRiwayaInput, Prisma.MushafUncheckedCreateWithoutRiwayaInput> | Prisma.MushafCreateWithoutRiwayaInput[] | Prisma.MushafUncheckedCreateWithoutRiwayaInput[]
   connectOrCreate?: Prisma.MushafCreateOrConnectWithoutRiwayaInput | Prisma.MushafCreateOrConnectWithoutRiwayaInput[]
@@ -413,11 +425,26 @@ export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
 
+export type MushafCreateNestedOneWithoutAyahsInput = {
+  create?: Prisma.XOR<Prisma.MushafCreateWithoutAyahsInput, Prisma.MushafUncheckedCreateWithoutAyahsInput>
+  connectOrCreate?: Prisma.MushafCreateOrConnectWithoutAyahsInput
+  connect?: Prisma.MushafWhereUniqueInput
+}
+
+export type MushafUpdateOneRequiredWithoutAyahsNestedInput = {
+  create?: Prisma.XOR<Prisma.MushafCreateWithoutAyahsInput, Prisma.MushafUncheckedCreateWithoutAyahsInput>
+  connectOrCreate?: Prisma.MushafCreateOrConnectWithoutAyahsInput
+  upsert?: Prisma.MushafUpsertWithoutAyahsInput
+  connect?: Prisma.MushafWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MushafUpdateToOneWithWhereWithoutAyahsInput, Prisma.MushafUpdateWithoutAyahsInput>, Prisma.MushafUncheckedUpdateWithoutAyahsInput>
+}
+
 export type MushafCreateWithoutRiwayaInput = {
   id: number
   name: string
   description?: string | null
   bismillah?: string | null
+  ayahs?: Prisma.AyahCreateNestedManyWithoutMushafInput
 }
 
 export type MushafUncheckedCreateWithoutRiwayaInput = {
@@ -425,6 +452,7 @@ export type MushafUncheckedCreateWithoutRiwayaInput = {
   name: string
   description?: string | null
   bismillah?: string | null
+  ayahs?: Prisma.AyahUncheckedCreateNestedManyWithoutMushafInput
 }
 
 export type MushafCreateOrConnectWithoutRiwayaInput = {
@@ -464,6 +492,54 @@ export type MushafScalarWhereInput = {
   riwayaId?: Prisma.IntFilter<"Mushaf"> | number
 }
 
+export type MushafCreateWithoutAyahsInput = {
+  id: number
+  name: string
+  description?: string | null
+  bismillah?: string | null
+  riwaya: Prisma.RiwayaCreateNestedOneWithoutMushafsInput
+}
+
+export type MushafUncheckedCreateWithoutAyahsInput = {
+  id: number
+  name: string
+  description?: string | null
+  bismillah?: string | null
+  riwayaId: number
+}
+
+export type MushafCreateOrConnectWithoutAyahsInput = {
+  where: Prisma.MushafWhereUniqueInput
+  create: Prisma.XOR<Prisma.MushafCreateWithoutAyahsInput, Prisma.MushafUncheckedCreateWithoutAyahsInput>
+}
+
+export type MushafUpsertWithoutAyahsInput = {
+  update: Prisma.XOR<Prisma.MushafUpdateWithoutAyahsInput, Prisma.MushafUncheckedUpdateWithoutAyahsInput>
+  create: Prisma.XOR<Prisma.MushafCreateWithoutAyahsInput, Prisma.MushafUncheckedCreateWithoutAyahsInput>
+  where?: Prisma.MushafWhereInput
+}
+
+export type MushafUpdateToOneWithWhereWithoutAyahsInput = {
+  where?: Prisma.MushafWhereInput
+  data: Prisma.XOR<Prisma.MushafUpdateWithoutAyahsInput, Prisma.MushafUncheckedUpdateWithoutAyahsInput>
+}
+
+export type MushafUpdateWithoutAyahsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bismillah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  riwaya?: Prisma.RiwayaUpdateOneRequiredWithoutMushafsNestedInput
+}
+
+export type MushafUncheckedUpdateWithoutAyahsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bismillah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  riwayaId?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
 export type MushafCreateManyRiwayaInput = {
   id: number
   name: string
@@ -476,6 +552,7 @@ export type MushafUpdateWithoutRiwayaInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bismillah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ayahs?: Prisma.AyahUpdateManyWithoutMushafNestedInput
 }
 
 export type MushafUncheckedUpdateWithoutRiwayaInput = {
@@ -483,6 +560,7 @@ export type MushafUncheckedUpdateWithoutRiwayaInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bismillah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ayahs?: Prisma.AyahUncheckedUpdateManyWithoutMushafNestedInput
 }
 
 export type MushafUncheckedUpdateManyWithoutRiwayaInput = {
@@ -493,6 +571,35 @@ export type MushafUncheckedUpdateManyWithoutRiwayaInput = {
 }
 
 
+/**
+ * Count Type MushafCountOutputType
+ */
+
+export type MushafCountOutputType = {
+  ayahs: number
+}
+
+export type MushafCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  ayahs?: boolean | MushafCountOutputTypeCountAyahsArgs
+}
+
+/**
+ * MushafCountOutputType without action
+ */
+export type MushafCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MushafCountOutputType
+   */
+  select?: Prisma.MushafCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * MushafCountOutputType without action
+ */
+export type MushafCountOutputTypeCountAyahsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AyahWhereInput
+}
+
 
 export type MushafSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -501,6 +608,8 @@ export type MushafSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   bismillah?: boolean
   riwayaId?: boolean
   riwaya?: boolean | Prisma.RiwayaDefaultArgs<ExtArgs>
+  ayahs?: boolean | Prisma.Mushaf$ayahsArgs<ExtArgs>
+  _count?: boolean | Prisma.MushafCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["mushaf"]>
 
 export type MushafSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -532,6 +641,8 @@ export type MushafSelectScalar = {
 export type MushafOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "bismillah" | "riwayaId", ExtArgs["result"]["mushaf"]>
 export type MushafInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   riwaya?: boolean | Prisma.RiwayaDefaultArgs<ExtArgs>
+  ayahs?: boolean | Prisma.Mushaf$ayahsArgs<ExtArgs>
+  _count?: boolean | Prisma.MushafCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MushafIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   riwaya?: boolean | Prisma.RiwayaDefaultArgs<ExtArgs>
@@ -544,6 +655,7 @@ export type $MushafPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   name: "Mushaf"
   objects: {
     riwaya: Prisma.$RiwayaPayload<ExtArgs>
+    ayahs: Prisma.$AyahPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -946,6 +1058,7 @@ readonly fields: MushafFieldRefs;
 export interface Prisma__MushafClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   riwaya<T extends Prisma.RiwayaDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RiwayaDefaultArgs<ExtArgs>>): Prisma.Prisma__RiwayaClient<runtime.Types.Result.GetResult<Prisma.$RiwayaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  ayahs<T extends Prisma.Mushaf$ayahsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Mushaf$ayahsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AyahPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1378,6 +1491,30 @@ export type MushafDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many Mushafs to delete.
    */
   limit?: number
+}
+
+/**
+ * Mushaf.ayahs
+ */
+export type Mushaf$ayahsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Ayah
+   */
+  select?: Prisma.AyahSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Ayah
+   */
+  omit?: Prisma.AyahOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AyahInclude<ExtArgs> | null
+  where?: Prisma.AyahWhereInput
+  orderBy?: Prisma.AyahOrderByWithRelationInput | Prisma.AyahOrderByWithRelationInput[]
+  cursor?: Prisma.AyahWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AyahScalarFieldEnum | Prisma.AyahScalarFieldEnum[]
 }
 
 /**

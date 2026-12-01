@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 import { MushafRequired } from "@/components/layout/mushaf-required";
+import { getAyahsBySurah } from "@/lib/api/quran";
 type Hit = { id: number; surah: number; ayah: number; text: string; page?: number; occurrences?: number; surahName?: string };
 type SurahEntry = { num: number; name: string; normExact: string; normPartial: string; firstPage: number; firstAyahId: number; ayahCount: number };
 type WordEntry = { word: string; norm: string; count: number };
@@ -72,8 +73,27 @@ export default function QuranSearchScopedPage() {
     setSuggestRect({ left: r.left, top: r.bottom + 4, width: r.width });
   }
 
-  function navigateTo(page: number, ayahId: number) {
+  async function navigateTo(
+    page: number,
+    ayahId: number,
+    surah?: number,
+    ayah?: number,
+  ) {
     if (!riwayaId) return;
+    if (riwayaId === "2" && surah && ayah) {
+      try {
+        const surahAyahs = await getAyahsBySurah(surah, 4);
+        const matched = surahAyahs.find((item) => item.number === ayah);
+        if (matched) {
+          router.push(
+            `/coran/${encodeURIComponent(riwayaId)}/page/${matched.pageNumber}?ayah=${matched.id}`,
+          );
+          return;
+        }
+      } catch {
+        // Fallback below if Warsh ayah lookup fails.
+      }
+    }
     router.push(`/coran/${encodeURIComponent(riwayaId)}/page/${page}?ayah=${ayahId}`);
   }
 
@@ -192,8 +212,8 @@ export default function QuranSearchScopedPage() {
                 <li key={s.num}
                   className="cursor-pointer rounded-lg border-2 border-[var(--foreground)] p-3 hover:bg-[var(--background)]"
                   role="button" tabIndex={0}
-                  onClick={() => navigateTo(s.firstPage, s.firstAyahId)}
-                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigateTo(s.firstPage, s.firstAyahId); } }}>
+                  onClick={() => navigateTo(s.firstPage, s.firstAyahId, s.num, 1)}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigateTo(s.firstPage, s.firstAyahId, s.num, 1); } }}>
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold">{displaySurah(s.name)}</span>
                     <span className="text-xs text-[var(--muted)]">{s.ayahCount} آيات · صفحة {s.firstPage}</span>
@@ -217,8 +237,8 @@ export default function QuranSearchScopedPage() {
             <li key={h.id}
               className="cursor-pointer rounded-lg border border-[var(--border)] p-3 hover:bg-[var(--background)]"
               role="button" tabIndex={0}
-              onClick={() => h.page && h.id && navigateTo(h.page, h.id)}
-              onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && h.page && h.id) { e.preventDefault(); navigateTo(h.page, h.id); } }}>
+              onClick={() => h.page && h.id && navigateTo(h.page, h.id, h.surah, h.ayah)}
+              onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && h.page && h.id) { e.preventDefault(); navigateTo(h.page, h.id, h.surah, h.ayah); } }}>
               <div className="flex items-center justify-between gap-2 text-xs text-[var(--muted)]">
                 <span>
                   {h.surahName ? `${displaySurah(h.surahName)} · ` : ""}

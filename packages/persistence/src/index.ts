@@ -20,6 +20,7 @@ export { GoalTargetRepository } from "./repository/goal-target-repository";
 export { GoalRepository } from "./repository/goal-repository";
 export { ActivityRepository } from "./repository/activity-repository";
 export { ActivityAyahTraceRepository } from "./repository/activity-ayah-trace-repository";
+export { MushafActionEventRepository } from "./repository/mushaf-action-event-repository";
 export type {
   ActivityTraceStatus,
   TrackedActivityAction,
@@ -27,6 +28,24 @@ export type {
 export { ActivityResultRepository } from "./repository/activity-result-repository";
 export { ProgressRecordRepository } from "./repository/progress-record-repository";
 export { StatisticsRepository } from "./repository/statistics-repository";
+export { HadefRepository } from "./repository/hadef-repository";
+export {
+  buildHadefTargetAyahWhere,
+  validateHadefTargetInput,
+} from "./repository/hadef-target-scope";
+export type {
+  CreateHadefInput,
+  HadefNachat,
+  HadefAdaa,
+  HadefTargetScope,
+  HadefDurationUnit,
+  HadefFrequencyPeriod,
+  HadefWeekday,
+  HadefQuantityUnit,
+  HadefStatus,
+} from "./repository/hadef-repository";
+export { HadefProgressRepository } from "./repository/hadef-progress-repository";
+export type { HadefProgressSyncResult } from "./repository/hadef-progress-repository";
 
 export { LearnerPreferenceRepository } from "./repository/learner-preference-repository";
 

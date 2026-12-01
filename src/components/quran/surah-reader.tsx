@@ -6,9 +6,10 @@ import { getAyahsBySurah, type AyahDto } from "@/lib/api/quran";
 
 interface SurahReaderProps {
   surahNumber: number;
+  mushafId?: number;
 }
 
-export function SurahReader({ surahNumber }: SurahReaderProps) {
+export function SurahReader({ surahNumber, mushafId = 2 }: SurahReaderProps) {
   const [ayahs, setAyahs] = useState<AyahDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +19,7 @@ export function SurahReader({ surahNumber }: SurahReaderProps) {
 
     async function loadAyahs() {
       try {
-        const data = await getAyahsBySurah(surahNumber);
+        const data = await getAyahsBySurah(surahNumber, mushafId);
 
         if (!cancelled) {
           setAyahs(data);
@@ -43,7 +44,7 @@ export function SurahReader({ surahNumber }: SurahReaderProps) {
     return () => {
       cancelled = true;
     };
-  }, [surahNumber]);
+  }, [surahNumber, mushafId]);
 
   if (loading) {
     return (

@@ -5,9 +5,15 @@ import {
 
 import {
   STATISTICS_ACTIONS,
+  STATISTICS_ADAAS,
+  STATISTICS_NACHATS,
   STATISTICS_RESULT_STATUSES,
   STATISTICS_TRACE_STATUSES,
   type StatisticsAction,
+  type StatisticsAdaa,
+  type StatisticsNachat,
+  type StatisticsClassificationBreakdownItem,
+  type StatisticsClassificationCrossItem,
   type StatisticsActivityRecord,
   type StatisticsAyahTraceRecord,
   type StatisticsBreakdownItem,
@@ -151,7 +157,7 @@ function buildBreakdown(
       item.validatedAyahIds.add(trace.ayahId);
     }
 
-    item.byAction[trace.action] = (item.byAction[trace.action] ?? 0) + 1;
+    item.byAction[trace.action === "read" ? "qiraa" : trace.action] = (item.byAction[trace.action === "read" ? "qiraa" : trace.action] ?? 0) + 1;
   }
 
   return [...groups.values()]
@@ -213,7 +219,7 @@ function buildStringBreakdown(
       item.validatedAyahIds.add(trace.ayahId);
     }
 
-    item.byAction[trace.action] = (item.byAction[trace.action] ?? 0) + 1;
+    item.byAction[trace.action === "read" ? "qiraa" : trace.action] = (item.byAction[trace.action === "read" ? "qiraa" : trace.action] ?? 0) + 1;
   }
 
   return [...groups.values()]
@@ -229,6 +235,173 @@ function buildStringBreakdown(
       validatedUniqueAyahCount: item.validatedAyahIds.size,
       byAction: item.byAction,
     }));
+}
+
+
+const ADAA_LABELS: Record<StatisticsAdaa, string> = {
+  tarteel2: "محكم",
+  tarteel1: "سريع",
+  silence: "صامت",
+};
+
+const NACHAT_LABELS: Record<StatisticsNachat, string> = {
+  qiraa: "قراءة",
+  listen: "استماع",
+  tartil: "ترتيل",
+  talkin: "تلقين",
+  memorize: "حفظ",
+  tathbit: "تثبيت",
+  revise: "مراجعة",
+  tadabbur: "تدبر",
+  khatma: "ختمة",
+  tahajjud: "تهجد",
+};
+
+function normalizeAdaa(value: string | null | undefined): StatisticsAdaa | null {
+  return value === "tarteel2" || value === "tarteel1" || value === "silence"
+    ? value
+    : null;
+}
+
+function normalizeNachat(
+  value: string | null | undefined,
+  action: StatisticsActivityRecord["action"],
+): StatisticsNachat | null {
+  if (value && (STATISTICS_NACHATS as readonly string[]).includes(value)) {
+    return value as StatisticsNachat;
+  }
+
+  // Compatibilité historique explicite : read correspond à qiraa.
+  // recite n'est volontairement jamais converti en tartil.
+  if ((value === null || value === undefined || value === "") && action === "read") {
+    return "qiraa";
+  }
+
+  return null;
+}
+
+function buildClassificationBreakdown(
+  activities: readonly StatisticsActivityRecord[],
+  traces: readonly StatisticsAyahTraceRecord[],
+  axis: "adaa" | "nachat",
+): StatisticsClassificationBreakdownItem[] {
+  const keys: readonly string[] =
+    axis === "adaa" ? STATISTICS_ADAAS : STATISTICS_NACHATS;
+
+  const labels: Record<string, string> =
+    axis === "adaa" ? ADAA_LABELS : NACHAT_LABELS;
+
+  const getActivityKey = (
+    activity: StatisticsActivityRecord,
+  ): string | null => {
+    if (axis === "adaa") return normalizeAdaa(activity.adaa);
+    return normalizeNachat(activity.nachat, activity.action);
+  };
+
+  const getTraceKey = (trace: StatisticsAyahTraceRecord): string | null => {
+    if (axis === "adaa") return normalizeAdaa(trace.adaa);
+    return normalizeNachat(trace.nachat, trace.action);
+  };
+
+  const oppositeAxis = axis === "adaa" ? "nachat" : "adaa";
+  const oppositeKeys: readonly string[] =
+    oppositeAxis === "adaa" ? STATISTICS_ADAAS : STATISTICS_NACHATS;
+  const oppositeLabels: Record<string, string> =
+    oppositeAxis === "adaa" ? ADAA_LABELS : NACHAT_LABELS;
+
+  const groups = keys.map((key) => {
+    const groupActivities = activities.filter(
+      (activity) => getActivityKey(activity) === key,
+    );
+
+    const groupTraces = traces.filter(
+      (trace) => getTraceKey(trace) === key,
+    );
+
+    const crossBreakdown: StatisticsClassificationCrossItem[] =
+      oppositeKeys.map((oppositeKey) => {
+        const matching = groupActivities.filter((activity) => {
+          const value =
+            oppositeAxis === "adaa"
+              ? normalizeAdaa(activity.adaa)
+              : normalizeNachat(activity.nachat, activity.action);
+          return value === oppositeKey;
+        });
+
+        return {
+          key: oppositeKey,
+          label: oppositeLabels[oppositeKey],
+          activityCount: matching.length,
+          durationSec: matching.reduce(
+            (total, activity) =>
+              total +
+              (activity.durationSec !== null && activity.durationSec >= 0
+                ? activity.durationSec
+                : 0),
+            0,
+          ),
+        };
+      }).filter((item) => item.activityCount > 0);
+
+    const byHizb = buildBreakdown(groupTraces, (trace) => {
+      if (
+        !Number.isInteger(trace.rubNumber) ||
+        trace.rubNumber < 1 ||
+        trace.rubNumber > 240
+      ) {
+        return null;
+      }
+      return Math.floor((trace.rubNumber - 1) / 4) + 1;
+    });
+
+    const uniqueAyahs = new Set(groupTraces.map((trace) => trace.ayahId));
+    const validatedAyahs = new Set(
+      groupTraces
+        .filter((trace) => isValidated(trace.status))
+        .map((trace) => trace.ayahId),
+    );
+
+    return {
+      key,
+      label: labels[key],
+      activityCount: groupActivities.length,
+      finishedActivityCount: groupActivities.filter(
+        (activity) => activity.endedAt !== null,
+      ).length,
+      durationSec: groupActivities.reduce(
+        (total, activity) =>
+          total +
+          (activity.durationSec !== null && activity.durationSec >= 0
+            ? activity.durationSec
+            : 0),
+        0,
+      ),
+      activitiesWithDuration: groupActivities.filter(
+        (activity) =>
+          activity.durationSec !== null && activity.durationSec >= 0,
+      ).length,
+      traceCount: groupTraces.length,
+      uniqueAyahCount: uniqueAyahs.size,
+      validatedUniqueAyahCount: validatedAyahs.size,
+      quran: {
+        bySurah: buildBreakdown(groupTraces, (trace) =>
+          trace.surahNumber >= 1 && trace.surahNumber <= 114
+            ? trace.surahNumber
+            : null,
+        ),
+        byJuz: buildBreakdown(groupTraces, (trace) =>
+          trace.juz >= 1 && trace.juz <= 30 ? trace.juz : null,
+        ),
+        byHizb,
+        byPage: buildBreakdown(groupTraces, (trace) =>
+          trace.pageNumber > 0 ? trace.pageNumber : null,
+        ),
+      },
+      crossBreakdown,
+    };
+  });
+
+  return groups;
 }
 
 export function calculateStatistics(
@@ -300,7 +473,7 @@ export function calculateStatistics(
 
     if (bucket) bucket.activityCount += 1;
 
-    const action = byAction.get(activity.action);
+    const action = byAction.get(activity.action === "read" ? "qiraa" : activity.action);
 
     if (action) {
       action.activityCount += 1;
@@ -351,7 +524,7 @@ export function calculateStatistics(
       bucket.ayahIds.add(trace.ayahId);
     }
 
-    const action = byAction.get(trace.action);
+    const action = byAction.get(trace.action === "read" ? "qiraa" : trace.action);
 
     if (action) {
       action.traceCount += 1;
@@ -420,6 +593,8 @@ export function calculateStatistics(
         uniqueAyahCount: item.ayahIds.size,
       };
     }),
+    byAdaa: buildClassificationBreakdown(activities, traces, "adaa"),
+    byNachat: buildClassificationBreakdown(activities, traces, "nachat"),
     timeline: timelineResult,
     quran: {
       bySurah: buildBreakdown(

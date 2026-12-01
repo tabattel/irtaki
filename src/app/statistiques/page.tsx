@@ -7,6 +7,7 @@ import { ActionJournalContent } from "@/components/quran/mushaf/mushaf-history-c
 
 import type {
   StatisticsAction,
+  StatisticsClassificationBreakdownItem,
   StatisticsResult,
 } from "@/application/statistics/statistics-types";
 
@@ -23,7 +24,7 @@ const ACTIVE_LEARNER_KEY = "irtaki.activeLearnerId";
 const ACTIVE_LEARNER_EVENT = "irtaki:active-learner-changed";
 
 const ACTION_META: Record<StatisticsAction, { label: string; color: string }> = {
-  read: { label: "قراءة", color: "#2563eb" },
+
   listen: { label: "استماع", color: "#0d9488" },
   recite: { label: "تلاوة", color: "#7c3aed" },
   memorize: { label: "حفظ", color: "#16a34a" },
@@ -143,6 +144,561 @@ function StatCard({
     </article>
   );
 }
+
+
+type ClassificationMeasure =
+  | "sessions"
+  | "duration"
+  | "ayahs"
+  | "traces"
+  | QuranDimension;
+
+type QuranClassificationMethod = "unique" | "traces";
+
+const CLASSIFICATION_MEASURES: {
+  id: ClassificationMeasure;
+  label: string;
+}[] = [
+  { id: "sessions", label: "الجلسات" },
+  { id: "duration", label: "المدة" },
+  { id: "ayahs", label: "الآيات المتميزة" },
+  { id: "traces", label: "سجلات الآيات" },
+  { id: "bySurah", label: "السور" },
+  { id: "byJuz", label: "الأجزاء" },
+  { id: "byHizb", label: "الأحزاب" },
+  { id: "byPage", label: "الصفحات" },
+];
+
+const CLASSIFICATION_COLORS = [
+  "#0d9488",
+  "#7c3aed",
+  "#d97706",
+  "#2563eb",
+  "#db2777",
+  "#16a34a",
+  "#0891b2",
+  "#9333ea",
+  "#ea580c",
+  "#4f46e5",
+];
+
+function getClassificationMeasureValue(
+  item: StatisticsClassificationBreakdownItem,
+  measure: ClassificationMeasure,
+  quranMethod: QuranClassificationMethod,
+): number {
+  switch (measure) {
+    case "sessions":
+      return item.activityCount;
+    case "duration":
+      return item.durationSec;
+    case "ayahs":
+      return item.uniqueAyahCount;
+    case "traces":
+      return item.traceCount;
+    case "bySurah":
+    case "byJuz":
+    case "byHizb":
+    case "byPage": {
+      const entries = item.quran[measure];
+
+      if (quranMethod === "unique") {
+        return entries.length;
+      }
+
+      return entries.reduce(
+        (sum, entry) => sum + entry.traceCount,
+        0,
+      );
+    }
+  }
+}
+
+function formatClassificationPercentage(value: number): string {
+  return new Intl.NumberFormat("ar-DZ", {
+    maximumFractionDigits: 1,
+    minimumFractionDigits: 0,
+  }).format(value);
+}
+
+function ClassificationStatisticsSection({
+  title,
+  description,
+  crossTitle,
+  items,
+}: {
+  title: string;
+  description: string;
+  crossTitle: string;
+  items: StatisticsClassificationBreakdownItem[];
+}) {
+  const [dimension, setDimension] = useState<QuranDimension>("bySurah");
+  const [measure, setMeasure] =
+    useState<ClassificationMeasure>("sessions");
+  const [quranMethod, setQuranMethod] =
+    useState<QuranClassificationMethod>("unique");
+
+  const dimensionLabels: Record<QuranDimension, string> = {
+    bySurah: "السور",
+    byJuz: "الأجزاء",
+    byHizb: "الأحزاب",
+    byPage: "الصفحات",
+  };
+
+  const isQuranMeasure =
+    measure === "bySurah" ||
+    measure === "byJuz" ||
+    measure === "byHizb" ||
+    measure === "byPage";
+
+  const total = items.reduce(
+    (sum, item) =>
+      sum + getClassificationMeasureValue(item, measure, quranMethod),
+    0,
+  );
+
+  const circumference = 2 * Math.PI * 48;
+
+  let accumulated = 0;
+
+  const segments = items.map((item, index) => {
+    const value = getClassificationMeasureValue(
+      item,
+      measure,
+      quranMethod,
+    );
+    const percentage = total > 0 ? (value / total) * 100 : 0;
+    const length = total > 0
+      ? (percentage / 100) * circumference
+      : 0;
+
+    const segment = {
+      key: item.key,
+      label: item.label,
+      value,
+      percentage,
+      color: CLASSIFICATION_COLORS[index % CLASSIFICATION_COLORS.length],
+      length,
+      offset: accumulated,
+    };
+
+    accumulated += length;
+    return segment;
+  });
+
+  const dimensionNames: Record<QuranDimension, string> = {
+    bySurah: "سورة",
+    byJuz: "جزء",
+    byHizb: "حزب",
+    byPage: "صفحة",
+  };
+
+  return (
+    <section className="min-w-0 space-y-4 rounded-2xl border border-[var(--border)] p-4 sm:p-5">
+      <div>
+        <h2 className="text-lg font-bold">{title}</h2>
+        <p className="mt-1 text-xs text-[var(--muted)]">{description}</p>
+      </div>
+
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="font-semibold">نسبة التوزيع</h3>
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              اختر المقياس وطريقة احتساب التوزيع بين الفئات.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2 text-xs">
+              <span className="text-[var(--muted)]">المقياس</span>
+              <select
+                value={measure}
+                onChange={(event) =>
+                  setMeasure(event.target.value as ClassificationMeasure)
+                }
+                className="min-h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
+              >
+                {CLASSIFICATION_MEASURES.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {isQuranMeasure ? (
+              <label className="flex items-center gap-2 text-xs">
+                <span className="text-[var(--muted)]">طريقة الاحتساب</span>
+                <select
+                  value={quranMethod}
+                  onChange={(event) =>
+                    setQuranMethod(
+                      event.target.value as QuranClassificationMethod,
+                    )
+                  }
+                  className="min-h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
+                >
+                  <option value="unique">العناصر القرآنية المختلفة</option>
+                  <option value="traces">عدد سجلات الآيات</option>
+                </select>
+              </label>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="mt-4 grid min-w-0 items-center gap-5 md:grid-cols-[auto_minmax(0,1fr)]">
+          <div className="flex justify-center">
+            <div className="relative h-40 w-40 shrink-0">
+              <svg
+                viewBox="0 0 120 120"
+                className="h-full w-full"
+                role="img"
+                aria-label={`التوزيع حسب ${CLASSIFICATION_MEASURES.find((option) => option.id === measure)?.label ?? ""}`}
+              >
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="48"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeOpacity="0.12"
+                  strokeWidth="15"
+                />
+
+                {total > 0
+                  ? segments.map((segment) =>
+                      segment.length > 0 ? (
+                        <circle
+                          key={segment.key}
+                          cx="60"
+                          cy="60"
+                          r="48"
+                          fill="none"
+                          stroke={segment.color}
+                          strokeWidth="15"
+                          strokeDasharray={`${segment.length} ${circumference - segment.length}`}
+                          strokeDashoffset={-segment.offset}
+                          transform="rotate(-90 60 60)"
+                        />
+                      ) : null,
+                    )
+                  : null}
+              </svg>
+
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="text-2xl font-bold tabular-nums">
+                  {total > 0 ? "100%" : "0%"}
+                </span>
+                <span className="mt-1 max-w-24 text-[10px] text-[var(--muted)]">
+                  {CLASSIFICATION_MEASURES.find(
+                    (option) => option.id === measure,
+                  )?.label}
+                </span>
+                <span className="mt-1 text-xs font-semibold tabular-nums">
+                  {formatNumber(total)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid min-w-0 gap-2 sm:grid-cols-2">
+            {segments.map((segment) => (
+              <div
+                key={segment.key}
+                className="flex min-w-0 items-center justify-between gap-3 rounded-lg bg-[var(--surface)] p-2.5"
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  <span
+                    className="h-3 w-3 shrink-0 rounded-sm"
+                    style={{ backgroundColor: segment.color }}
+                  />
+                  <span className="truncate text-sm font-medium">
+                    {segment.label}
+                  </span>
+                </div>
+
+                <div className="shrink-0 text-end">
+                  <p className="text-sm font-bold tabular-nums">
+                    {formatClassificationPercentage(segment.percentage)}%
+                  </p>
+                  <p className="text-[10px] text-[var(--muted)] tabular-nums">
+                    {formatNumber(segment.value)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {total === 0 ? (
+          <p className="mt-3 text-center text-xs text-[var(--muted)]">
+            لا توجد بيانات كافية لحساب النسب في هذا المقياس.
+          </p>
+        ) : null}
+
+        {measure === "duration" ? (
+          <p className="mt-3 text-center text-xs text-[var(--muted)]">
+            المدة الإجمالية: {formatDuration(total)}
+          </p>
+        ) : null}
+
+        {isQuranMeasure ? (
+          <p className="mt-3 text-center text-xs text-[var(--muted)]">
+            {quranMethod === "unique"
+              ? "الاحتساب حسب عدد العناصر القرآنية المختلفة."
+              : "الاحتساب حسب مجموع سجلات الآيات."}
+          </p>
+        ) : null}
+      </div>
+
+      {items.every((item) => item.activityCount === 0) ? (
+        <p className="text-sm text-[var(--muted)]">
+          لا توجد جلسات مصنفة في هذه الفترة.
+        </p>
+      ) : (
+        <div className="grid min-w-0 gap-3 xl:grid-cols-2">
+          {items
+            .filter((item) => item.activityCount > 0)
+            .map((item) => {
+              const quranItems = item.quran[dimension];
+              const quranMax = Math.max(
+                1,
+                ...quranItems.map((entry) => entry.traceCount),
+              );
+
+              return (
+                <article
+                  key={item.key}
+                  className="min-w-0 rounded-xl border border-[var(--border)] p-3 sm:p-4"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-bold">{item.label}</h3>
+                      <p className="mt-1 text-xs text-[var(--muted)]">
+                        {formatNumber(item.activityCount)} جلسة ·{" "}
+                        {formatNumber(item.finishedActivityCount)} منتهية
+                      </p>
+                    </div>
+                    <div className="text-end">
+                      <p className="font-bold tabular-nums">
+                        {formatDuration(item.durationSec)}
+                      </p>
+                      <p className="text-[10px] text-[var(--muted)]">
+                        المدة المسجلة
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-lg bg-[var(--surface)] p-2">
+                      <p className="text-xs text-[var(--muted)]">الآيات</p>
+                      <p className="mt-1 font-semibold tabular-nums">
+                        {formatNumber(item.uniqueAyahCount)}
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-[var(--surface)] p-2">
+                      <p className="text-xs text-[var(--muted)]">السجلات</p>
+                      <p className="mt-1 font-semibold tabular-nums">
+                        {formatNumber(item.traceCount)}
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-[var(--surface)] p-2">
+                      <p className="text-xs text-[var(--muted)]">الموثقة</p>
+                      <p className="mt-1 font-semibold tabular-nums">
+                        {formatNumber(item.validatedUniqueAyahCount)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    <p className="text-xs font-semibold">التوزيع القرآني</p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {(Object.keys(dimensionLabels) as QuranDimension[]).map(
+                        (key) => (
+                          <button
+                            key={key}
+                            type="button"
+                            aria-pressed={dimension === key}
+                            onClick={() => setDimension(key)}
+                            className={`min-h-8 rounded-lg border px-2.5 text-xs ${
+                              dimension === key
+                                ? "border-[var(--foreground)] bg-[var(--surface)]"
+                                : "border-[var(--border)]"
+                            }`}
+                          >
+                            {dimensionLabels[key]}
+                          </button>
+                        ),
+                      )}
+                    </div>
+
+                    {quranItems.length === 0 ? (
+                      <p className="mt-3 text-xs text-[var(--muted)]">
+                        لا توجد سجلات آيات مصنفة هنا.
+                      </p>
+                    ) : (
+                      <>
+                        <p className="mt-2 text-[10px] text-[var(--muted)]">
+                          عدد {dimensionNames[dimension]} المختلفة · عدد الآيات
+                          المسجلة
+                        </p>
+                        <div className="mt-3 max-h-40 space-y-2 overflow-y-auto">
+                          {quranItems.map((entry) => (
+                            <div
+                              key={entry.key}
+                              className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2"
+                            >
+                              <span className="text-xs tabular-nums">
+                                {formatNumber(entry.key)}
+                              </span>
+                              <div className="h-2 overflow-hidden rounded-full bg-[var(--surface)]">
+                                <div
+                                  className="h-full rounded-full bg-teal-600"
+                                  style={{
+                                    width: `${(entry.traceCount / quranMax) * 100}%`,
+                                  }}
+                                />
+                              </div>
+                              <span className="text-xs tabular-nums">
+                                {formatNumber(entry.uniqueAyahCount)}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {item.crossBreakdown.length > 0 ? (
+                    <div className="mt-4 border-t border-[var(--border)] pt-3">
+                      <p className="text-xs font-semibold">{crossTitle}</p>
+                      {(() => {
+                        const crossTotal = item.crossBreakdown.reduce(
+                          (sum, cross) => sum + cross.activityCount,
+                          0,
+                        );
+                        const crossCircumference = 2 * Math.PI * 40;
+                        let crossAccumulated = 0;
+
+                        const crossSegments = item.crossBreakdown.map(
+                          (cross, index) => {
+                            const percentage =
+                              crossTotal > 0
+                                ? (cross.activityCount / crossTotal) * 100
+                                : 0;
+                            const length =
+                              (percentage / 100) * crossCircumference;
+
+                            const segment = {
+                              ...cross,
+                              percentage,
+                              length,
+                              offset: crossAccumulated,
+                              color:
+                                CLASSIFICATION_COLORS[
+                                  index % CLASSIFICATION_COLORS.length
+                                ],
+                            };
+
+                            crossAccumulated += length;
+                            return segment;
+                          },
+                        );
+
+                        return (
+                          <div className="mt-3 grid min-w-0 grid-cols-[112px_minmax(0,1fr)] items-center gap-3">
+                            <div className="relative h-28 w-28 shrink-0">
+                              <svg
+                                viewBox="0 0 100 100"
+                                className="h-full w-full"
+                                role="img"
+                                aria-label={`${crossTitle} : ${formatNumber(crossTotal)} جلسة`}
+                              >
+                                <circle
+                                  cx="50"
+                                  cy="50"
+                                  r="40"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeOpacity="0.12"
+                                  strokeWidth="12"
+                                />
+
+                                {crossTotal > 0
+                                  ? crossSegments.map((segment) => (
+                                      <circle
+                                        key={segment.key}
+                                        cx="50"
+                                        cy="50"
+                                        r="40"
+                                        fill="none"
+                                        stroke={segment.color}
+                                        strokeWidth="12"
+                                        strokeDasharray={`${segment.length} ${crossCircumference - segment.length}`}
+                                        strokeDashoffset={-segment.offset}
+                                        transform="rotate(-90 50 50)"
+                                      />
+                                    ))
+                                  : null}
+                              </svg>
+
+                              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                                <span className="text-lg font-bold tabular-nums">
+                                  {formatNumber(crossTotal)}
+                                </span>
+                                <span className="text-[10px] text-[var(--muted)]">
+                                  جلسة
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="min-w-0 space-y-2">
+                              {crossSegments.map((segment) => (
+                                <div
+                                  key={segment.key}
+                                  className="flex min-w-0 items-start gap-2 text-xs"
+                                >
+                                  <span
+                                    className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-sm"
+                                    style={{
+                                      backgroundColor: segment.color,
+                                    }}
+                                  />
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                                      <span className="font-medium">
+                                        {segment.label}
+                                      </span>
+                                      <span className="tabular-nums text-[var(--muted)]">
+                                        {formatClassificationPercentage(
+                                          segment.percentage,
+                                        )}%
+                                      </span>
+                                    </div>
+                                    <p className="mt-0.5 text-[var(--muted)] tabular-nums">
+                                      {formatNumber(segment.activityCount)} جلسة
+                                      {" · "}
+                                      {formatDuration(segment.durationSec)}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  ) : null}
+                </article>
+              );
+            })}
+        </div>
+      )}
+    </section>
+  );
+}
+
 
 export default function StatisticsPage() {
   const [authState, setAuthState] = useState<AuthState>("loading");
@@ -1046,6 +1602,20 @@ export default function StatisticsPage() {
                 </article>
               </section>
 
+              <ClassificationStatisticsSection
+                title="التوزيع حسب الأداء"
+                description="عدد الجلسات ومدتها والآيات المسجلة حسب طريقة الأداء."
+                crossTitle="توزيع النشاط حسب الأداء"
+                items={stats.byAdaa}
+              />
+
+              <ClassificationStatisticsSection
+                title="التوزيع حسب النشاط"
+                description="عدد الجلسات ومدتها والآيات المسجلة حسب النشاط."
+                crossTitle="توزيع الأداء حسب النشاط"
+                items={stats.byNachat}
+              />
+
               {groupBy === "day" ? (
                 <section className="rounded-2xl border border-[var(--border)] p-4 sm:p-5">
                   <h2 className="font-bold">تقويم النشاط</h2>
@@ -1241,7 +1811,7 @@ export default function StatisticsPage() {
                     سجل إجراءات المصحف: التلوين والتسطير والتظليل والتعليق.
                   </p>
                 </div>
-                <ActionJournalContent surahs={[]} />
+                <ActionJournalContent surahs={[]} learnerId={learnerId} />
               </section>
             </>
           ) : null}

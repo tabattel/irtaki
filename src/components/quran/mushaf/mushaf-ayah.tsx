@@ -52,18 +52,22 @@ type MushafAyahProps = {
 };
 
 function isAyahNumberMarker(text: string): boolean {
-  return /^\d+$/.test(text) || /^[٠-٩]+$/.test(text);
+  return /^\d+$/.test(text) || /^\u06DD?[٠-٩]+$/.test(text);
 }
 
 function renderAyahMarker(number: string) {
+  const needsNbsp = number.startsWith("\u06DD");
   return (
-    <span
-      aria-hidden="true"
-      data-mushaf-ayah-marker
-      className="inline-flex items-center justify-center align-middle text-[1.15em] leading-normal font-semibold"
-    >
-      {number}
-    </span>
+    <>
+      {needsNbsp ? "\u00a0" : null}
+      <span
+        aria-hidden="true"
+        data-mushaf-ayah-marker
+        className="inline-flex items-center justify-center align-middle text-[1.15em] leading-normal font-semibold"
+      >
+        {number}
+      </span>
+    </>
   );
 }
 

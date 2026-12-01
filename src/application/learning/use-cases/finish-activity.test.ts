@@ -12,6 +12,7 @@ function makeDependencies(learnerExists = true): FinishActivityDependencies {
     activityRepository: {
       findById: vi.fn(async () => ({
         id: "activity-1",
+        action: "read",
         startedAt: new Date("2026-10-28T10:00:00.000Z"),
         endedAt: null,
       })),
@@ -42,10 +43,40 @@ describe("finishActivity", () => {
     expect(result.durationSec).toBe(120);
     expect(result.updatedTraceCount).toBe(2);
     expect(dependencies.activityRepository.update).toHaveBeenCalled();
+    expect(dependencies.activityRepository.update).toHaveBeenCalledWith(
+      "activity-1",
+      "learner-1",
+      expect.objectContaining({ nachat: "read" }),
+    );
     expect(
       dependencies.activityAyahTraceRepository.updateStatusesByActivityId,
     ).toHaveBeenCalledWith("activity-1", "completed", endedAt);
   });
+
+  it.each(["tarteel1", "tarteel2", "silence"] as const)(
+    "transmet Adaa %s au dépôt lors de la clôture",
+    async (adaa) => {
+      const dependencies = makeDependencies();
+
+      await finishActivity(
+        "user-1",
+        {
+          learnerId: "learner-1",
+          activityId: "activity-1",
+          status: "completed",
+          adaa,
+        },
+        dependencies,
+        new Date("2026-10-28T10:02:00.000Z"),
+      );
+
+      expect(dependencies.activityRepository.update).toHaveBeenCalledWith(
+        "activity-1",
+        "learner-1",
+        expect.objectContaining({ adaa }),
+      );
+    },
+  );
 
   it("refuse un apprenant étranger au compte", async () => {
     const dependencies = makeDependencies(false);

@@ -1,10 +1,14 @@
 export type MushafActionJournalEvent = {
   id: string;
   occurredAt: string;
+  learnerId?: string;
   action: string;
   label: string;
   references: string[];
   details?: string;
+  causeId?: string;
+  causeLabel?: string;
+  color?: string;
 };
 
 const STORAGE_KEY = "irtaki.mushaf.action-journal.v1";

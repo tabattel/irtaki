@@ -1,0 +1,588 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { MushafModePicker } from "./mushaf-mode-picker";
+import { MushafSecondaryMenuShell } from "./mushaf-secondary-menu";
+import {
+  SECONDARY_MODES,
+  MODE_BUTTON_IMAGES,
+  type SecondaryMode,
+} from "./mushaf-mode-config";
+
+type WarshLine = {
+  lineNumber: number;
+  type: "surah-title" | "ayah";
+  text: string;
+};
+
+type WarshPageState =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; lines: WarshLine[] };
+
+type WarshMushafPageProps = {
+  pageNumber: number;
+  mushafId: number;
+  riwayaId: number;
+};
+
+export function WarshMushafPage({
+  pageNumber,
+  mushafId,
+  riwayaId,
+}: WarshMushafPageProps) {
+  const router = useRouter();
+
+  const [pageState, setPageState] = useState<WarshPageState>({
+    status: "loading",
+  });
+
+  const [secondaryMode, setSecondaryMode] =
+    useState<SecondaryMode>("qiraa");
+
+  const [modePickerOpen, setModePickerOpen] = useState(false);
+  const [menuExpanded, setMenuExpanded] = useState(false);
+  const [menuSnap, setMenuSnap] = useState<"half" | "full">("half");
+
+  const menuDetailRef = useRef<HTMLDivElement | null>(null);
+  const sheetDragRef = useRef<{ y: number; h: number } | null>(null);
+  const [modeStorageReady, setModeStorageReady] = useState(false);
+
+  // Commandes visuelles de la barre réduite Warsh.
+  const [pageTextHidden, setPageTextHidden] = useState(false);
+  const [pageHighlighted, setPageHighlighted] = useState(false);
+  const [pageColored, setPageColored] = useState(false);
+  const [pageUnderlined, setPageUnderlined] = useState(false);
+
+
+  useEffect(() => {
+    if (!menuExpanded) {
+      setModePickerOpen(false);
+      return;
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuExpanded(false);
+        setModePickerOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuExpanded]);
+
+  function startSheetDrag(event: React.PointerEvent<HTMLDivElement>) {
+    const element = menuDetailRef.current;
+    if (!element) return;
+
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {}
+
+    const height = element.getBoundingClientRect().height;
+    sheetDragRef.current = { y: event.clientY, h: height };
+
+    element.style.transition = "none";
+    element.style.maxHeight = "none";
+    element.style.height = `${height}px`;
+  }
+
+  function moveSheetDrag(event: React.PointerEvent<HTMLDivElement>) {
+    const drag = sheetDragRef.current;
+    const element = menuDetailRef.current;
+    if (!drag || !element) return;
+
+    const maximum = window.innerHeight - 12;
+    const height = Math.max(
+      56,
+      Math.min(maximum, drag.h + drag.y - event.clientY),
+    );
+
+    element.style.height = `${height}px`;
+  }
+
+  function endSheetDrag(event: React.PointerEvent<HTMLDivElement>) {
+    const drag = sheetDragRef.current;
+    const element = menuDetailRef.current;
+    sheetDragRef.current = null;
+
+    if (!drag || !element) return;
+
+    const delta = drag.y - event.clientY;
+
+    element.style.transition = "";
+    element.style.height = "";
+    element.style.maxHeight = "";
+
+    if (Math.abs(delta) < 6) {
+      setMenuSnap((value) => value === "half" ? "full" : "half");
+    } else if (delta < -60) {
+      setMenuExpanded(false);
+      setModePickerOpen(false);
+    } else if (delta > 60) {
+      setMenuSnap("full");
+    }
+  }
+
+  const modeStorageKey = `irtaki.mushaf.mode.${mushafId}.${riwayaId}`;
+
+  function getModePositionKey(mode: SecondaryMode) {
+    return `irtaki.mushaf.position.${mushafId}.${riwayaId}.${mode}`;
+  }
+
+  useEffect(() => {
+    try {
+      const savedMode = window.localStorage.getItem(modeStorageKey);
+
+      if (
+        savedMode &&
+        SECONDARY_MODES.some((mode) => mode.id === savedMode)
+      ) {
+        setSecondaryMode(savedMode as SecondaryMode);
+      }
+    } catch {
+      // Le menu reste utilisable si le stockage est indisponible.
+    } finally {
+      setModeStorageReady(true);
+    }
+  }, [modeStorageKey]);
+
+  useEffect(() => {
+    if (!modeStorageReady) return;
+
+    try {
+      window.localStorage.setItem(
+        modeStorageKey,
+        secondaryMode,
+      );
+
+      window.localStorage.setItem(
+        getModePositionKey(secondaryMode),
+        String(pageNumber),
+      );
+    } catch {
+      // La navigation reste utilisable sans stockage.
+    }
+  }, [modeStorageReady, secondaryMode, pageNumber, modeStorageKey]);
+
+  function selectSecondaryMode(mode: string) {
+    const selected = SECONDARY_MODES.find(
+      (item) => item.id === mode,
+    );
+
+    if (!selected) return;
+
+    let targetPage = pageNumber;
+
+    try {
+      const savedPage = Number(
+        window.localStorage.getItem(getModePositionKey(selected.id)),
+      );
+
+      if (
+        Number.isInteger(savedPage) &&
+        savedPage >= 1 &&
+        savedPage <= 604
+      ) {
+        targetPage = savedPage;
+      }
+
+      window.localStorage.setItem(modeStorageKey, selected.id);
+    } catch {
+      // Conserver la page courante si le stockage est indisponible.
+    }
+
+    setSecondaryMode(selected.id);
+    setModePickerOpen(false);
+
+    if (targetPage !== pageNumber) {
+      router.push(`/coran/${riwayaId}/page/${targetPage}`);
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPage() {
+      setPageState({ status: "loading" });
+
+      try {
+        const filename = `page-${String(pageNumber).padStart(3, "0")}.html`;
+
+        const response = await fetch(
+          `/warsh2-html/pages/${filename}`,
+        );
+
+        if (!response.ok) {
+          throw new Error(`Chargement impossible : HTTP ${response.status}`);
+        }
+
+        const html = await response.text();
+        const document = new DOMParser().parseFromString(
+          html,
+          "text/html",
+        );
+
+        const elements = Array.from(
+          document.querySelectorAll<HTMLElement>(
+            ".warsh-lines > .warsh-line",
+          ),
+        );
+
+        if (elements.length === 0) {
+          throw new Error("Aucune ligne Warsh dans le fichier.");
+        }
+
+        const lines: WarshLine[] = elements.map((element, index) => {
+          const isSurahTitle = element.classList.contains("surah-title");
+
+          const text = isSurahTitle
+            ? element.querySelector(".surah-title-text")?.textContent ?? ""
+            : element.textContent ?? "";
+
+          return {
+            lineNumber:
+              Number(element.getAttribute("data-line")) || index + 1,
+            type: isSurahTitle ? "surah-title" : "ayah",
+            text,
+          };
+        });
+
+        if (lines.some((line) => line.text.length === 0)) {
+          throw new Error("Une ligne Warsh est vide.");
+        }
+
+        if (!cancelled) {
+          setPageState({
+            status: "ready",
+            lines,
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setPageState({ status: "error" });
+        }
+      }
+    }
+
+    void loadPage();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pageNumber]);
+
+  return (
+    <div
+      className="mx-auto w-full max-w-3xl space-y-3 pb-24"
+      dir="rtl"
+      data-warsh-hidden={pageTextHidden ? "true" : "false"}
+      data-warsh-highlight={pageHighlighted ? "true" : "false"}
+      data-warsh-colored={pageColored ? "true" : "false"}
+      data-warsh-underlined={pageUnderlined ? "true" : "false"}
+    >
+      <MushafSecondaryMenuShell
+        expanded={menuExpanded}
+        barsVisible={true}
+        view={modePickerOpen ? "modes" : "tools"}
+        snap={menuSnap}
+        onClickCapture={(event) => {
+          const target = event.target;
+
+          if (
+            target instanceof Element &&
+            target.closest("[data-menu-opener]")
+          ) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const next = !modePickerOpen;
+            setModePickerOpen(next);
+            setMenuExpanded(next);
+          }
+        }}
+      >
+        <div data-warsh-secondary-menu>
+        <div
+          ref={menuDetailRef}
+          data-menu-sheet
+          className={`mx-auto flex w-full max-w-3xl flex-col overscroll-contain ${
+            menuExpanded ? "overflow-y-auto" : "overflow-visible"
+          }`}
+        >
+          <div
+            data-sheet-handle
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="اسحب لتغيير ارتفاع القائمة"
+            style={{ height: 44 }}
+            className={`${
+              menuExpanded ? "flex" : "hidden"
+            } sticky top-0 z-20 shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-t-2xl bg-[var(--background)] active:cursor-grabbing`}
+            onPointerDown={startSheetDrag}
+            onPointerMove={moveSheetDrag}
+            onPointerUp={endSheetDrag}
+            onPointerCancel={endSheetDrag}
+          >
+            <span className="pointer-events-none absolute start-3 text-xs font-semibold text-[var(--muted-foreground)]">
+              {modePickerOpen ? "اختيار النشاط" : "أدوات"}
+            </span>
+            <div className="pointer-events-none h-1.5 w-12 rounded-full bg-[var(--muted-foreground)] opacity-60" />
+            <button
+              type="button"
+              data-sheet-close
+              aria-label="إغلاق"
+              title="إغلاق"
+              className="absolute end-1 flex h-10 w-10 items-center justify-center rounded-lg text-base"
+              onClick={() => {
+                setMenuExpanded(false);
+                setModePickerOpen(false);
+              }}
+            >
+              ✕
+            </button>
+          </div>
+
+          <div
+            data-sheet-body
+            className={`flex w-full min-w-0 flex-col gap-3 ${
+              menuExpanded ? "px-2" : "[&>*:not([data-menu-toolbar])]:hidden"
+            }`}
+          >
+        {modePickerOpen && (
+          <div
+            data-warsh-mode-picker
+            data-mode-picker
+            className="absolute bottom-full left-0 right-0 border-t border-[var(--border)] bg-[var(--background)] p-3 shadow-lg"
+          >
+            <div className="mx-auto w-full max-w-3xl">
+              <MushafModePicker
+                modes={SECONDARY_MODES}
+                getImage={(modeId) => MODE_BUTTON_IMAGES[modeId]}
+                selectedMode={secondaryMode}
+                onSelect={selectSecondaryMode}
+              />
+            </div>
+          </div>
+        )}
+
+        <style>{`
+          [data-warsh-hidden="true"] .warsh-mushaf-lines {
+            visibility: hidden;
+          }
+          [data-warsh-highlight="true"] .warsh-mushaf-lines {
+            background: rgba(250, 204, 21, 0.13);
+            border-radius: 8px;
+          }
+          [data-warsh-colored="true"] .warsh-mushaf-lines {
+            color: var(--foreground);
+            text-shadow: 0 0 0.35px currentColor;
+          }
+          [data-warsh-underlined="true"] .warsh-mushaf-lines {
+            text-decoration: underline;
+            text-decoration-color: currentColor;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 5px;
+          }
+          [data-warsh-secondary-menu] [data-warsh-tool] {
+            display: inline-flex;
+            flex: 0 0 auto;
+            min-width: 58px;
+            min-height: 58px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            padding: 2px 5px;
+            font-size: 12px;
+            white-space: nowrap;
+          }
+          [data-warsh-secondary-menu] [data-warsh-tool] img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+          }
+          [data-warsh-secondary-menu] [data-warsh-tool][aria-pressed="true"] {
+            background: var(--muted);
+            outline: 1px solid var(--border);
+          }
+        `}</style>
+
+        <div
+          data-warsh-toolbar
+          data-menu-toolbar
+          data-warsh-toolbar-mode={secondaryMode}
+          aria-label={`أدوات ${SECONDARY_MODES.find((mode) => mode.id === secondaryMode)?.label ?? ""}`}
+          className="flex items-center w-full min-w-0 flex-nowrap gap-1 overflow-x-auto overflow-y-hidden"
+        >
+          <button
+            type="button"
+            data-warsh-mode-opener
+            data-menu-opener
+            aria-label={SECONDARY_MODES.find((mode) => mode.id === secondaryMode)?.label}
+            aria-expanded={modePickerOpen}
+            aria-haspopup="menu"
+            title={SECONDARY_MODES.find((mode) => mode.id === secondaryMode)?.label}
+            style={{
+              width: 72,
+              height: 72,
+              minWidth: 72,
+              minHeight: 72,
+              padding: 0,
+              border: 0,
+              borderRadius: 0,
+              background: "transparent",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <img
+              src={MODE_BUTTON_IMAGES[secondaryMode]}
+              alt=""
+              aria-hidden="true"
+              width={72}
+              height={72}
+              className="h-[72px] w-[72px] object-contain"
+            />
+          </button>
+
+          <button
+            type="button"
+            data-warsh-tool="visibility" data-toolbar-labeled="true"
+            aria-label={pageTextHidden ? "إظهار نص الصفحة" : "إخفاء نص الصفحة"}
+            aria-pressed={pageTextHidden}
+            onClick={() => setPageTextHidden((value) => !value)}
+          >
+            <img
+              src={pageTextHidden ? "/icons/boutons/afficher.png" : "/icons/boutons/cacher.png"}
+              alt=""
+              aria-hidden="true"
+            />
+            <span data-toolbar-label="true">{pageTextHidden ? "إظهار" : "إخفاء"}</span>
+          </button>
+
+          <button
+            type="button"
+            data-warsh-tool="highlight" data-toolbar-labeled="true"
+            aria-label="تظليل"
+            aria-pressed={pageHighlighted}
+            onClick={() => setPageHighlighted((value) => !value)}
+          >
+            <img
+              src={pageHighlighted ? "/icons/boutons/tadlil-on.png" : "/icons/boutons/tadlil-off.png"}
+              alt=""
+              aria-hidden="true"
+            />
+            <span data-toolbar-label="true">تظليل</span>
+          </button>
+
+          <button
+            type="button"
+            data-warsh-tool="colors" data-toolbar-labeled="true"
+            aria-label="تلوين"
+            aria-pressed={pageColored}
+            onClick={() => setPageColored((value) => !value)}
+          >
+            <img
+              src={pageColored ? "/icons/boutons/talwin-on.png" : "/icons/boutons/talwin-off.png"}
+              alt=""
+              aria-hidden="true"
+            />
+            <span data-toolbar-label="true">تلوين</span>
+          </button>
+
+          <button
+            type="button"
+            data-warsh-tool="underline" data-toolbar-labeled="true"
+            aria-label="تسطير"
+            aria-pressed={pageUnderlined}
+            onClick={() => setPageUnderlined((value) => !value)}
+          >
+            <img
+              src={pageUnderlined ? "/icons/boutons/tastir-on.png" : "/icons/boutons/tastir-off.png"}
+              alt=""
+              aria-hidden="true"
+            />
+            <span data-toolbar-label="true">تسطير</span>
+          </button>
+          </div>
+        </div>
+        </div>
+      </MushafSecondaryMenuShell>
+
+
+      <article
+      className="mx-auto max-w-3xl rounded-xl border border-[var(--border)] bg-[var(--background)] p-2 sm:p-8"
+      dir="rtl"
+      data-mushaf-page={pageNumber}
+      data-mushaf-id={mushafId}
+      data-mushaf-riwaya={riwayaId}
+    >
+      {pageState.status === "loading" && (
+        <p role="status" className="p-8 text-center text-sm">
+          تحميل صفحة المصحف...
+        </p>
+      )}
+
+      {pageState.status === "error" && (
+        <p
+          role="alert"
+          className="rounded-lg border border-[var(--border)] p-8 text-center text-sm"
+        >
+          تعذر تحميل صفحة المصحف. يرجى تحديث الصفحة.
+        </p>
+      )}
+
+      {pageState.status === "ready" && (
+        <div
+          className="warsh-mushaf-lines"
+          data-mushaf-lines={pageState.lines.length}
+        >
+          {pageState.lines.map((line) => {
+            if (line.type === "surah-title") {
+              return (
+                <div
+                  key={`${line.lineNumber}-title`}
+                  className="warsh-mushaf-line warsh-mushaf-surah-title"
+                  data-mushaf-line
+                  data-mushaf-line-type="surah_name"
+                  data-mushaf-line-number={line.lineNumber}
+                >
+                  <img
+                    className="warsh-mushaf-surah-frame"
+                    src="/warsh2-html/assets/border-aya.png"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <span className="warsh-mushaf-surah-text" dir="rtl">
+                    {line.text}
+                  </span>
+                </div>
+              );
+            }
+
+            return (
+              <div
+                key={`${line.lineNumber}-ayah`}
+                className="warsh-mushaf-line"
+                dir="rtl"
+                data-mushaf-line
+                data-mushaf-line-type="ayah"
+                data-mushaf-line-number={line.lineNumber}
+              >
+                {line.text}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      </article>
+    </div>
+  );
+}

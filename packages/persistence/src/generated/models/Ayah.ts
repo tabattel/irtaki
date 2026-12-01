@@ -36,6 +36,7 @@ export type AyahAvgAggregateOutputType = {
   manzil: number | null
   ruku: number | null
   numberInHafs: number | null
+  mushafId: number | null
 }
 
 export type AyahSumAggregateOutputType = {
@@ -48,6 +49,7 @@ export type AyahSumAggregateOutputType = {
   manzil: number | null
   ruku: number | null
   numberInHafs: number[]
+  mushafId: number | null
 }
 
 export type AyahMinAggregateOutputType = {
@@ -61,6 +63,7 @@ export type AyahMinAggregateOutputType = {
   manzil: number | null
   ruku: number | null
   marker: string | null
+  mushafId: number | null
 }
 
 export type AyahMaxAggregateOutputType = {
@@ -74,6 +77,7 @@ export type AyahMaxAggregateOutputType = {
   manzil: number | null
   ruku: number | null
   marker: string | null
+  mushafId: number | null
 }
 
 export type AyahCountAggregateOutputType = {
@@ -88,6 +92,7 @@ export type AyahCountAggregateOutputType = {
   ruku: number
   marker: number
   numberInHafs: number
+  mushafId: number
   _all: number
 }
 
@@ -102,6 +107,7 @@ export type AyahAvgAggregateInputType = {
   manzil?: true
   ruku?: true
   numberInHafs?: true
+  mushafId?: true
 }
 
 export type AyahSumAggregateInputType = {
@@ -114,6 +120,7 @@ export type AyahSumAggregateInputType = {
   manzil?: true
   ruku?: true
   numberInHafs?: true
+  mushafId?: true
 }
 
 export type AyahMinAggregateInputType = {
@@ -127,6 +134,7 @@ export type AyahMinAggregateInputType = {
   manzil?: true
   ruku?: true
   marker?: true
+  mushafId?: true
 }
 
 export type AyahMaxAggregateInputType = {
@@ -140,6 +148,7 @@ export type AyahMaxAggregateInputType = {
   manzil?: true
   ruku?: true
   marker?: true
+  mushafId?: true
 }
 
 export type AyahCountAggregateInputType = {
@@ -154,6 +163,7 @@ export type AyahCountAggregateInputType = {
   ruku?: true
   marker?: true
   numberInHafs?: true
+  mushafId?: true
   _all?: true
 }
 
@@ -255,6 +265,7 @@ export type AyahGroupByOutputType = {
   ruku: number
   marker: string
   numberInHafs: number[]
+  mushafId: number
   _count: AyahCountAggregateOutputType | null
   _avg: AyahAvgAggregateOutputType | null
   _sum: AyahSumAggregateOutputType | null
@@ -292,11 +303,19 @@ export type AyahWhereInput = {
   ruku?: Prisma.IntFilter<"Ayah"> | number
   marker?: Prisma.StringFilter<"Ayah"> | string
   numberInHafs?: Prisma.IntNullableListFilter<"Ayah">
+  mushafId?: Prisma.IntFilter<"Ayah"> | number
   surah?: Prisma.XOR<Prisma.SurahScalarRelationFilter, Prisma.SurahWhereInput>
+  mushaf?: Prisma.XOR<Prisma.MushafScalarRelationFilter, Prisma.MushafWhereInput>
+  warshCorrespondences?: Prisma.AyahCorrespondenceListRelationFilter
+  hafsCorrespondences?: Prisma.AyahCorrespondenceListRelationFilter
   annotations?: Prisma.AnnotationListRelationFilter
   audioTracks?: Prisma.AudioTrackListRelationFilter
   activityTraces?: Prisma.ActivityAyahTraceListRelationFilter
   recitationSegments?: Prisma.RecitationSegmentListRelationFilter
+  mushafActionEvents?: Prisma.MushafActionEventAyahListRelationFilter
+  hadefTargets?: Prisma.HadefTargetAyahListRelationFilter
+  hadefProgress?: Prisma.HadefAyahProgressListRelationFilter
+  hadefActivityEvents?: Prisma.HadefActivityAyahListRelationFilter
 }
 
 export type AyahOrderByWithRelationInput = {
@@ -311,16 +330,24 @@ export type AyahOrderByWithRelationInput = {
   ruku?: Prisma.SortOrder
   marker?: Prisma.SortOrder
   numberInHafs?: Prisma.SortOrder
+  mushafId?: Prisma.SortOrder
   surah?: Prisma.SurahOrderByWithRelationInput
+  mushaf?: Prisma.MushafOrderByWithRelationInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceOrderByRelationAggregateInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceOrderByRelationAggregateInput
   annotations?: Prisma.AnnotationOrderByRelationAggregateInput
   audioTracks?: Prisma.AudioTrackOrderByRelationAggregateInput
   activityTraces?: Prisma.ActivityAyahTraceOrderByRelationAggregateInput
   recitationSegments?: Prisma.RecitationSegmentOrderByRelationAggregateInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahOrderByRelationAggregateInput
+  hadefTargets?: Prisma.HadefTargetAyahOrderByRelationAggregateInput
+  hadefProgress?: Prisma.HadefAyahProgressOrderByRelationAggregateInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahOrderByRelationAggregateInput
 }
 
 export type AyahWhereUniqueInput = Prisma.AtLeast<{
   id?: number
-  surahNumber_number?: Prisma.AyahSurahNumberNumberCompoundUniqueInput
+  mushafId_surahNumber_number?: Prisma.AyahMushafIdSurahNumberNumberCompoundUniqueInput
   AND?: Prisma.AyahWhereInput | Prisma.AyahWhereInput[]
   OR?: Prisma.AyahWhereInput[]
   NOT?: Prisma.AyahWhereInput | Prisma.AyahWhereInput[]
@@ -334,12 +361,20 @@ export type AyahWhereUniqueInput = Prisma.AtLeast<{
   ruku?: Prisma.IntFilter<"Ayah"> | number
   marker?: Prisma.StringFilter<"Ayah"> | string
   numberInHafs?: Prisma.IntNullableListFilter<"Ayah">
+  mushafId?: Prisma.IntFilter<"Ayah"> | number
   surah?: Prisma.XOR<Prisma.SurahScalarRelationFilter, Prisma.SurahWhereInput>
+  mushaf?: Prisma.XOR<Prisma.MushafScalarRelationFilter, Prisma.MushafWhereInput>
+  warshCorrespondences?: Prisma.AyahCorrespondenceListRelationFilter
+  hafsCorrespondences?: Prisma.AyahCorrespondenceListRelationFilter
   annotations?: Prisma.AnnotationListRelationFilter
   audioTracks?: Prisma.AudioTrackListRelationFilter
   activityTraces?: Prisma.ActivityAyahTraceListRelationFilter
   recitationSegments?: Prisma.RecitationSegmentListRelationFilter
-}, "id" | "surahNumber_number">
+  mushafActionEvents?: Prisma.MushafActionEventAyahListRelationFilter
+  hadefTargets?: Prisma.HadefTargetAyahListRelationFilter
+  hadefProgress?: Prisma.HadefAyahProgressListRelationFilter
+  hadefActivityEvents?: Prisma.HadefActivityAyahListRelationFilter
+}, "id" | "mushafId_surahNumber_number">
 
 export type AyahOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -353,6 +388,7 @@ export type AyahOrderByWithAggregationInput = {
   ruku?: Prisma.SortOrder
   marker?: Prisma.SortOrder
   numberInHafs?: Prisma.SortOrder
+  mushafId?: Prisma.SortOrder
   _count?: Prisma.AyahCountOrderByAggregateInput
   _avg?: Prisma.AyahAvgOrderByAggregateInput
   _max?: Prisma.AyahMaxOrderByAggregateInput
@@ -375,10 +411,10 @@ export type AyahScalarWhereWithAggregatesInput = {
   ruku?: Prisma.IntWithAggregatesFilter<"Ayah"> | number
   marker?: Prisma.StringWithAggregatesFilter<"Ayah"> | string
   numberInHafs?: Prisma.IntNullableListFilter<"Ayah">
+  mushafId?: Prisma.IntWithAggregatesFilter<"Ayah"> | number
 }
 
 export type AyahCreateInput = {
-  id: number
   number: number
   text: string
   pageNumber: number
@@ -389,14 +425,21 @@ export type AyahCreateInput = {
   marker: string
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
   surah: Prisma.SurahCreateNestedOneWithoutAyahsInput
+  mushaf?: Prisma.MushafCreateNestedOneWithoutAyahsInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutHafsAyahInput
   annotations?: Prisma.AnnotationCreateNestedManyWithoutAyahInput
   audioTracks?: Prisma.AudioTrackCreateNestedManyWithoutAyahInput
   activityTraces?: Prisma.ActivityAyahTraceCreateNestedManyWithoutAyahInput
   recitationSegments?: Prisma.RecitationSegmentCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutAyahInput
 }
 
 export type AyahUncheckedCreateInput = {
-  id: number
+  id?: number
   number: number
   surahNumber: number
   text: string
@@ -407,14 +450,20 @@ export type AyahUncheckedCreateInput = {
   ruku: number
   marker: string
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutHafsAyahInput
   annotations?: Prisma.AnnotationUncheckedCreateNestedManyWithoutAyahInput
   audioTracks?: Prisma.AudioTrackUncheckedCreateNestedManyWithoutAyahInput
   activityTraces?: Prisma.ActivityAyahTraceUncheckedCreateNestedManyWithoutAyahInput
   recitationSegments?: Prisma.RecitationSegmentUncheckedCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutAyahInput
 }
 
 export type AyahUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
   number?: Prisma.IntFieldUpdateOperationsInput | number
   text?: Prisma.StringFieldUpdateOperationsInput | string
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -425,10 +474,17 @@ export type AyahUpdateInput = {
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
   surah?: Prisma.SurahUpdateOneRequiredWithoutAyahsNestedInput
+  mushaf?: Prisma.MushafUpdateOneRequiredWithoutAyahsNestedInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutHafsAyahNestedInput
   annotations?: Prisma.AnnotationUpdateManyWithoutAyahNestedInput
   audioTracks?: Prisma.AudioTrackUpdateManyWithoutAyahNestedInput
   activityTraces?: Prisma.ActivityAyahTraceUpdateManyWithoutAyahNestedInput
   recitationSegments?: Prisma.RecitationSegmentUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUpdateManyWithoutAyahNestedInput
 }
 
 export type AyahUncheckedUpdateInput = {
@@ -443,14 +499,21 @@ export type AyahUncheckedUpdateInput = {
   ruku?: Prisma.IntFieldUpdateOperationsInput | number
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutHafsAyahNestedInput
   annotations?: Prisma.AnnotationUncheckedUpdateManyWithoutAyahNestedInput
   audioTracks?: Prisma.AudioTrackUncheckedUpdateManyWithoutAyahNestedInput
   activityTraces?: Prisma.ActivityAyahTraceUncheckedUpdateManyWithoutAyahNestedInput
   recitationSegments?: Prisma.RecitationSegmentUncheckedUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutAyahNestedInput
 }
 
 export type AyahCreateManyInput = {
-  id: number
+  id?: number
   number: number
   surahNumber: number
   text: string
@@ -461,10 +524,10 @@ export type AyahCreateManyInput = {
   ruku: number
   marker: string
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
 }
 
 export type AyahUpdateManyMutationInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
   number?: Prisma.IntFieldUpdateOperationsInput | number
   text?: Prisma.StringFieldUpdateOperationsInput | string
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -488,6 +551,7 @@ export type AyahUncheckedUpdateManyInput = {
   ruku?: Prisma.IntFieldUpdateOperationsInput | number
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type AyahListRelationFilter = {
@@ -508,7 +572,8 @@ export type IntNullableListFilter<$PrismaModel = never> = {
   isEmpty?: boolean
 }
 
-export type AyahSurahNumberNumberCompoundUniqueInput = {
+export type AyahMushafIdSurahNumberNumberCompoundUniqueInput = {
+  mushafId: number
   surahNumber: number
   number: number
 }
@@ -525,6 +590,7 @@ export type AyahCountOrderByAggregateInput = {
   ruku?: Prisma.SortOrder
   marker?: Prisma.SortOrder
   numberInHafs?: Prisma.SortOrder
+  mushafId?: Prisma.SortOrder
 }
 
 export type AyahAvgOrderByAggregateInput = {
@@ -537,6 +603,7 @@ export type AyahAvgOrderByAggregateInput = {
   manzil?: Prisma.SortOrder
   ruku?: Prisma.SortOrder
   numberInHafs?: Prisma.SortOrder
+  mushafId?: Prisma.SortOrder
 }
 
 export type AyahMaxOrderByAggregateInput = {
@@ -550,6 +617,7 @@ export type AyahMaxOrderByAggregateInput = {
   manzil?: Prisma.SortOrder
   ruku?: Prisma.SortOrder
   marker?: Prisma.SortOrder
+  mushafId?: Prisma.SortOrder
 }
 
 export type AyahMinOrderByAggregateInput = {
@@ -563,6 +631,7 @@ export type AyahMinOrderByAggregateInput = {
   manzil?: Prisma.SortOrder
   ruku?: Prisma.SortOrder
   marker?: Prisma.SortOrder
+  mushafId?: Prisma.SortOrder
 }
 
 export type AyahSumOrderByAggregateInput = {
@@ -575,11 +644,54 @@ export type AyahSumOrderByAggregateInput = {
   manzil?: Prisma.SortOrder
   ruku?: Prisma.SortOrder
   numberInHafs?: Prisma.SortOrder
+  mushafId?: Prisma.SortOrder
 }
 
 export type AyahScalarRelationFilter = {
   is?: Prisma.AyahWhereInput
   isNot?: Prisma.AyahWhereInput
+}
+
+export type AyahCreateNestedManyWithoutMushafInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutMushafInput, Prisma.AyahUncheckedCreateWithoutMushafInput> | Prisma.AyahCreateWithoutMushafInput[] | Prisma.AyahUncheckedCreateWithoutMushafInput[]
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutMushafInput | Prisma.AyahCreateOrConnectWithoutMushafInput[]
+  createMany?: Prisma.AyahCreateManyMushafInputEnvelope
+  connect?: Prisma.AyahWhereUniqueInput | Prisma.AyahWhereUniqueInput[]
+}
+
+export type AyahUncheckedCreateNestedManyWithoutMushafInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutMushafInput, Prisma.AyahUncheckedCreateWithoutMushafInput> | Prisma.AyahCreateWithoutMushafInput[] | Prisma.AyahUncheckedCreateWithoutMushafInput[]
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutMushafInput | Prisma.AyahCreateOrConnectWithoutMushafInput[]
+  createMany?: Prisma.AyahCreateManyMushafInputEnvelope
+  connect?: Prisma.AyahWhereUniqueInput | Prisma.AyahWhereUniqueInput[]
+}
+
+export type AyahUpdateManyWithoutMushafNestedInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutMushafInput, Prisma.AyahUncheckedCreateWithoutMushafInput> | Prisma.AyahCreateWithoutMushafInput[] | Prisma.AyahUncheckedCreateWithoutMushafInput[]
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutMushafInput | Prisma.AyahCreateOrConnectWithoutMushafInput[]
+  upsert?: Prisma.AyahUpsertWithWhereUniqueWithoutMushafInput | Prisma.AyahUpsertWithWhereUniqueWithoutMushafInput[]
+  createMany?: Prisma.AyahCreateManyMushafInputEnvelope
+  set?: Prisma.AyahWhereUniqueInput | Prisma.AyahWhereUniqueInput[]
+  disconnect?: Prisma.AyahWhereUniqueInput | Prisma.AyahWhereUniqueInput[]
+  delete?: Prisma.AyahWhereUniqueInput | Prisma.AyahWhereUniqueInput[]
+  connect?: Prisma.AyahWhereUniqueInput | Prisma.AyahWhereUniqueInput[]
+  update?: Prisma.AyahUpdateWithWhereUniqueWithoutMushafInput | Prisma.AyahUpdateWithWhereUniqueWithoutMushafInput[]
+  updateMany?: Prisma.AyahUpdateManyWithWhereWithoutMushafInput | Prisma.AyahUpdateManyWithWhereWithoutMushafInput[]
+  deleteMany?: Prisma.AyahScalarWhereInput | Prisma.AyahScalarWhereInput[]
+}
+
+export type AyahUncheckedUpdateManyWithoutMushafNestedInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutMushafInput, Prisma.AyahUncheckedCreateWithoutMushafInput> | Prisma.AyahCreateWithoutMushafInput[] | Prisma.AyahUncheckedCreateWithoutMushafInput[]
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutMushafInput | Prisma.AyahCreateOrConnectWithoutMushafInput[]
+  upsert?: Prisma.AyahUpsertWithWhereUniqueWithoutMushafInput | Prisma.AyahUpsertWithWhereUniqueWithoutMushafInput[]
+  createMany?: Prisma.AyahCreateManyMushafInputEnvelope
+  set?: Prisma.AyahWhereUniqueInput | Prisma.AyahWhereUniqueInput[]
+  disconnect?: Prisma.AyahWhereUniqueInput | Prisma.AyahWhereUniqueInput[]
+  delete?: Prisma.AyahWhereUniqueInput | Prisma.AyahWhereUniqueInput[]
+  connect?: Prisma.AyahWhereUniqueInput | Prisma.AyahWhereUniqueInput[]
+  update?: Prisma.AyahUpdateWithWhereUniqueWithoutMushafInput | Prisma.AyahUpdateWithWhereUniqueWithoutMushafInput[]
+  updateMany?: Prisma.AyahUpdateManyWithWhereWithoutMushafInput | Prisma.AyahUpdateManyWithWhereWithoutMushafInput[]
+  deleteMany?: Prisma.AyahScalarWhereInput | Prisma.AyahScalarWhereInput[]
 }
 
 export type AyahCreateNestedManyWithoutSurahInput = {
@@ -689,8 +801,91 @@ export type AyahUpdateOneRequiredWithoutRecitationSegmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AyahUpdateToOneWithWhereWithoutRecitationSegmentsInput, Prisma.AyahUpdateWithoutRecitationSegmentsInput>, Prisma.AyahUncheckedUpdateWithoutRecitationSegmentsInput>
 }
 
-export type AyahCreateWithoutSurahInput = {
-  id: number
+export type AyahCreateNestedOneWithoutMushafActionEventsInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutMushafActionEventsInput, Prisma.AyahUncheckedCreateWithoutMushafActionEventsInput>
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutMushafActionEventsInput
+  connect?: Prisma.AyahWhereUniqueInput
+}
+
+export type AyahUpdateOneRequiredWithoutMushafActionEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutMushafActionEventsInput, Prisma.AyahUncheckedCreateWithoutMushafActionEventsInput>
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutMushafActionEventsInput
+  upsert?: Prisma.AyahUpsertWithoutMushafActionEventsInput
+  connect?: Prisma.AyahWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AyahUpdateToOneWithWhereWithoutMushafActionEventsInput, Prisma.AyahUpdateWithoutMushafActionEventsInput>, Prisma.AyahUncheckedUpdateWithoutMushafActionEventsInput>
+}
+
+export type AyahCreateNestedOneWithoutHadefTargetsInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutHadefTargetsInput, Prisma.AyahUncheckedCreateWithoutHadefTargetsInput>
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutHadefTargetsInput
+  connect?: Prisma.AyahWhereUniqueInput
+}
+
+export type AyahUpdateOneRequiredWithoutHadefTargetsNestedInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutHadefTargetsInput, Prisma.AyahUncheckedCreateWithoutHadefTargetsInput>
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutHadefTargetsInput
+  upsert?: Prisma.AyahUpsertWithoutHadefTargetsInput
+  connect?: Prisma.AyahWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AyahUpdateToOneWithWhereWithoutHadefTargetsInput, Prisma.AyahUpdateWithoutHadefTargetsInput>, Prisma.AyahUncheckedUpdateWithoutHadefTargetsInput>
+}
+
+export type AyahCreateNestedOneWithoutHadefProgressInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutHadefProgressInput, Prisma.AyahUncheckedCreateWithoutHadefProgressInput>
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutHadefProgressInput
+  connect?: Prisma.AyahWhereUniqueInput
+}
+
+export type AyahUpdateOneRequiredWithoutHadefProgressNestedInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutHadefProgressInput, Prisma.AyahUncheckedCreateWithoutHadefProgressInput>
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutHadefProgressInput
+  upsert?: Prisma.AyahUpsertWithoutHadefProgressInput
+  connect?: Prisma.AyahWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AyahUpdateToOneWithWhereWithoutHadefProgressInput, Prisma.AyahUpdateWithoutHadefProgressInput>, Prisma.AyahUncheckedUpdateWithoutHadefProgressInput>
+}
+
+export type AyahCreateNestedOneWithoutHadefActivityEventsInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutHadefActivityEventsInput, Prisma.AyahUncheckedCreateWithoutHadefActivityEventsInput>
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutHadefActivityEventsInput
+  connect?: Prisma.AyahWhereUniqueInput
+}
+
+export type AyahUpdateOneRequiredWithoutHadefActivityEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutHadefActivityEventsInput, Prisma.AyahUncheckedCreateWithoutHadefActivityEventsInput>
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutHadefActivityEventsInput
+  upsert?: Prisma.AyahUpsertWithoutHadefActivityEventsInput
+  connect?: Prisma.AyahWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AyahUpdateToOneWithWhereWithoutHadefActivityEventsInput, Prisma.AyahUpdateWithoutHadefActivityEventsInput>, Prisma.AyahUncheckedUpdateWithoutHadefActivityEventsInput>
+}
+
+export type AyahCreateNestedOneWithoutWarshCorrespondencesInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutWarshCorrespondencesInput, Prisma.AyahUncheckedCreateWithoutWarshCorrespondencesInput>
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutWarshCorrespondencesInput
+  connect?: Prisma.AyahWhereUniqueInput
+}
+
+export type AyahCreateNestedOneWithoutHafsCorrespondencesInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutHafsCorrespondencesInput, Prisma.AyahUncheckedCreateWithoutHafsCorrespondencesInput>
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutHafsCorrespondencesInput
+  connect?: Prisma.AyahWhereUniqueInput
+}
+
+export type AyahUpdateOneRequiredWithoutWarshCorrespondencesNestedInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutWarshCorrespondencesInput, Prisma.AyahUncheckedCreateWithoutWarshCorrespondencesInput>
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutWarshCorrespondencesInput
+  upsert?: Prisma.AyahUpsertWithoutWarshCorrespondencesInput
+  connect?: Prisma.AyahWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AyahUpdateToOneWithWhereWithoutWarshCorrespondencesInput, Prisma.AyahUpdateWithoutWarshCorrespondencesInput>, Prisma.AyahUncheckedUpdateWithoutWarshCorrespondencesInput>
+}
+
+export type AyahUpdateOneRequiredWithoutHafsCorrespondencesNestedInput = {
+  create?: Prisma.XOR<Prisma.AyahCreateWithoutHafsCorrespondencesInput, Prisma.AyahUncheckedCreateWithoutHafsCorrespondencesInput>
+  connectOrCreate?: Prisma.AyahCreateOrConnectWithoutHafsCorrespondencesInput
+  upsert?: Prisma.AyahUpsertWithoutHafsCorrespondencesInput
+  connect?: Prisma.AyahWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AyahUpdateToOneWithWhereWithoutHafsCorrespondencesInput, Prisma.AyahUpdateWithoutHafsCorrespondencesInput>, Prisma.AyahUncheckedUpdateWithoutHafsCorrespondencesInput>
+}
+
+export type AyahCreateWithoutMushafInput = {
   number: number
   text: string
   pageNumber: number
@@ -700,14 +895,88 @@ export type AyahCreateWithoutSurahInput = {
   ruku: number
   marker: string
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  surah: Prisma.SurahCreateNestedOneWithoutAyahsInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutHafsAyahInput
   annotations?: Prisma.AnnotationCreateNestedManyWithoutAyahInput
   audioTracks?: Prisma.AudioTrackCreateNestedManyWithoutAyahInput
   activityTraces?: Prisma.ActivityAyahTraceCreateNestedManyWithoutAyahInput
   recitationSegments?: Prisma.RecitationSegmentCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutAyahInput
 }
 
-export type AyahUncheckedCreateWithoutSurahInput = {
-  id: number
+export type AyahUncheckedCreateWithoutMushafInput = {
+  id?: number
+  number: number
+  surahNumber: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutHafsAyahInput
+  annotations?: Prisma.AnnotationUncheckedCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackUncheckedCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutAyahInput
+}
+
+export type AyahCreateOrConnectWithoutMushafInput = {
+  where: Prisma.AyahWhereUniqueInput
+  create: Prisma.XOR<Prisma.AyahCreateWithoutMushafInput, Prisma.AyahUncheckedCreateWithoutMushafInput>
+}
+
+export type AyahCreateManyMushafInputEnvelope = {
+  data: Prisma.AyahCreateManyMushafInput | Prisma.AyahCreateManyMushafInput[]
+  skipDuplicates?: boolean
+}
+
+export type AyahUpsertWithWhereUniqueWithoutMushafInput = {
+  where: Prisma.AyahWhereUniqueInput
+  update: Prisma.XOR<Prisma.AyahUpdateWithoutMushafInput, Prisma.AyahUncheckedUpdateWithoutMushafInput>
+  create: Prisma.XOR<Prisma.AyahCreateWithoutMushafInput, Prisma.AyahUncheckedCreateWithoutMushafInput>
+}
+
+export type AyahUpdateWithWhereUniqueWithoutMushafInput = {
+  where: Prisma.AyahWhereUniqueInput
+  data: Prisma.XOR<Prisma.AyahUpdateWithoutMushafInput, Prisma.AyahUncheckedUpdateWithoutMushafInput>
+}
+
+export type AyahUpdateManyWithWhereWithoutMushafInput = {
+  where: Prisma.AyahScalarWhereInput
+  data: Prisma.XOR<Prisma.AyahUpdateManyMutationInput, Prisma.AyahUncheckedUpdateManyWithoutMushafInput>
+}
+
+export type AyahScalarWhereInput = {
+  AND?: Prisma.AyahScalarWhereInput | Prisma.AyahScalarWhereInput[]
+  OR?: Prisma.AyahScalarWhereInput[]
+  NOT?: Prisma.AyahScalarWhereInput | Prisma.AyahScalarWhereInput[]
+  id?: Prisma.IntFilter<"Ayah"> | number
+  number?: Prisma.IntFilter<"Ayah"> | number
+  surahNumber?: Prisma.IntFilter<"Ayah"> | number
+  text?: Prisma.StringFilter<"Ayah"> | string
+  pageNumber?: Prisma.IntFilter<"Ayah"> | number
+  juz?: Prisma.IntFilter<"Ayah"> | number
+  hizb?: Prisma.IntFilter<"Ayah"> | number
+  manzil?: Prisma.IntFilter<"Ayah"> | number
+  ruku?: Prisma.IntFilter<"Ayah"> | number
+  marker?: Prisma.StringFilter<"Ayah"> | string
+  numberInHafs?: Prisma.IntNullableListFilter<"Ayah">
+  mushafId?: Prisma.IntFilter<"Ayah"> | number
+}
+
+export type AyahCreateWithoutSurahInput = {
   number: number
   text: string
   pageNumber: number
@@ -717,10 +986,41 @@ export type AyahUncheckedCreateWithoutSurahInput = {
   ruku: number
   marker: string
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushaf?: Prisma.MushafCreateNestedOneWithoutAyahsInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutHafsAyahInput
+  annotations?: Prisma.AnnotationCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutAyahInput
+}
+
+export type AyahUncheckedCreateWithoutSurahInput = {
+  id?: number
+  number: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutHafsAyahInput
   annotations?: Prisma.AnnotationUncheckedCreateNestedManyWithoutAyahInput
   audioTracks?: Prisma.AudioTrackUncheckedCreateNestedManyWithoutAyahInput
   activityTraces?: Prisma.ActivityAyahTraceUncheckedCreateNestedManyWithoutAyahInput
   recitationSegments?: Prisma.RecitationSegmentUncheckedCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutAyahInput
 }
 
 export type AyahCreateOrConnectWithoutSurahInput = {
@@ -749,25 +1049,7 @@ export type AyahUpdateManyWithWhereWithoutSurahInput = {
   data: Prisma.XOR<Prisma.AyahUpdateManyMutationInput, Prisma.AyahUncheckedUpdateManyWithoutSurahInput>
 }
 
-export type AyahScalarWhereInput = {
-  AND?: Prisma.AyahScalarWhereInput | Prisma.AyahScalarWhereInput[]
-  OR?: Prisma.AyahScalarWhereInput[]
-  NOT?: Prisma.AyahScalarWhereInput | Prisma.AyahScalarWhereInput[]
-  id?: Prisma.IntFilter<"Ayah"> | number
-  number?: Prisma.IntFilter<"Ayah"> | number
-  surahNumber?: Prisma.IntFilter<"Ayah"> | number
-  text?: Prisma.StringFilter<"Ayah"> | string
-  pageNumber?: Prisma.IntFilter<"Ayah"> | number
-  juz?: Prisma.IntFilter<"Ayah"> | number
-  hizb?: Prisma.IntFilter<"Ayah"> | number
-  manzil?: Prisma.IntFilter<"Ayah"> | number
-  ruku?: Prisma.IntFilter<"Ayah"> | number
-  marker?: Prisma.StringFilter<"Ayah"> | string
-  numberInHafs?: Prisma.IntNullableListFilter<"Ayah">
-}
-
 export type AyahCreateWithoutAudioTracksInput = {
-  id: number
   number: number
   text: string
   pageNumber: number
@@ -778,13 +1060,20 @@ export type AyahCreateWithoutAudioTracksInput = {
   marker: string
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
   surah: Prisma.SurahCreateNestedOneWithoutAyahsInput
+  mushaf?: Prisma.MushafCreateNestedOneWithoutAyahsInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutHafsAyahInput
   annotations?: Prisma.AnnotationCreateNestedManyWithoutAyahInput
   activityTraces?: Prisma.ActivityAyahTraceCreateNestedManyWithoutAyahInput
   recitationSegments?: Prisma.RecitationSegmentCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutAyahInput
 }
 
 export type AyahUncheckedCreateWithoutAudioTracksInput = {
-  id: number
+  id?: number
   number: number
   surahNumber: number
   text: string
@@ -795,9 +1084,16 @@ export type AyahUncheckedCreateWithoutAudioTracksInput = {
   ruku: number
   marker: string
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutHafsAyahInput
   annotations?: Prisma.AnnotationUncheckedCreateNestedManyWithoutAyahInput
   activityTraces?: Prisma.ActivityAyahTraceUncheckedCreateNestedManyWithoutAyahInput
   recitationSegments?: Prisma.RecitationSegmentUncheckedCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutAyahInput
 }
 
 export type AyahCreateOrConnectWithoutAudioTracksInput = {
@@ -817,7 +1113,6 @@ export type AyahUpdateToOneWithWhereWithoutAudioTracksInput = {
 }
 
 export type AyahUpdateWithoutAudioTracksInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
   number?: Prisma.IntFieldUpdateOperationsInput | number
   text?: Prisma.StringFieldUpdateOperationsInput | string
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -828,9 +1123,16 @@ export type AyahUpdateWithoutAudioTracksInput = {
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
   surah?: Prisma.SurahUpdateOneRequiredWithoutAyahsNestedInput
+  mushaf?: Prisma.MushafUpdateOneRequiredWithoutAyahsNestedInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutHafsAyahNestedInput
   annotations?: Prisma.AnnotationUpdateManyWithoutAyahNestedInput
   activityTraces?: Prisma.ActivityAyahTraceUpdateManyWithoutAyahNestedInput
   recitationSegments?: Prisma.RecitationSegmentUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUpdateManyWithoutAyahNestedInput
 }
 
 export type AyahUncheckedUpdateWithoutAudioTracksInput = {
@@ -845,13 +1147,19 @@ export type AyahUncheckedUpdateWithoutAudioTracksInput = {
   ruku?: Prisma.IntFieldUpdateOperationsInput | number
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutHafsAyahNestedInput
   annotations?: Prisma.AnnotationUncheckedUpdateManyWithoutAyahNestedInput
   activityTraces?: Prisma.ActivityAyahTraceUncheckedUpdateManyWithoutAyahNestedInput
   recitationSegments?: Prisma.RecitationSegmentUncheckedUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutAyahNestedInput
 }
 
 export type AyahCreateWithoutAnnotationsInput = {
-  id: number
   number: number
   text: string
   pageNumber: number
@@ -862,13 +1170,20 @@ export type AyahCreateWithoutAnnotationsInput = {
   marker: string
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
   surah: Prisma.SurahCreateNestedOneWithoutAyahsInput
+  mushaf?: Prisma.MushafCreateNestedOneWithoutAyahsInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutHafsAyahInput
   audioTracks?: Prisma.AudioTrackCreateNestedManyWithoutAyahInput
   activityTraces?: Prisma.ActivityAyahTraceCreateNestedManyWithoutAyahInput
   recitationSegments?: Prisma.RecitationSegmentCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutAyahInput
 }
 
 export type AyahUncheckedCreateWithoutAnnotationsInput = {
-  id: number
+  id?: number
   number: number
   surahNumber: number
   text: string
@@ -879,9 +1194,16 @@ export type AyahUncheckedCreateWithoutAnnotationsInput = {
   ruku: number
   marker: string
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutHafsAyahInput
   audioTracks?: Prisma.AudioTrackUncheckedCreateNestedManyWithoutAyahInput
   activityTraces?: Prisma.ActivityAyahTraceUncheckedCreateNestedManyWithoutAyahInput
   recitationSegments?: Prisma.RecitationSegmentUncheckedCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutAyahInput
 }
 
 export type AyahCreateOrConnectWithoutAnnotationsInput = {
@@ -901,7 +1223,6 @@ export type AyahUpdateToOneWithWhereWithoutAnnotationsInput = {
 }
 
 export type AyahUpdateWithoutAnnotationsInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
   number?: Prisma.IntFieldUpdateOperationsInput | number
   text?: Prisma.StringFieldUpdateOperationsInput | string
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -912,9 +1233,16 @@ export type AyahUpdateWithoutAnnotationsInput = {
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
   surah?: Prisma.SurahUpdateOneRequiredWithoutAyahsNestedInput
+  mushaf?: Prisma.MushafUpdateOneRequiredWithoutAyahsNestedInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutHafsAyahNestedInput
   audioTracks?: Prisma.AudioTrackUpdateManyWithoutAyahNestedInput
   activityTraces?: Prisma.ActivityAyahTraceUpdateManyWithoutAyahNestedInput
   recitationSegments?: Prisma.RecitationSegmentUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUpdateManyWithoutAyahNestedInput
 }
 
 export type AyahUncheckedUpdateWithoutAnnotationsInput = {
@@ -929,13 +1257,19 @@ export type AyahUncheckedUpdateWithoutAnnotationsInput = {
   ruku?: Prisma.IntFieldUpdateOperationsInput | number
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutHafsAyahNestedInput
   audioTracks?: Prisma.AudioTrackUncheckedUpdateManyWithoutAyahNestedInput
   activityTraces?: Prisma.ActivityAyahTraceUncheckedUpdateManyWithoutAyahNestedInput
   recitationSegments?: Prisma.RecitationSegmentUncheckedUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutAyahNestedInput
 }
 
 export type AyahCreateWithoutActivityTracesInput = {
-  id: number
   number: number
   text: string
   pageNumber: number
@@ -946,13 +1280,20 @@ export type AyahCreateWithoutActivityTracesInput = {
   marker: string
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
   surah: Prisma.SurahCreateNestedOneWithoutAyahsInput
+  mushaf?: Prisma.MushafCreateNestedOneWithoutAyahsInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutHafsAyahInput
   annotations?: Prisma.AnnotationCreateNestedManyWithoutAyahInput
   audioTracks?: Prisma.AudioTrackCreateNestedManyWithoutAyahInput
   recitationSegments?: Prisma.RecitationSegmentCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutAyahInput
 }
 
 export type AyahUncheckedCreateWithoutActivityTracesInput = {
-  id: number
+  id?: number
   number: number
   surahNumber: number
   text: string
@@ -963,9 +1304,16 @@ export type AyahUncheckedCreateWithoutActivityTracesInput = {
   ruku: number
   marker: string
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutHafsAyahInput
   annotations?: Prisma.AnnotationUncheckedCreateNestedManyWithoutAyahInput
   audioTracks?: Prisma.AudioTrackUncheckedCreateNestedManyWithoutAyahInput
   recitationSegments?: Prisma.RecitationSegmentUncheckedCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutAyahInput
 }
 
 export type AyahCreateOrConnectWithoutActivityTracesInput = {
@@ -985,7 +1333,6 @@ export type AyahUpdateToOneWithWhereWithoutActivityTracesInput = {
 }
 
 export type AyahUpdateWithoutActivityTracesInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
   number?: Prisma.IntFieldUpdateOperationsInput | number
   text?: Prisma.StringFieldUpdateOperationsInput | string
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -996,9 +1343,16 @@ export type AyahUpdateWithoutActivityTracesInput = {
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
   surah?: Prisma.SurahUpdateOneRequiredWithoutAyahsNestedInput
+  mushaf?: Prisma.MushafUpdateOneRequiredWithoutAyahsNestedInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutHafsAyahNestedInput
   annotations?: Prisma.AnnotationUpdateManyWithoutAyahNestedInput
   audioTracks?: Prisma.AudioTrackUpdateManyWithoutAyahNestedInput
   recitationSegments?: Prisma.RecitationSegmentUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUpdateManyWithoutAyahNestedInput
 }
 
 export type AyahUncheckedUpdateWithoutActivityTracesInput = {
@@ -1013,13 +1367,19 @@ export type AyahUncheckedUpdateWithoutActivityTracesInput = {
   ruku?: Prisma.IntFieldUpdateOperationsInput | number
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutHafsAyahNestedInput
   annotations?: Prisma.AnnotationUncheckedUpdateManyWithoutAyahNestedInput
   audioTracks?: Prisma.AudioTrackUncheckedUpdateManyWithoutAyahNestedInput
   recitationSegments?: Prisma.RecitationSegmentUncheckedUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutAyahNestedInput
 }
 
 export type AyahCreateWithoutRecitationSegmentsInput = {
-  id: number
   number: number
   text: string
   pageNumber: number
@@ -1030,13 +1390,20 @@ export type AyahCreateWithoutRecitationSegmentsInput = {
   marker: string
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
   surah: Prisma.SurahCreateNestedOneWithoutAyahsInput
+  mushaf?: Prisma.MushafCreateNestedOneWithoutAyahsInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutHafsAyahInput
   annotations?: Prisma.AnnotationCreateNestedManyWithoutAyahInput
   audioTracks?: Prisma.AudioTrackCreateNestedManyWithoutAyahInput
   activityTraces?: Prisma.ActivityAyahTraceCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutAyahInput
 }
 
 export type AyahUncheckedCreateWithoutRecitationSegmentsInput = {
-  id: number
+  id?: number
   number: number
   surahNumber: number
   text: string
@@ -1047,9 +1414,16 @@ export type AyahUncheckedCreateWithoutRecitationSegmentsInput = {
   ruku: number
   marker: string
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutHafsAyahInput
   annotations?: Prisma.AnnotationUncheckedCreateNestedManyWithoutAyahInput
   audioTracks?: Prisma.AudioTrackUncheckedCreateNestedManyWithoutAyahInput
   activityTraces?: Prisma.ActivityAyahTraceUncheckedCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutAyahInput
 }
 
 export type AyahCreateOrConnectWithoutRecitationSegmentsInput = {
@@ -1069,7 +1443,6 @@ export type AyahUpdateToOneWithWhereWithoutRecitationSegmentsInput = {
 }
 
 export type AyahUpdateWithoutRecitationSegmentsInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
   number?: Prisma.IntFieldUpdateOperationsInput | number
   text?: Prisma.StringFieldUpdateOperationsInput | string
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1080,9 +1453,16 @@ export type AyahUpdateWithoutRecitationSegmentsInput = {
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
   surah?: Prisma.SurahUpdateOneRequiredWithoutAyahsNestedInput
+  mushaf?: Prisma.MushafUpdateOneRequiredWithoutAyahsNestedInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutHafsAyahNestedInput
   annotations?: Prisma.AnnotationUpdateManyWithoutAyahNestedInput
   audioTracks?: Prisma.AudioTrackUpdateManyWithoutAyahNestedInput
   activityTraces?: Prisma.ActivityAyahTraceUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUpdateManyWithoutAyahNestedInput
 }
 
 export type AyahUncheckedUpdateWithoutRecitationSegmentsInput = {
@@ -1097,14 +1477,682 @@ export type AyahUncheckedUpdateWithoutRecitationSegmentsInput = {
   ruku?: Prisma.IntFieldUpdateOperationsInput | number
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutHafsAyahNestedInput
   annotations?: Prisma.AnnotationUncheckedUpdateManyWithoutAyahNestedInput
   audioTracks?: Prisma.AudioTrackUncheckedUpdateManyWithoutAyahNestedInput
   activityTraces?: Prisma.ActivityAyahTraceUncheckedUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutAyahNestedInput
 }
 
-export type AyahCreateManySurahInput = {
-  id: number
+export type AyahCreateWithoutMushafActionEventsInput = {
   number: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  surah: Prisma.SurahCreateNestedOneWithoutAyahsInput
+  mushaf?: Prisma.MushafCreateNestedOneWithoutAyahsInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutHafsAyahInput
+  annotations?: Prisma.AnnotationCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutAyahInput
+}
+
+export type AyahUncheckedCreateWithoutMushafActionEventsInput = {
+  id?: number
+  number: number
+  surahNumber: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutHafsAyahInput
+  annotations?: Prisma.AnnotationUncheckedCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackUncheckedCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutAyahInput
+}
+
+export type AyahCreateOrConnectWithoutMushafActionEventsInput = {
+  where: Prisma.AyahWhereUniqueInput
+  create: Prisma.XOR<Prisma.AyahCreateWithoutMushafActionEventsInput, Prisma.AyahUncheckedCreateWithoutMushafActionEventsInput>
+}
+
+export type AyahUpsertWithoutMushafActionEventsInput = {
+  update: Prisma.XOR<Prisma.AyahUpdateWithoutMushafActionEventsInput, Prisma.AyahUncheckedUpdateWithoutMushafActionEventsInput>
+  create: Prisma.XOR<Prisma.AyahCreateWithoutMushafActionEventsInput, Prisma.AyahUncheckedCreateWithoutMushafActionEventsInput>
+  where?: Prisma.AyahWhereInput
+}
+
+export type AyahUpdateToOneWithWhereWithoutMushafActionEventsInput = {
+  where?: Prisma.AyahWhereInput
+  data: Prisma.XOR<Prisma.AyahUpdateWithoutMushafActionEventsInput, Prisma.AyahUncheckedUpdateWithoutMushafActionEventsInput>
+}
+
+export type AyahUpdateWithoutMushafActionEventsInput = {
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  surah?: Prisma.SurahUpdateOneRequiredWithoutAyahsNestedInput
+  mushaf?: Prisma.MushafUpdateOneRequiredWithoutAyahsNestedInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutHafsAyahNestedInput
+  annotations?: Prisma.AnnotationUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahUncheckedUpdateWithoutMushafActionEventsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  surahNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutHafsAyahNestedInput
+  annotations?: Prisma.AnnotationUncheckedUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUncheckedUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahCreateWithoutHadefTargetsInput = {
+  number: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  surah: Prisma.SurahCreateNestedOneWithoutAyahsInput
+  mushaf?: Prisma.MushafCreateNestedOneWithoutAyahsInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutHafsAyahInput
+  annotations?: Prisma.AnnotationCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutAyahInput
+}
+
+export type AyahUncheckedCreateWithoutHadefTargetsInput = {
+  id?: number
+  number: number
+  surahNumber: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutHafsAyahInput
+  annotations?: Prisma.AnnotationUncheckedCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackUncheckedCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutAyahInput
+}
+
+export type AyahCreateOrConnectWithoutHadefTargetsInput = {
+  where: Prisma.AyahWhereUniqueInput
+  create: Prisma.XOR<Prisma.AyahCreateWithoutHadefTargetsInput, Prisma.AyahUncheckedCreateWithoutHadefTargetsInput>
+}
+
+export type AyahUpsertWithoutHadefTargetsInput = {
+  update: Prisma.XOR<Prisma.AyahUpdateWithoutHadefTargetsInput, Prisma.AyahUncheckedUpdateWithoutHadefTargetsInput>
+  create: Prisma.XOR<Prisma.AyahCreateWithoutHadefTargetsInput, Prisma.AyahUncheckedCreateWithoutHadefTargetsInput>
+  where?: Prisma.AyahWhereInput
+}
+
+export type AyahUpdateToOneWithWhereWithoutHadefTargetsInput = {
+  where?: Prisma.AyahWhereInput
+  data: Prisma.XOR<Prisma.AyahUpdateWithoutHadefTargetsInput, Prisma.AyahUncheckedUpdateWithoutHadefTargetsInput>
+}
+
+export type AyahUpdateWithoutHadefTargetsInput = {
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  surah?: Prisma.SurahUpdateOneRequiredWithoutAyahsNestedInput
+  mushaf?: Prisma.MushafUpdateOneRequiredWithoutAyahsNestedInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutHafsAyahNestedInput
+  annotations?: Prisma.AnnotationUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahUncheckedUpdateWithoutHadefTargetsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  surahNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutHafsAyahNestedInput
+  annotations?: Prisma.AnnotationUncheckedUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUncheckedUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahCreateWithoutHadefProgressInput = {
+  number: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  surah: Prisma.SurahCreateNestedOneWithoutAyahsInput
+  mushaf?: Prisma.MushafCreateNestedOneWithoutAyahsInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutHafsAyahInput
+  annotations?: Prisma.AnnotationCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutAyahInput
+}
+
+export type AyahUncheckedCreateWithoutHadefProgressInput = {
+  id?: number
+  number: number
+  surahNumber: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutHafsAyahInput
+  annotations?: Prisma.AnnotationUncheckedCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackUncheckedCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutAyahInput
+}
+
+export type AyahCreateOrConnectWithoutHadefProgressInput = {
+  where: Prisma.AyahWhereUniqueInput
+  create: Prisma.XOR<Prisma.AyahCreateWithoutHadefProgressInput, Prisma.AyahUncheckedCreateWithoutHadefProgressInput>
+}
+
+export type AyahUpsertWithoutHadefProgressInput = {
+  update: Prisma.XOR<Prisma.AyahUpdateWithoutHadefProgressInput, Prisma.AyahUncheckedUpdateWithoutHadefProgressInput>
+  create: Prisma.XOR<Prisma.AyahCreateWithoutHadefProgressInput, Prisma.AyahUncheckedCreateWithoutHadefProgressInput>
+  where?: Prisma.AyahWhereInput
+}
+
+export type AyahUpdateToOneWithWhereWithoutHadefProgressInput = {
+  where?: Prisma.AyahWhereInput
+  data: Prisma.XOR<Prisma.AyahUpdateWithoutHadefProgressInput, Prisma.AyahUncheckedUpdateWithoutHadefProgressInput>
+}
+
+export type AyahUpdateWithoutHadefProgressInput = {
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  surah?: Prisma.SurahUpdateOneRequiredWithoutAyahsNestedInput
+  mushaf?: Prisma.MushafUpdateOneRequiredWithoutAyahsNestedInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutHafsAyahNestedInput
+  annotations?: Prisma.AnnotationUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahUncheckedUpdateWithoutHadefProgressInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  surahNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutHafsAyahNestedInput
+  annotations?: Prisma.AnnotationUncheckedUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUncheckedUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahCreateWithoutHadefActivityEventsInput = {
+  number: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  surah: Prisma.SurahCreateNestedOneWithoutAyahsInput
+  mushaf?: Prisma.MushafCreateNestedOneWithoutAyahsInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutHafsAyahInput
+  annotations?: Prisma.AnnotationCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressCreateNestedManyWithoutAyahInput
+}
+
+export type AyahUncheckedCreateWithoutHadefActivityEventsInput = {
+  id?: number
+  number: number
+  surahNumber: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutWarshAyahInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutHafsAyahInput
+  annotations?: Prisma.AnnotationUncheckedCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackUncheckedCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedCreateNestedManyWithoutAyahInput
+}
+
+export type AyahCreateOrConnectWithoutHadefActivityEventsInput = {
+  where: Prisma.AyahWhereUniqueInput
+  create: Prisma.XOR<Prisma.AyahCreateWithoutHadefActivityEventsInput, Prisma.AyahUncheckedCreateWithoutHadefActivityEventsInput>
+}
+
+export type AyahUpsertWithoutHadefActivityEventsInput = {
+  update: Prisma.XOR<Prisma.AyahUpdateWithoutHadefActivityEventsInput, Prisma.AyahUncheckedUpdateWithoutHadefActivityEventsInput>
+  create: Prisma.XOR<Prisma.AyahCreateWithoutHadefActivityEventsInput, Prisma.AyahUncheckedCreateWithoutHadefActivityEventsInput>
+  where?: Prisma.AyahWhereInput
+}
+
+export type AyahUpdateToOneWithWhereWithoutHadefActivityEventsInput = {
+  where?: Prisma.AyahWhereInput
+  data: Prisma.XOR<Prisma.AyahUpdateWithoutHadefActivityEventsInput, Prisma.AyahUncheckedUpdateWithoutHadefActivityEventsInput>
+}
+
+export type AyahUpdateWithoutHadefActivityEventsInput = {
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  surah?: Prisma.SurahUpdateOneRequiredWithoutAyahsNestedInput
+  mushaf?: Prisma.MushafUpdateOneRequiredWithoutAyahsNestedInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutHafsAyahNestedInput
+  annotations?: Prisma.AnnotationUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahUncheckedUpdateWithoutHadefActivityEventsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  surahNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutHafsAyahNestedInput
+  annotations?: Prisma.AnnotationUncheckedUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUncheckedUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahCreateWithoutWarshCorrespondencesInput = {
+  number: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  surah: Prisma.SurahCreateNestedOneWithoutAyahsInput
+  mushaf?: Prisma.MushafCreateNestedOneWithoutAyahsInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutHafsAyahInput
+  annotations?: Prisma.AnnotationCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutAyahInput
+}
+
+export type AyahUncheckedCreateWithoutWarshCorrespondencesInput = {
+  id?: number
+  number: number
+  surahNumber: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutHafsAyahInput
+  annotations?: Prisma.AnnotationUncheckedCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackUncheckedCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutAyahInput
+}
+
+export type AyahCreateOrConnectWithoutWarshCorrespondencesInput = {
+  where: Prisma.AyahWhereUniqueInput
+  create: Prisma.XOR<Prisma.AyahCreateWithoutWarshCorrespondencesInput, Prisma.AyahUncheckedCreateWithoutWarshCorrespondencesInput>
+}
+
+export type AyahCreateWithoutHafsCorrespondencesInput = {
+  number: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  surah: Prisma.SurahCreateNestedOneWithoutAyahsInput
+  mushaf?: Prisma.MushafCreateNestedOneWithoutAyahsInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceCreateNestedManyWithoutWarshAyahInput
+  annotations?: Prisma.AnnotationCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahCreateNestedManyWithoutAyahInput
+}
+
+export type AyahUncheckedCreateWithoutHafsCorrespondencesInput = {
+  id?: number
+  number: number
+  surahNumber: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedCreateNestedManyWithoutWarshAyahInput
+  annotations?: Prisma.AnnotationUncheckedCreateNestedManyWithoutAyahInput
+  audioTracks?: Prisma.AudioTrackUncheckedCreateNestedManyWithoutAyahInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedCreateNestedManyWithoutAyahInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedCreateNestedManyWithoutAyahInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedCreateNestedManyWithoutAyahInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedCreateNestedManyWithoutAyahInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedCreateNestedManyWithoutAyahInput
+}
+
+export type AyahCreateOrConnectWithoutHafsCorrespondencesInput = {
+  where: Prisma.AyahWhereUniqueInput
+  create: Prisma.XOR<Prisma.AyahCreateWithoutHafsCorrespondencesInput, Prisma.AyahUncheckedCreateWithoutHafsCorrespondencesInput>
+}
+
+export type AyahUpsertWithoutWarshCorrespondencesInput = {
+  update: Prisma.XOR<Prisma.AyahUpdateWithoutWarshCorrespondencesInput, Prisma.AyahUncheckedUpdateWithoutWarshCorrespondencesInput>
+  create: Prisma.XOR<Prisma.AyahCreateWithoutWarshCorrespondencesInput, Prisma.AyahUncheckedCreateWithoutWarshCorrespondencesInput>
+  where?: Prisma.AyahWhereInput
+}
+
+export type AyahUpdateToOneWithWhereWithoutWarshCorrespondencesInput = {
+  where?: Prisma.AyahWhereInput
+  data: Prisma.XOR<Prisma.AyahUpdateWithoutWarshCorrespondencesInput, Prisma.AyahUncheckedUpdateWithoutWarshCorrespondencesInput>
+}
+
+export type AyahUpdateWithoutWarshCorrespondencesInput = {
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  surah?: Prisma.SurahUpdateOneRequiredWithoutAyahsNestedInput
+  mushaf?: Prisma.MushafUpdateOneRequiredWithoutAyahsNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutHafsAyahNestedInput
+  annotations?: Prisma.AnnotationUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahUncheckedUpdateWithoutWarshCorrespondencesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  surahNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutHafsAyahNestedInput
+  annotations?: Prisma.AnnotationUncheckedUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUncheckedUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahUpsertWithoutHafsCorrespondencesInput = {
+  update: Prisma.XOR<Prisma.AyahUpdateWithoutHafsCorrespondencesInput, Prisma.AyahUncheckedUpdateWithoutHafsCorrespondencesInput>
+  create: Prisma.XOR<Prisma.AyahCreateWithoutHafsCorrespondencesInput, Prisma.AyahUncheckedCreateWithoutHafsCorrespondencesInput>
+  where?: Prisma.AyahWhereInput
+}
+
+export type AyahUpdateToOneWithWhereWithoutHafsCorrespondencesInput = {
+  where?: Prisma.AyahWhereInput
+  data: Prisma.XOR<Prisma.AyahUpdateWithoutHafsCorrespondencesInput, Prisma.AyahUncheckedUpdateWithoutHafsCorrespondencesInput>
+}
+
+export type AyahUpdateWithoutHafsCorrespondencesInput = {
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  surah?: Prisma.SurahUpdateOneRequiredWithoutAyahsNestedInput
+  mushaf?: Prisma.MushafUpdateOneRequiredWithoutAyahsNestedInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutWarshAyahNestedInput
+  annotations?: Prisma.AnnotationUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahUncheckedUpdateWithoutHafsCorrespondencesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  surahNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutWarshAyahNestedInput
+  annotations?: Prisma.AnnotationUncheckedUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUncheckedUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahCreateManyMushafInput = {
+  id?: number
+  number: number
+  surahNumber: number
   text: string
   pageNumber: number
   juz: number
@@ -1115,8 +2163,7 @@ export type AyahCreateManySurahInput = {
   numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
 }
 
-export type AyahUpdateWithoutSurahInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+export type AyahUpdateWithoutMushafInput = {
   number?: Prisma.IntFieldUpdateOperationsInput | number
   text?: Prisma.StringFieldUpdateOperationsInput | string
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1126,10 +2173,92 @@ export type AyahUpdateWithoutSurahInput = {
   ruku?: Prisma.IntFieldUpdateOperationsInput | number
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  surah?: Prisma.SurahUpdateOneRequiredWithoutAyahsNestedInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutHafsAyahNestedInput
   annotations?: Prisma.AnnotationUpdateManyWithoutAyahNestedInput
   audioTracks?: Prisma.AudioTrackUpdateManyWithoutAyahNestedInput
   activityTraces?: Prisma.ActivityAyahTraceUpdateManyWithoutAyahNestedInput
   recitationSegments?: Prisma.RecitationSegmentUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahUncheckedUpdateWithoutMushafInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  surahNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutHafsAyahNestedInput
+  annotations?: Prisma.AnnotationUncheckedUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUncheckedUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUncheckedUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUncheckedUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutAyahNestedInput
+}
+
+export type AyahUncheckedUpdateManyWithoutMushafInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  surahNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+}
+
+export type AyahCreateManySurahInput = {
+  id?: number
+  number: number
+  text: string
+  pageNumber: number
+  juz: number
+  hizb: number
+  manzil: number
+  ruku: number
+  marker: string
+  numberInHafs?: Prisma.AyahCreatenumberInHafsInput | number[]
+  mushafId?: number
+}
+
+export type AyahUpdateWithoutSurahInput = {
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  text?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  juz?: Prisma.IntFieldUpdateOperationsInput | number
+  hizb?: Prisma.IntFieldUpdateOperationsInput | number
+  manzil?: Prisma.IntFieldUpdateOperationsInput | number
+  ruku?: Prisma.IntFieldUpdateOperationsInput | number
+  marker?: Prisma.StringFieldUpdateOperationsInput | string
+  numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushaf?: Prisma.MushafUpdateOneRequiredWithoutAyahsNestedInput
+  warshCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUpdateManyWithoutHafsAyahNestedInput
+  annotations?: Prisma.AnnotationUpdateManyWithoutAyahNestedInput
+  audioTracks?: Prisma.AudioTrackUpdateManyWithoutAyahNestedInput
+  activityTraces?: Prisma.ActivityAyahTraceUpdateManyWithoutAyahNestedInput
+  recitationSegments?: Prisma.RecitationSegmentUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUpdateManyWithoutAyahNestedInput
 }
 
 export type AyahUncheckedUpdateWithoutSurahInput = {
@@ -1143,10 +2272,17 @@ export type AyahUncheckedUpdateWithoutSurahInput = {
   ruku?: Prisma.IntFieldUpdateOperationsInput | number
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
+  warshCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutWarshAyahNestedInput
+  hafsCorrespondences?: Prisma.AyahCorrespondenceUncheckedUpdateManyWithoutHafsAyahNestedInput
   annotations?: Prisma.AnnotationUncheckedUpdateManyWithoutAyahNestedInput
   audioTracks?: Prisma.AudioTrackUncheckedUpdateManyWithoutAyahNestedInput
   activityTraces?: Prisma.ActivityAyahTraceUncheckedUpdateManyWithoutAyahNestedInput
   recitationSegments?: Prisma.RecitationSegmentUncheckedUpdateManyWithoutAyahNestedInput
+  mushafActionEvents?: Prisma.MushafActionEventAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefTargets?: Prisma.HadefTargetAyahUncheckedUpdateManyWithoutAyahNestedInput
+  hadefProgress?: Prisma.HadefAyahProgressUncheckedUpdateManyWithoutAyahNestedInput
+  hadefActivityEvents?: Prisma.HadefActivityAyahUncheckedUpdateManyWithoutAyahNestedInput
 }
 
 export type AyahUncheckedUpdateManyWithoutSurahInput = {
@@ -1160,6 +2296,7 @@ export type AyahUncheckedUpdateManyWithoutSurahInput = {
   ruku?: Prisma.IntFieldUpdateOperationsInput | number
   marker?: Prisma.StringFieldUpdateOperationsInput | string
   numberInHafs?: Prisma.AyahUpdatenumberInHafsInput | number[]
+  mushafId?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -1168,17 +2305,29 @@ export type AyahUncheckedUpdateManyWithoutSurahInput = {
  */
 
 export type AyahCountOutputType = {
+  warshCorrespondences: number
+  hafsCorrespondences: number
   annotations: number
   audioTracks: number
   activityTraces: number
   recitationSegments: number
+  mushafActionEvents: number
+  hadefTargets: number
+  hadefProgress: number
+  hadefActivityEvents: number
 }
 
 export type AyahCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  warshCorrespondences?: boolean | AyahCountOutputTypeCountWarshCorrespondencesArgs
+  hafsCorrespondences?: boolean | AyahCountOutputTypeCountHafsCorrespondencesArgs
   annotations?: boolean | AyahCountOutputTypeCountAnnotationsArgs
   audioTracks?: boolean | AyahCountOutputTypeCountAudioTracksArgs
   activityTraces?: boolean | AyahCountOutputTypeCountActivityTracesArgs
   recitationSegments?: boolean | AyahCountOutputTypeCountRecitationSegmentsArgs
+  mushafActionEvents?: boolean | AyahCountOutputTypeCountMushafActionEventsArgs
+  hadefTargets?: boolean | AyahCountOutputTypeCountHadefTargetsArgs
+  hadefProgress?: boolean | AyahCountOutputTypeCountHadefProgressArgs
+  hadefActivityEvents?: boolean | AyahCountOutputTypeCountHadefActivityEventsArgs
 }
 
 /**
@@ -1189,6 +2338,20 @@ export type AyahCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the AyahCountOutputType
    */
   select?: Prisma.AyahCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * AyahCountOutputType without action
+ */
+export type AyahCountOutputTypeCountWarshCorrespondencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AyahCorrespondenceWhereInput
+}
+
+/**
+ * AyahCountOutputType without action
+ */
+export type AyahCountOutputTypeCountHafsCorrespondencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AyahCorrespondenceWhereInput
 }
 
 /**
@@ -1219,6 +2382,34 @@ export type AyahCountOutputTypeCountRecitationSegmentsArgs<ExtArgs extends runti
   where?: Prisma.RecitationSegmentWhereInput
 }
 
+/**
+ * AyahCountOutputType without action
+ */
+export type AyahCountOutputTypeCountMushafActionEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MushafActionEventAyahWhereInput
+}
+
+/**
+ * AyahCountOutputType without action
+ */
+export type AyahCountOutputTypeCountHadefTargetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HadefTargetAyahWhereInput
+}
+
+/**
+ * AyahCountOutputType without action
+ */
+export type AyahCountOutputTypeCountHadefProgressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HadefAyahProgressWhereInput
+}
+
+/**
+ * AyahCountOutputType without action
+ */
+export type AyahCountOutputTypeCountHadefActivityEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HadefActivityAyahWhereInput
+}
+
 
 export type AyahSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1232,11 +2423,19 @@ export type AyahSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   ruku?: boolean
   marker?: boolean
   numberInHafs?: boolean
+  mushafId?: boolean
   surah?: boolean | Prisma.SurahDefaultArgs<ExtArgs>
+  mushaf?: boolean | Prisma.MushafDefaultArgs<ExtArgs>
+  warshCorrespondences?: boolean | Prisma.Ayah$warshCorrespondencesArgs<ExtArgs>
+  hafsCorrespondences?: boolean | Prisma.Ayah$hafsCorrespondencesArgs<ExtArgs>
   annotations?: boolean | Prisma.Ayah$annotationsArgs<ExtArgs>
   audioTracks?: boolean | Prisma.Ayah$audioTracksArgs<ExtArgs>
   activityTraces?: boolean | Prisma.Ayah$activityTracesArgs<ExtArgs>
   recitationSegments?: boolean | Prisma.Ayah$recitationSegmentsArgs<ExtArgs>
+  mushafActionEvents?: boolean | Prisma.Ayah$mushafActionEventsArgs<ExtArgs>
+  hadefTargets?: boolean | Prisma.Ayah$hadefTargetsArgs<ExtArgs>
+  hadefProgress?: boolean | Prisma.Ayah$hadefProgressArgs<ExtArgs>
+  hadefActivityEvents?: boolean | Prisma.Ayah$hadefActivityEventsArgs<ExtArgs>
   _count?: boolean | Prisma.AyahCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["ayah"]>
 
@@ -1252,7 +2451,9 @@ export type AyahSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   ruku?: boolean
   marker?: boolean
   numberInHafs?: boolean
+  mushafId?: boolean
   surah?: boolean | Prisma.SurahDefaultArgs<ExtArgs>
+  mushaf?: boolean | Prisma.MushafDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["ayah"]>
 
 export type AyahSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1267,7 +2468,9 @@ export type AyahSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   ruku?: boolean
   marker?: boolean
   numberInHafs?: boolean
+  mushafId?: boolean
   surah?: boolean | Prisma.SurahDefaultArgs<ExtArgs>
+  mushaf?: boolean | Prisma.MushafDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["ayah"]>
 
 export type AyahSelectScalar = {
@@ -1282,32 +2485,49 @@ export type AyahSelectScalar = {
   ruku?: boolean
   marker?: boolean
   numberInHafs?: boolean
+  mushafId?: boolean
 }
 
-export type AyahOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "number" | "surahNumber" | "text" | "pageNumber" | "juz" | "hizb" | "manzil" | "ruku" | "marker" | "numberInHafs", ExtArgs["result"]["ayah"]>
+export type AyahOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "number" | "surahNumber" | "text" | "pageNumber" | "juz" | "hizb" | "manzil" | "ruku" | "marker" | "numberInHafs" | "mushafId", ExtArgs["result"]["ayah"]>
 export type AyahInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   surah?: boolean | Prisma.SurahDefaultArgs<ExtArgs>
+  mushaf?: boolean | Prisma.MushafDefaultArgs<ExtArgs>
+  warshCorrespondences?: boolean | Prisma.Ayah$warshCorrespondencesArgs<ExtArgs>
+  hafsCorrespondences?: boolean | Prisma.Ayah$hafsCorrespondencesArgs<ExtArgs>
   annotations?: boolean | Prisma.Ayah$annotationsArgs<ExtArgs>
   audioTracks?: boolean | Prisma.Ayah$audioTracksArgs<ExtArgs>
   activityTraces?: boolean | Prisma.Ayah$activityTracesArgs<ExtArgs>
   recitationSegments?: boolean | Prisma.Ayah$recitationSegmentsArgs<ExtArgs>
+  mushafActionEvents?: boolean | Prisma.Ayah$mushafActionEventsArgs<ExtArgs>
+  hadefTargets?: boolean | Prisma.Ayah$hadefTargetsArgs<ExtArgs>
+  hadefProgress?: boolean | Prisma.Ayah$hadefProgressArgs<ExtArgs>
+  hadefActivityEvents?: boolean | Prisma.Ayah$hadefActivityEventsArgs<ExtArgs>
   _count?: boolean | Prisma.AyahCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AyahIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   surah?: boolean | Prisma.SurahDefaultArgs<ExtArgs>
+  mushaf?: boolean | Prisma.MushafDefaultArgs<ExtArgs>
 }
 export type AyahIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   surah?: boolean | Prisma.SurahDefaultArgs<ExtArgs>
+  mushaf?: boolean | Prisma.MushafDefaultArgs<ExtArgs>
 }
 
 export type $AyahPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Ayah"
   objects: {
     surah: Prisma.$SurahPayload<ExtArgs>
+    mushaf: Prisma.$MushafPayload<ExtArgs>
+    warshCorrespondences: Prisma.$AyahCorrespondencePayload<ExtArgs>[]
+    hafsCorrespondences: Prisma.$AyahCorrespondencePayload<ExtArgs>[]
     annotations: Prisma.$AnnotationPayload<ExtArgs>[]
     audioTracks: Prisma.$AudioTrackPayload<ExtArgs>[]
     activityTraces: Prisma.$ActivityAyahTracePayload<ExtArgs>[]
     recitationSegments: Prisma.$RecitationSegmentPayload<ExtArgs>[]
+    mushafActionEvents: Prisma.$MushafActionEventAyahPayload<ExtArgs>[]
+    hadefTargets: Prisma.$HadefTargetAyahPayload<ExtArgs>[]
+    hadefProgress: Prisma.$HadefAyahProgressPayload<ExtArgs>[]
+    hadefActivityEvents: Prisma.$HadefActivityAyahPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1321,6 +2541,7 @@ export type $AyahPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     ruku: number
     marker: string
     numberInHafs: number[]
+    mushafId: number
   }, ExtArgs["result"]["ayah"]>
   composites: {}
 }
@@ -1716,10 +2937,17 @@ readonly fields: AyahFieldRefs;
 export interface Prisma__AyahClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   surah<T extends Prisma.SurahDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SurahDefaultArgs<ExtArgs>>): Prisma.Prisma__SurahClient<runtime.Types.Result.GetResult<Prisma.$SurahPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  mushaf<T extends Prisma.MushafDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MushafDefaultArgs<ExtArgs>>): Prisma.Prisma__MushafClient<runtime.Types.Result.GetResult<Prisma.$MushafPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  warshCorrespondences<T extends Prisma.Ayah$warshCorrespondencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ayah$warshCorrespondencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AyahCorrespondencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  hafsCorrespondences<T extends Prisma.Ayah$hafsCorrespondencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ayah$hafsCorrespondencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AyahCorrespondencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   annotations<T extends Prisma.Ayah$annotationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ayah$annotationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnnotationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   audioTracks<T extends Prisma.Ayah$audioTracksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ayah$audioTracksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AudioTrackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activityTraces<T extends Prisma.Ayah$activityTracesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ayah$activityTracesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityAyahTracePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recitationSegments<T extends Prisma.Ayah$recitationSegmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ayah$recitationSegmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecitationSegmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mushafActionEvents<T extends Prisma.Ayah$mushafActionEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ayah$mushafActionEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MushafActionEventAyahPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  hadefTargets<T extends Prisma.Ayah$hadefTargetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ayah$hadefTargetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HadefTargetAyahPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  hadefProgress<T extends Prisma.Ayah$hadefProgressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ayah$hadefProgressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HadefAyahProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  hadefActivityEvents<T extends Prisma.Ayah$hadefActivityEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Ayah$hadefActivityEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HadefActivityAyahPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1760,6 +2988,7 @@ export interface AyahFieldRefs {
   readonly ruku: Prisma.FieldRef<"Ayah", 'Int'>
   readonly marker: Prisma.FieldRef<"Ayah", 'String'>
   readonly numberInHafs: Prisma.FieldRef<"Ayah", 'Int[]'>
+  readonly mushafId: Prisma.FieldRef<"Ayah", 'Int'>
 }
     
 
@@ -2161,6 +3390,54 @@ export type AyahDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * Ayah.warshCorrespondences
+ */
+export type Ayah$warshCorrespondencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AyahCorrespondence
+   */
+  select?: Prisma.AyahCorrespondenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AyahCorrespondence
+   */
+  omit?: Prisma.AyahCorrespondenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AyahCorrespondenceInclude<ExtArgs> | null
+  where?: Prisma.AyahCorrespondenceWhereInput
+  orderBy?: Prisma.AyahCorrespondenceOrderByWithRelationInput | Prisma.AyahCorrespondenceOrderByWithRelationInput[]
+  cursor?: Prisma.AyahCorrespondenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AyahCorrespondenceScalarFieldEnum | Prisma.AyahCorrespondenceScalarFieldEnum[]
+}
+
+/**
+ * Ayah.hafsCorrespondences
+ */
+export type Ayah$hafsCorrespondencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AyahCorrespondence
+   */
+  select?: Prisma.AyahCorrespondenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AyahCorrespondence
+   */
+  omit?: Prisma.AyahCorrespondenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AyahCorrespondenceInclude<ExtArgs> | null
+  where?: Prisma.AyahCorrespondenceWhereInput
+  orderBy?: Prisma.AyahCorrespondenceOrderByWithRelationInput | Prisma.AyahCorrespondenceOrderByWithRelationInput[]
+  cursor?: Prisma.AyahCorrespondenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AyahCorrespondenceScalarFieldEnum | Prisma.AyahCorrespondenceScalarFieldEnum[]
+}
+
+/**
  * Ayah.annotations
  */
 export type Ayah$annotationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2254,6 +3531,102 @@ export type Ayah$recitationSegmentsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.RecitationSegmentScalarFieldEnum | Prisma.RecitationSegmentScalarFieldEnum[]
+}
+
+/**
+ * Ayah.mushafActionEvents
+ */
+export type Ayah$mushafActionEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MushafActionEventAyah
+   */
+  select?: Prisma.MushafActionEventAyahSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MushafActionEventAyah
+   */
+  omit?: Prisma.MushafActionEventAyahOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MushafActionEventAyahInclude<ExtArgs> | null
+  where?: Prisma.MushafActionEventAyahWhereInput
+  orderBy?: Prisma.MushafActionEventAyahOrderByWithRelationInput | Prisma.MushafActionEventAyahOrderByWithRelationInput[]
+  cursor?: Prisma.MushafActionEventAyahWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MushafActionEventAyahScalarFieldEnum | Prisma.MushafActionEventAyahScalarFieldEnum[]
+}
+
+/**
+ * Ayah.hadefTargets
+ */
+export type Ayah$hadefTargetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HadefTargetAyah
+   */
+  select?: Prisma.HadefTargetAyahSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HadefTargetAyah
+   */
+  omit?: Prisma.HadefTargetAyahOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HadefTargetAyahInclude<ExtArgs> | null
+  where?: Prisma.HadefTargetAyahWhereInput
+  orderBy?: Prisma.HadefTargetAyahOrderByWithRelationInput | Prisma.HadefTargetAyahOrderByWithRelationInput[]
+  cursor?: Prisma.HadefTargetAyahWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HadefTargetAyahScalarFieldEnum | Prisma.HadefTargetAyahScalarFieldEnum[]
+}
+
+/**
+ * Ayah.hadefProgress
+ */
+export type Ayah$hadefProgressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HadefAyahProgress
+   */
+  select?: Prisma.HadefAyahProgressSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HadefAyahProgress
+   */
+  omit?: Prisma.HadefAyahProgressOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HadefAyahProgressInclude<ExtArgs> | null
+  where?: Prisma.HadefAyahProgressWhereInput
+  orderBy?: Prisma.HadefAyahProgressOrderByWithRelationInput | Prisma.HadefAyahProgressOrderByWithRelationInput[]
+  cursor?: Prisma.HadefAyahProgressWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HadefAyahProgressScalarFieldEnum | Prisma.HadefAyahProgressScalarFieldEnum[]
+}
+
+/**
+ * Ayah.hadefActivityEvents
+ */
+export type Ayah$hadefActivityEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HadefActivityAyah
+   */
+  select?: Prisma.HadefActivityAyahSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HadefActivityAyah
+   */
+  omit?: Prisma.HadefActivityAyahOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HadefActivityAyahInclude<ExtArgs> | null
+  where?: Prisma.HadefActivityAyahWhereInput
+  orderBy?: Prisma.HadefActivityAyahOrderByWithRelationInput | Prisma.HadefActivityAyahOrderByWithRelationInput[]
+  cursor?: Prisma.HadefActivityAyahWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HadefActivityAyahScalarFieldEnum | Prisma.HadefActivityAyahScalarFieldEnum[]
 }
 
 /**

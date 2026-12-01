@@ -1,4 +1,5 @@
 import { getAyahsByPage } from "@/application/ayah/get-ayahs-by-page";
+import { parseOptionalMushafId } from "@/application/ayah/parse-mushaf-id";
 import { NextResponse } from "next/server";
 
 type RouteContext = {
@@ -8,7 +9,7 @@ type RouteContext = {
 };
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: RouteContext,
 ) {
   const { page } = await context.params;
@@ -21,7 +22,16 @@ export async function GET(
     );
   }
 
-  const ayahs = await getAyahsByPage(pageNumber);
+  const mushafId = parseOptionalMushafId(request);
+
+  if (mushafId === null) {
+    return NextResponse.json(
+      { error: "Invalid mushafId" },
+      { status: 400 },
+    );
+  }
+
+  const ayahs = await getAyahsByPage(pageNumber, mushafId);
 
   return NextResponse.json({
     data: ayahs,

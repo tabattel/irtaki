@@ -21,6 +21,8 @@ export class StatisticsRepository {
       select: {
         id: true,
         action: true,
+        adaa: true,
+        nachat: true,
         startedAt: true,
         endedAt: true,
         durationSec: true,
@@ -123,6 +125,9 @@ export class StatisticsRepository {
             riwayaId: true,
             tariqId: true,
             wajhId: true,
+            adaa: true,
+            nachat: true,
+            tikrar: true,
             riwaya: { select: { id: true, shortName: true, fullName: true } },
             tariq: { select: { id: true, name: true } },
             wajh: { select: { id: true, name: true } },

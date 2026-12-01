@@ -142,3 +142,58 @@ export type Recitation = Prisma.RecitationModel
  * 
  */
 export type RecitationSegment = Prisma.RecitationSegmentModel
+/**
+ * Model MushafActionEvent
+ * 
+ */
+export type MushafActionEvent = Prisma.MushafActionEventModel
+/**
+ * Model MushafActionEventAyah
+ * 
+ */
+export type MushafActionEventAyah = Prisma.MushafActionEventAyahModel
+/**
+ * Model Hadef
+ * 
+ */
+export type Hadef = Prisma.HadefModel
+/**
+ * Model HadefTarget
+ * 
+ */
+export type HadefTarget = Prisma.HadefTargetModel
+/**
+ * Model HadefTargetAyah
+ * 
+ */
+export type HadefTargetAyah = Prisma.HadefTargetAyahModel
+/**
+ * Model HadefSchedule
+ * 
+ */
+export type HadefSchedule = Prisma.HadefScheduleModel
+/**
+ * Model HadefOccurrence
+ * 
+ */
+export type HadefOccurrence = Prisma.HadefOccurrenceModel
+/**
+ * Model HadefAyahProgress
+ * 
+ */
+export type HadefAyahProgress = Prisma.HadefAyahProgressModel
+/**
+ * Model HadefActivityAyah
+ * 
+ */
+export type HadefActivityAyah = Prisma.HadefActivityAyahModel
+/**
+ * Model HadefReminder
+ * 
+ */
+export type HadefReminder = Prisma.HadefReminderModel
+/**
+ * Model AyahCorrespondence
+ * 
+ */
+export type AyahCorrespondence = Prisma.AyahCorrespondenceModel

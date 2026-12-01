@@ -115,41 +115,91 @@ export function MushafContextHeader() {
   );
 }
 
-// Variante compacte pour la barre réduite du menu principal (mobile) :
-// nom du Mushaf centré, puis le compte (apprenant actif).
+
+function isSameRoute(pathname: string, base: string): boolean {
+  return pathname === base || pathname.startsWith(`${base}/`);
+}
+
+function getStaticCompactTitle(pathname: string | null): string | null {
+  const path = pathname ?? "/";
+
+  if (path === "/") return "الرئيسية";
+
+  const routes: Array<{ path: string; title: string }> = [
+    { path: "/suivis", title: "إنجازاتي" },
+    { path: "/statistiques", title: "تقدمي" },
+    { path: "/exercices", title: "التمارين" },
+    { path: "/donnees", title: "البيانات" },
+    { path: "/dashboard", title: "لوحة التحكم" },
+    { path: "/coran/compte", title: "الحساب" },
+  ];
+
+  for (const route of routes) {
+    if (isSameRoute(path, route.path)) {
+      return route.title;
+    }
+  }
+
+  if (path === "/coran") return "المصحف";
+
+  return null;
+}
+
+// Header compact global : titre de la page ou nom du Mushaf,
+// avec le compte utilisateur toujours disponible sur mobile.
 export function MushafBarHeader() {
   const pathname = usePathname();
-  const match = pathname?.match(/\/coran\/(\d+)/);
+
+  const match = pathname?.match(/^\/coran\/(\d+)(?:\/|$)/);
   const riwayaId = match ? Number(match[1]) : null;
+
+  const staticTitle = getStaticCompactTitle(pathname);
 
   const [resolved, setResolved] = useState<{
     id: number;
     name: string | null;
   } | null>(null);
 
+  const [detectedTitle, setDetectedTitle] = useState<{
+    pathname: string;
+    title: string | null;
+  } | null>(null);
+
+  // Chargement du nom réel de la riwaya.
   useEffect(() => {
-    if (!riwayaId || Number.isNaN(riwayaId)) return;
+    if (riwayaId === null || Number.isNaN(riwayaId)) {
+      setResolved(null);
+      return;
+    }
+
     let cancelled = false;
 
     fetch(`/api/riwayat/${riwayaId}`, { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((payload) => {
         if (cancelled) return;
+
         const riwaya = payload?.data as
-          | (Riwaya & { fullName?: string | null; shortName?: string | null })
+          | (Riwaya & {
+              fullName?: string | null;
+              shortName?: string | null;
+            })
           | undefined;
+
         setResolved({
           id: riwayaId,
           name:
-            riwaya?.name ??
-            riwaya?.fullName ??
-            riwaya?.shortName ??
-            riwaya?.latinName ??
-            null,
+            riwaya?.name?.trim() ||
+            riwaya?.fullName?.trim() ||
+            riwaya?.shortName?.trim() ||
+            riwaya?.latinName?.trim() ||
+            (riwayaId === 10 ? "حفص عن عاصم" : null),
         });
       })
       .catch(() => {
-        if (!cancelled) setResolved(null);
+        if (!cancelled) {
+          setResolved({ id: riwayaId, name: null });
+        }
       });
 
     return () => {
@@ -157,40 +207,91 @@ export function MushafBarHeader() {
     };
   }, [riwayaId]);
 
-  if (!riwayaId || Number.isNaN(riwayaId)) {
-    return null;
-  }
+  // Pour les autres pages, récupération du titre réel du h1.
+  // MutationObserver permet aussi de suivre les titres chargés après navigation.
+  useEffect(() => {
+    const currentPath = pathname ?? "/";
 
-  const name =
+    if (riwayaId !== null || staticTitle !== null) {
+      setDetectedTitle(null);
+      return;
+    }
+
+    const main = document.querySelector("main");
+
+    if (!main) {
+      setDetectedTitle({ pathname: currentPath, title: null });
+      return;
+    }
+
+    function updateTitle() {
+      const heading = main?.querySelector("h1");
+      const title = heading?.textContent
+        ?.replace(/\s+/g, " ")
+        .trim();
+
+      setDetectedTitle({
+        pathname: currentPath,
+        title: title || null,
+      });
+    }
+
+    updateTitle();
+
+    const observer = new MutationObserver(updateTitle);
+
+    observer.observe(main, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [pathname, riwayaId, staticTitle]);
+
+  const isMushaf = riwayaId !== null;
+
+  const mushafName =
     resolved?.id === riwayaId && resolved.name
       ? resolved.name
       : riwayaId === 10
         ? "حفص عن عاصم"
-        : "";
+        : "المصحف";
+
+  const pageTitle =
+    isMushaf
+      ? mushafName
+      : staticTitle ??
+        (detectedTitle?.pathname === (pathname ?? "/")
+          ? detectedTitle.title
+          : null) ??
+        "الصفحة الحالية";
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-1 md:hidden" dir="rtl">
+    <div
+      className="flex min-w-0 flex-1 items-center gap-1 md:hidden"
+      dir="rtl"
+    >
       <div className="min-w-0 flex-1 text-center">
         <div className="text-[9px] font-semibold leading-none tracking-[0.15em] text-[var(--jannah-gold)]">
-          المصحف
+          {isMushaf ? "المصحف" : "الصفحة"}
         </div>
-        <div className="truncate text-sm font-bold leading-tight text-[var(--jannah-green)]">
-          {name}
+
+        <div
+          className="truncate text-sm font-bold leading-tight text-[var(--jannah-green)]"
+          aria-live="polite"
+        >
+          {pageTitle}
         </div>
       </div>
 
-      <div
-        role="button"
-        tabIndex={0}
+      <button
+        type="button"
         onClick={openAccountPanel}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openAccountPanel();
-          }
-        }}
         aria-label="فتح لوحة الحساب"
-        className="flex min-w-0 max-w-[45%] shrink cursor-pointer items-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-[var(--jannah-gold)]/60 bg-white px-2 py-1 text-xs font-semibold text-[var(--jannah-green)] shadow-sm transition active:scale-95"
+        className="flex min-w-0 max-w-[45%] shrink cursor-pointer items-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-[var(--jannah-gold)]/60 bg-white px-2 py-1 text-xs font-semibold text-[var(--jannah-green)] shadow-sm transition hover:bg-[var(--jannah-cream)] active:scale-95"
       >
         <svg
           aria-hidden="true"
@@ -205,7 +306,9 @@ export function MushafBarHeader() {
           <circle cx="12" cy="8" r="4" />
           <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
         </svg>
+
         <MushafLearnerIndicator />
+
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
@@ -217,7 +320,7 @@ export function MushafBarHeader() {
         >
           <path d="M6 9l6 6 6-6" />
         </svg>
-      </div>
+      </button>
     </div>
   );
 }

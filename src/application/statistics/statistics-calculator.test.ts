@@ -153,7 +153,7 @@ describe("calculateStatistics", () => {
       traces,
     });
 
-    const read = result.byAction.find((item) => item.action === "read");
+    const read = result.byAction.find((item) => item.action === "qiraa");
     const listen = result.byAction.find((item) => item.action === "listen");
 
     expect(read).toMatchObject({
