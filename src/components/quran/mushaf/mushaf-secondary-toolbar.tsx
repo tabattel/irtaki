@@ -280,32 +280,6 @@ export function MushafSecondaryToolbar(props: Props) {
                   <span data-toolbar-label>{listeningAyahsHidden ? "إظهار" : "إخفاء"}</span>
 </button>
 
-                {QURAN_ACTIVITY_MODES.has(secondaryMode) &&
-                    secondaryMode !== "listening" &&
-                    activeTarteelMode === null && (
-                      <MushafSilentTrackingControl
-                        isExpanded={silentControlsOpen}
-                        onExpandedChange={setSilentControlsOpen}
-                        key={`${mushafId}.${riwayaId}`}
-                        mode={secondaryMode}
-                        modeLabel={
-                          SECONDARY_MODES.find(
-                            (item) => item.id === secondaryMode,
-                          )?.label ?? secondaryMode
-                        }
-                        mushafId={mushafId}
-                        pageNumber={pageNumber}
-                        pageAyahs={ayahs}
-                        surahNames={surahs.map((surah) => ({
-                          number: surah.number,
-                          name: surah.name,
-                        }))}
-                        riwayaId={riwayaId}
-                        getLearnerId={getStoredActiveLearnerId}
-                        readPreference={getMushafStorageItem}
-                        writePreference={setMushafStorageItem}
-                      />
-                    )}
 
                   {secondaryMode !== "listening" && (
                     <>
@@ -313,6 +287,32 @@ export function MushafSecondaryToolbar(props: Props) {
                         selectedMode={activeTarteelMode ?? "silence"}
                         onSelect={onAdaaSelect}
                       />
+                        {QURAN_ACTIVITY_MODES.has(secondaryMode) &&
+                            secondaryMode !== "listening" &&
+                            activeTarteelMode === null && (
+                              <MushafSilentTrackingControl
+                                isExpanded={silentControlsOpen}
+                                onExpandedChange={setSilentControlsOpen}
+                                key={`${mushafId}.${riwayaId}`}
+                                mode={secondaryMode}
+                                modeLabel={
+                                  SECONDARY_MODES.find(
+                                    (item) => item.id === secondaryMode,
+                                  )?.label ?? secondaryMode
+                                }
+                                mushafId={mushafId}
+                                pageNumber={pageNumber}
+                                pageAyahs={ayahs}
+                                surahNames={surahs.map((surah) => ({
+                                  number: surah.number,
+                                  name: surah.name,
+                                }))}
+                                riwayaId={riwayaId}
+                                getLearnerId={getStoredActiveLearnerId}
+                                readPreference={getMushafStorageItem}
+                                writePreference={setMushafStorageItem}
+                              />
+                            )}
 
                       <div
                         id="irtaki-tarteel-inline-slot-tarteel1"

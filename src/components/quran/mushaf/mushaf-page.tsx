@@ -1,4 +1,5 @@
 "use client";
+import { applyStoredMushafPreferences } from "@/components/quran/mushaf/mushaf-personalization-panel";
 
 import {
   type SecondaryMode,
@@ -807,6 +808,76 @@ export function MushafPage({
       window.removeEventListener("storage", handleActiveLearnerChange);
     };
   }, []);
+
+
+  // IRTAKI_MUSHAF_APPLY_STORED_PREFERENCES_V1
+  // Appliquer les préférences dès l'affichage du Mushaf.
+  // L'événement READY réapplique les valeurs après hydratation cloud.
+  useEffect(() => {
+    function applyCurrentPreferences() {
+      applyStoredMushafPreferences(String(riwayaId));
+    }
+
+    function handlePreferencesReady(event: Event) {
+      const readyLearnerId =
+        event instanceof CustomEvent &&
+        typeof event.detail === "string"
+          ? event.detail
+          : null;
+
+      const activeLearnerId = getStoredActiveLearnerId();
+
+      // Ignorer une réponse cloud appartenant à un ancien profil.
+      if (
+        readyLearnerId &&
+        activeLearnerId &&
+        readyLearnerId !== activeLearnerId
+      ) {
+        return;
+      }
+
+      applyCurrentPreferences();
+    }
+
+    function handleProfileChange() {
+      // Appliquer les réglages locaux du nouveau profil immédiatement.
+      // L'événement READY actualisera ensuite les éventuelles valeurs cloud.
+      applyCurrentPreferences();
+    }
+
+    window.addEventListener(
+      MUSHAF_PREFERENCES_READY_EVENT,
+      handlePreferencesReady,
+    );
+    window.addEventListener(
+      "irtaki:active-learner-changed",
+      handleProfileChange,
+    );
+    window.addEventListener(
+      "irtaki:learner-changed",
+      handleProfileChange,
+    );
+    window.addEventListener("storage", handleProfileChange);
+
+    // Premier affichage : ne dépend pas de l'ouverture du panneau.
+    applyCurrentPreferences();
+
+    return () => {
+      window.removeEventListener(
+        MUSHAF_PREFERENCES_READY_EVENT,
+        handlePreferencesReady,
+      );
+      window.removeEventListener(
+        "irtaki:active-learner-changed",
+        handleProfileChange,
+      );
+      window.removeEventListener(
+        "irtaki:learner-changed",
+        handleProfileChange,
+      );
+      window.removeEventListener("storage", handleProfileChange);
+    };
+  }, [riwayaId]);
 
   const router = useRouter();
 
@@ -2197,16 +2268,14 @@ export function MushafPage({
   // Masquées au repos (mobile). Un appui sur l'écran les affiche 2 s, puis elles
   // disparaissent ; un nouvel appui les masque tout de suite. Si un menu de mot,
   // de sélection ou d'ayah est affiché, l'appui le ferme sans afficher les barres.
-  const [barsVisible, setBarsVisible] = useState(false);
-  const barsVisibleRef = useRef(false);
+  const [barsVisible, setBarsVisible] = useState(true);
+  const barsVisibleRef = useRef(true);
   const barsTimerRef = useRef<number | null>(null);
   const barsStateRef = useRef<{ menu: MenuState; menuExpanded: boolean }>({
     menu: null,
     menuExpanded: false,
   });
   const menuChangedAtRef = useRef(0);
-  const BARS_VISIBLE_MS = 2000;
-
   function clearBarsTimer() {
     if (barsTimerRef.current !== null) {
       window.clearTimeout(barsTimerRef.current);
@@ -2214,40 +2283,23 @@ export function MushafPage({
     }
   }
 
-  // Les barres restent affichées tant qu'une feuille, le menu principal ou une
-  // fenêtre modale est ouvert.
-  function barsAreHeld(): boolean {
-    if (barsStateRef.current.menuExpanded) return true;
-    return (
-      document.querySelector(
-        "header.sticky.top-0.z-50 [aria-expanded='true'], [role='dialog'][aria-modal='true']",
-      ) !== null
-    );
-  }
-
+  // Barre réduite toujours visible, quel que soit le mode.
   function armBarsTimer() {
     clearBarsTimer();
-    barsTimerRef.current = window.setTimeout(() => {
-      barsTimerRef.current = null;
-      if (barsAreHeld()) {
-        armBarsTimer();
-        return;
-      }
-      barsVisibleRef.current = false;
-      setBarsVisible(false);
-    }, BARS_VISIBLE_MS);
+    barsVisibleRef.current = true;
+    setBarsVisible(true);
   }
 
   function showBars() {
+    clearBarsTimer();
     barsVisibleRef.current = true;
     setBarsVisible(true);
-    armBarsTimer();
   }
 
   function hideBars() {
     clearBarsTimer();
-    barsVisibleRef.current = false;
-    setBarsVisible(false);
+    barsVisibleRef.current = true;
+    setBarsVisible(true);
   }
 
   // Appelée aussi par handleDoubleClick.
@@ -2363,16 +2415,15 @@ export function MushafPage({
         hideBars();
         return;
       }
-      if (barsVisibleRef.current) {
-        hideBars();
-        return;
-      }
       showBars();
     }
 
     function onCancel() {
       down = null;
     }
+
+    // Afficher les barres au chargement pendant 3 secondes.
+    showBars();
 
     document.addEventListener("pointerdown", onDown, true);
     document.addEventListener("pointerup", onUp, true);
@@ -3829,6 +3880,13 @@ export function MushafPage({
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLElement>) {
+    // Le menu secondaire gère ses propres gestes tactiles.
+    // Ne pas déclencher la sélection ou la navigation du Mushaf depuis son contenu.
+    const target = event.target as Element;
+    if (target.closest?.("[data-menu-sheet]")) {
+      return;
+    }
+
     if (event.button !== 0) {
       return;
     }
@@ -7638,6 +7696,12 @@ export function MushafPage({
           className={`mx-auto flex w-full max-w-3xl flex-col overscroll-contain ${
             menuExpanded ? "overflow-y-auto" : "overflow-visible"
           }`}
+          style={{
+            touchAction: "pan-y pinch-zoom",
+            WebkitOverflowScrolling: "touch",
+            overscrollBehaviorY: "contain",
+            minHeight: 0,
+          }}
         >
           <div
             role="separator"
@@ -7704,7 +7768,7 @@ export function MushafPage({
               menuExpanded ? "px-2" : "[&>*:not([data-menu-toolbar])]:hidden"
             }`}
           >
-            {secondaryMode === "listening" && (
+            {secondaryMode === "listening" && reciterPickerOpen && (
               <div
                 data-menu-toolbar
                 data-reciter-picker
@@ -7785,7 +7849,7 @@ export function MushafPage({
                             textAlign: "center",
                           }}
                         >
-                          🎙️ {label}
+                          {label}
                         </span>
                       </button>
                     ))}
@@ -8168,7 +8232,7 @@ export function MushafPage({
 
               {moreMenuOpen && secondaryMode === "listening" && (
                 <div data-mode-settings
-                  className="flex max-h-[75dvh] min-w-[min(92vw,42rem)] flex-col gap-3 overflow-y-auto overscroll-contain border-t border-[var(--border)] pt-3"
+                  className="flex min-w-[min(92vw,42rem)] flex-col gap-3 border-t border-[var(--border)] pt-3"
                   role="menu"
                   aria-label="إعدادات الاستماع"
                 >

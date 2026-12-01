@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getActiveLearnerId } from "@/lib/roles";
 
 type PaletteId = "light" | "dark" | "camel";
-type FontChoice = "quran" | "serif";
+type FontChoice = "quran";
 
 type Palette = {
   background: string;
@@ -132,7 +132,7 @@ function normalizePreferences(value: unknown): MushafPersonalization {
       : DEFAULTS.activePalette,
     palettes,
     fontSizePt: Math.min(40, Math.max(8, migratedFontSize)),
-    fontFamily: source.fontFamily === "serif" ? "serif" : "quran",
+    fontFamily: "quran",
   };
 }
 
@@ -162,8 +162,7 @@ function getFontFamily(
   choice: FontChoice,
   riwayaId: string,
 ): string {
-  if (choice === "serif") return "serif";
-  return QURAN_FONTS[riwayaId] ?? "serif";
+  return QURAN_FONTS[riwayaId] ?? QURAN_FONTS["10"];
 }
 
 function applyPreferences(
@@ -187,6 +186,14 @@ function applyPreferences(
 
   root.dataset.irtakiMushafPalette = preferences.activePalette;
   root.dataset.irtakiMushafRiwaya = riwayaId;
+}
+
+export function applyStoredMushafPreferences(riwayaId: string): void {
+  if (typeof document === "undefined") return;
+
+  // Lecture locale uniquement : aucune sauvegarde ni synchronisation.
+  const preferences = readPreferences(riwayaId);
+  applyPreferences(preferences, riwayaId);
 }
 
 export function MushafPersonalizationPanel({
@@ -478,13 +485,12 @@ export function MushafPersonalizationPanel({
           onChange={(event) =>
             updatePreferences({
               ...preferences,
-              fontFamily: event.target.value === "serif" ? "serif" : "quran",
+              fontFamily: "quran",
             })
           }
           className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] p-2"
         >
           <option value="quran">{fontLabel}</option>
-          <option value="serif">خط النظام (Serif)</option>
         </select>
       </div>
 
