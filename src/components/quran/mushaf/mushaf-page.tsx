@@ -2920,7 +2920,7 @@ export function MushafPage({
   // Fix double-play : empêche l'effet de source audio de jouer
   // quand playCurrentAyah est sur le point de le faire lui-même.
   const audioPlayPendingRef = useRef(false);
-  const handleEndedRef = useRef<() => void>(() => {});
+  const handleEndedRef = useRef<(event?: Event) => void>(() => {});
   const handledEndedEventsRef = useRef<WeakSet<Event>>(new WeakSet());
   const audioSettingsRef = useRef({
     ayahRepeat: "1",
@@ -4278,18 +4278,14 @@ export function MushafPage({
   function getEndedAudioAyah() {
     const audio = audioRef.current;
     const source = audio?.currentSrc || audio?.src || "";
-    const match = source.match(/\/api\/audio\/[^/]+\/(\d+)\/(\d+)(?:[?#]|$)/);
 
-    // La référence du lecteur actif identifie aussi les sources Blob.
-    const activeAyahId = audioCurrentAyahIdRef.current;
-    const activeAyah =
-      activeAyahId !== null
-        ? ayahs.find((ayah) => ayah.id === activeAyahId)
-        : undefined;
+    // La clé du lecteur actif reste fiable même lorsque la source est un Blob.
+    const activeSourceKey = audioSourceKeyRef.current;
+    const keyMatch = activeSourceKey?.match(/:(\d+):(\d+)$/);
 
-    if (match) {
-      const surahNumber = Number(match[1]);
-      const ayahNumber = Number(match[2]);
+    if (keyMatch) {
+      const surahNumber = Number(keyMatch[1]);
+      const ayahNumber = Number(keyMatch[2]);
       const sourceAyah = ayahs.find(
         (ayah) =>
           ayah.surahNumber === surahNumber && ayah.number === ayahNumber,
@@ -4298,19 +4294,69 @@ export function MushafPage({
       if (sourceAyah) return sourceAyah;
     }
 
-    return activeAyah ?? getCurrentAudioAyah();
+    // Reconnaître les deux formats : Hafs et Warsh.
+    const urlMatch = source.match(
+      /(?:^|\/)api\/audio\/(?:warsh\/)?[^/]+\/(\d+)\/(\d+)(?:[?#]|$)/,
+    );
+
+    if (urlMatch) {
+      const surahNumber = Number(urlMatch[1]);
+      const ayahNumber = Number(urlMatch[2]);
+      const sourceAyah = ayahs.find(
+        (ayah) =>
+          ayah.surahNumber === surahNumber && ayah.number === ayahNumber,
+      );
+
+      if (sourceAyah) return sourceAyah;
+    }
+
+    // Dernier recours : l'identifiant associé au lecteur réellement actif.
+    const activeAyahId = audioCurrentAyahIdRef.current;
+
+    if (activeAyahId !== null) {
+      return ayahs.find((ayah) => ayah.id === activeAyahId);
+    }
+
+    // Ne jamais remplacer une position audio inconnue par ayahs[0].
+    return undefined;
   }
 
   function getEndedAudioPosition():
     { surahNumber: number; number: number } | undefined {
-    const endedAyah = getEndedAudioAyah();
+    // La clé du lecteur actif identifie directement l'ayah terminée.
+    // Cette méthode fonctionne aussi avec les sources audio Blob préchargées.
+    const activeSourceKey = audioSourceKeyRef.current;
+    const keyMatch = activeSourceKey?.match(/:(\d+):(\d+)$/);
 
-    return endedAyah
-      ? {
-          surahNumber: endedAyah.surahNumber,
-          number: endedAyah.number,
-        }
-      : undefined;
+    if (keyMatch) {
+      const surahNumber = Number(keyMatch[1]);
+      const ayahNumber = Number(keyMatch[2]);
+
+      if (
+        Number.isInteger(surahNumber) &&
+        surahNumber >= 1 &&
+        Number.isInteger(ayahNumber) &&
+        ayahNumber >= 1
+      ) {
+        return { surahNumber, number: ayahNumber };
+      }
+    }
+
+    // Secours : retrouver les coordonnées dans l'URL audio.
+    const audio = audioRef.current;
+    const source = audio?.currentSrc || audio?.src || "";
+    const urlMatch = source.match(
+      /(?:^|\/)api\/audio\/(?:warsh\/)?[^/]+\/(\d+)\/(\d+)(?:[?#]|$)/,
+    );
+
+    if (urlMatch) {
+      return {
+        surahNumber: Number(urlMatch[1]),
+        number: Number(urlMatch[2]),
+      };
+    }
+
+    return undefined;
   }
 
   function getAudioUrl(
@@ -4631,6 +4677,13 @@ export function MushafPage({
 
     if (!audio.paused || silenceCancelRef.current) {
       pausePlayback();
+      return;
+    }
+
+    if (audioRangeUserModifiedRef.current) {
+      // Une plage Tahdid personnalisée doit créer sa continuation
+      // avant de démarrer la lecture.
+      void validateAndStartAudio();
       return;
     }
 
@@ -5350,11 +5403,9 @@ export function MushafPage({
             setIsPlaying(false);
 
             const effectivePlaybackRate =
-              currentAudio &&
-              Number.isFinite(currentAudio.playbackRate) &&
-              currentAudio.playbackRate > 0
-                ? currentAudio.playbackRate
-                : playbackRate;
+              Number.isFinite(playbackRate) && playbackRate > 0
+                ? playbackRate
+                : 1;
 
             const delayMs = Math.ceil(
               (selectionDurationSeconds / effectivePlaybackRate) *
@@ -5893,7 +5944,35 @@ export function MushafPage({
 
       const currentAyah = getEndedAudioAyah();
       const endedPosition = getEndedAudioPosition() ?? currentAyah;
-      const rangeContinuation = readAudioContinuation();
+      let rangeContinuation = readAudioContinuation();
+
+      // Filet de sécurité : si la continuation a disparu du session storage
+      // alors qu'une boucle de sélection est encore active et que la source
+      // audio identifie une position, on la reconstruit pour ne pas sortir
+      // de la plage à la fin de l'ayah finale (bug observé : 112:3 puis 112:4).
+      if (!rangeContinuation) {
+        const loopFallback = readAudioLoop();
+        const keyFallback = audioSourceKeyRef.current?.match(
+          /^([^:]+):(\d+):(\d+)$/,
+        );
+        if (loopFallback && keyFallback) {
+          rangeContinuation = {
+            reciterId: keyFallback[1],
+            surahNumber: loopFallback.startSurah,
+            ayahNumber: loopFallback.startAyah,
+            endSurahNumber: Number(keyFallback[2]),
+            endAyahNumber: Number(keyFallback[3]),
+            playbackRate:
+              Number.isFinite(playbackRate) && playbackRate > 0
+                ? playbackRate
+                : 1,
+          };
+          console.warn(
+            "[AUDIO][RANGE-FALLBACK] continuation reconstruite depuis le lecteur",
+            rangeContinuation,
+          );
+        }
+      }
       // Reconnaître la fin de plage depuis la source audio ou l'ayah
       // réellement résolue, pour éviter de basculer sur la répétition
       // d'une ayah isolée lorsque la position de la source est décalée.
@@ -5940,6 +6019,20 @@ export function MushafPage({
         loop: readAudioLoop() ?? null,
       });
 
+      // La dernière ayah de la plage doit aussi respecter ayahRepeat
+      // avant que la répétition de sélection (ou l'arrêt) ne prenne le relais.
+      // Ce drapeau sert aussi à choisir le bon coefficient de silence et à
+      // ne compter la fin de plage qu'une seule fois.
+      const lastAyahRepeatTarget =
+        settings.ayahRepeat === "n"
+          ? Number.POSITIVE_INFINITY
+          : Number(settings.ayahRepeat);
+      const lastAyahNeedsRepeat = Boolean(
+        rangeContinuation &&
+          atRangeEnd &&
+          ayahPlayCountRef.current < lastAyahRepeatTarget,
+      );
+
       // Le coefficient multiplie la durée audio réelle, corrigée
       // selon la vitesse effective du lecteur.
       if (!silenceDoneRef.current) {
@@ -5951,12 +6044,13 @@ export function MushafPage({
             ? endedAudio.playbackRate
             : 1;
 
-        const referenceDuration = atRangeEnd
-          ? rangeContinuation?.selectionDurationSeconds
-          : endedAudio?.duration;
+        const referenceDuration =
+          atRangeEnd && !lastAyahNeedsRepeat
+            ? rangeContinuation?.selectionDurationSeconds
+            : endedAudio?.duration;
 
         const coefficient = Number(
-          atRangeEnd
+          atRangeEnd && !lastAyahNeedsRepeat
             ? settings.silenceAfterSelection
             : settings.silenceAfterAyah,
         );
@@ -5982,9 +6076,31 @@ export function MushafPage({
       }
       silenceDoneRef.current = false;
 
-      // Une répétition n'est comptée qu'à la fin réelle de la plage.
-      if (secondaryMode === "listening" && rangeContinuation && atRangeEnd) {
+      // Une répétition n'est comptée qu'à la fin réelle de la plage,
+      // c'est-à-dire lorsque la dernière ayah ne doit plus être répétée
+      // par ayahRepeat.
+      if (
+        secondaryMode === "listening" &&
+        rangeContinuation &&
+        atRangeEnd &&
+        !lastAyahNeedsRepeat
+      ) {
         listeningSessionRef.current.completedPasses += 1;
+      }
+
+      // La dernière ayah de la plage doit d'abord effectuer ses répétitions
+      // ayahRepeat avant de déclencher la répétition de sélection ou l'arrêt.
+      if (rangeContinuation && atRangeEnd && lastAyahNeedsRepeat) {
+        ayahPlayCountRef.current += 1;
+        // Ré-écrire la continuation pour la rendre insensible à toute
+        // perte ultérieure du session storage pendant la répétition.
+        writeAudioContinuation(rangeContinuation);
+        replayCurrentAyah();
+        return;
+      }
+
+      if (rangeContinuation && atRangeEnd) {
+        ayahPlayCountRef.current = 1;
       }
 
       // Répétition de la plage début/fin.
@@ -6322,6 +6438,13 @@ export function MushafPage({
         new Promise((resolve, reject) => {
           const player = new Audio();
           player.preload = "auto";
+
+          // Tous les lecteurs préchargés utilisent le gestionnaire central.
+          // Ignorer les événements provenant d'un lecteur qui n'est plus actif.
+          player.addEventListener("ended", (event) => {
+            if (player !== audioRef.current) return;
+            handleEndedRef.current(event);
+          });
 
           let settled = false;
 
