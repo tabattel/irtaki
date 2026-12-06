@@ -511,6 +511,9 @@ const WARSH_AUDIO_RECITERS: ReadonlyArray<readonly [string, string]> = [
   ["warsh-omar", "عمر القزابري"],
   ["warsh-saber", "صابر عبد الحكم"],
   ["warsh-yacine", "ياسين الجزائري"],
+  ["warsh-bilal", "بلال العيناوي"],
+  ["warsh-mohamed", "محمد سيد"],
+  ["warsh-taha", "طه بن عمر"],
 ];
 const AUDIO_CONTINUATION_STORAGE_KEY = "irtaki.audio.continuation";
 const AUDIO_RATE_STORAGE_KEY = "irtaki.audio.playback-rate";
@@ -4364,9 +4367,46 @@ export function MushafPage({
     surahNumber: number,
     ayahNumber: number,
   ) {
-    return mushafId === 4
-      ? `/api/audio/warsh/${reciterId}/${surahNumber}/${ayahNumber}`
-      : `/api/audio/${reciterId}/${surahNumber}/${ayahNumber}`;
+    if (mushafId === 4) {
+      const archiveReciterIds: Record<string, string> = {
+        "warsh-abdelbasset": "01",
+        "warsh-hosary": "02",
+        "warsh-dosary": "03",
+        "warsh-laayoun": "04",
+        "warsh-gharbi": "05",
+        "warsh-omar": "06",
+        "warsh-saber": "07",
+        "warsh-yacine": "08",
+        "warsh-bilal": "09",
+        "warsh-mohamed": "10",
+        "warsh-taha": "11",
+      };
+
+      const archiveReciterId = archiveReciterIds[reciterId];
+
+      if (!archiveReciterId) {
+        throw new Error(`Réciteur Warsh non configuré : ${reciterId}`);
+      }
+
+      if (
+        !Number.isInteger(surahNumber) ||
+        surahNumber < 1 ||
+        surahNumber > 114 ||
+        !Number.isInteger(ayahNumber) ||
+        ayahNumber < 1 ||
+        ayahNumber > 999
+      ) {
+        throw new Error("Numéro de sourate ou de verset invalide.");
+      }
+
+      const surah = String(surahNumber).padStart(3, "0");
+      const ayah = String(ayahNumber).padStart(3, "0");
+
+      return `https://files.irtaki.com/02/${archiveReciterId}/${surah}/${surah}${ayah}.opus`;
+    }
+
+    return `/api/audio/${reciterId}/${surahNumber}/${ayahNumber}`;
+
   }
 
   function readAudioContinuation(): AudioContinuation | undefined {
@@ -4588,6 +4628,9 @@ export function MushafPage({
           "warsh-omar": "عمر القزابري",
           "warsh-saber": "صابر عبد الحكم",
           "warsh-yacine": "ياسين الجزائري",
+          "warsh-bilal": "بلال العيناوي",
+          "warsh-mohamed": "محمد سيد",
+          "warsh-taha": "طه بن عمر",
         };
 
         setListeningSummary({
@@ -7906,10 +7949,11 @@ export function MushafPage({
                   gap: "8px",
                 }}
               >
-                {[
-                  audioReciters.slice(0, 4),
-                  audioReciters.slice(4, 8),
-                ].map((reciterRow, rowIndex) => (
+                {Array.from(
+                  { length: Math.ceil(audioReciters.length / 4) },
+                  (_, rowIndex) =>
+                    audioReciters.slice(rowIndex * 4, rowIndex * 4 + 4),
+                ).map((reciterRow, rowIndex) => (
                   <div
                     key={`reciter-row-${rowIndex}`}
                     data-reciter-row={rowIndex + 1}
