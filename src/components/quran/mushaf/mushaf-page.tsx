@@ -65,6 +65,10 @@ import {
 import { getMushafPageLayout, type MushafPageLayout } from "@/lib/api/mushaf";
 
 import { MushafLine } from "./mushaf-line";
+import {
+  MushafWarshImagePage,
+  type WarshImagePageData,
+} from "./mushaf-warsh-image-page";
 import { normalizeMushafAyahs } from "./mushaf-ayah-utils";
 import {
   MushafHistoryContent,
@@ -952,6 +956,152 @@ export function MushafPage({
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [warshDisplayMode, setWarshDisplayMode] =
+    useState<"text" | "pages">("text");
+
+  const [warshImageData, setWarshImageData] =
+    useState<WarshImagePageData | null>(null);
+
+  const [warshImageLoading, setWarshImageLoading] = useState(false);
+  const [warshImageError, setWarshImageError] = useState<string | null>(null);
+
+  const isWarshImageMode =
+    mushafId === 4 &&
+    riwayaId === 2 &&
+    warshDisplayMode === "pages";
+
+  useEffect(() => {
+    if (mushafId !== 4 || riwayaId !== 2) {
+      setWarshDisplayMode("text");
+      return;
+    }
+
+    const storageKey =
+      `irtaki.mushaf.display-mode.v1.${riwayaId}`;
+
+    function readStoredMode() {
+      try {
+        setWarshDisplayMode(
+          window.localStorage.getItem(storageKey) === "pages"
+            ? "pages"
+            : "text",
+        );
+      } catch {
+        setWarshDisplayMode("text");
+      }
+    }
+
+    function handleDisplayModeChange(event: Event) {
+      const detail = (
+        event as CustomEvent<{
+          riwayaId?: number;
+          mode?: string;
+        }>
+      ).detail;
+
+      if (detail?.riwayaId !== riwayaId) return;
+
+      if (detail.mode === "pages" || detail.mode === "text") {
+        setWarshDisplayMode(detail.mode);
+      }
+    }
+
+    function handleStorageChange(event: StorageEvent) {
+      if (event.key !== null && event.key !== storageKey) return;
+      readStoredMode();
+    }
+
+    readStoredMode();
+
+    window.addEventListener(
+      "irtaki:mushaf-display-mode-change",
+      handleDisplayModeChange,
+    );
+
+    window.addEventListener("storage", handleStorageChange);
+
+    return () => {
+      window.removeEventListener(
+        "irtaki:mushaf-display-mode-change",
+        handleDisplayModeChange,
+      );
+      window.removeEventListener("storage", handleStorageChange);
+    };
+  }, [mushafId, riwayaId]);
+
+  useEffect(() => {
+    if (!isWarshImageMode || pageNumber === 605) {
+      setWarshImageData(null);
+      setWarshImageLoading(false);
+      setWarshImageError(null);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    setWarshImageData(null);
+    setWarshImageError(null);
+    setWarshImageLoading(true);
+
+    async function loadImagePage() {
+      try {
+        const response = await fetch(
+          `/api/mushaf-warsh-image/${pageNumber}`,
+          {
+            signal: controller.signal,
+            cache: "force-cache",
+          },
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            `Chargement JSON Warsh impossible (${response.status}).`,
+          );
+        }
+
+        const payload =
+          (await response.json()) as WarshImagePageData;
+
+        const expectedUrl =
+          `https://files.irtaki.com/02/images/ahkamlq/${pageNumber}.jpg`;
+
+        if (
+          payload.schemaVersion !== 2 ||
+          payload.riwayaId !== 2 ||
+          payload.mushafId !== 4 ||
+          payload.page !== pageNumber ||
+          !Array.isArray(payload.ayahRegions) ||
+          payload.image?.url !== expectedUrl ||
+          payload.image.width !== 720 ||
+          ![1102, 1104].includes(payload.image.height)
+        ) {
+          throw new Error("Données JSON de la page Warsh invalides.");
+        }
+
+        if (!controller.signal.aborted) {
+          setWarshImageData(payload);
+        }
+      } catch (cause) {
+        if (!controller.signal.aborted) {
+          setWarshImageError(
+            cause instanceof Error
+              ? cause.message
+              : "Impossible de charger l'image Warsh.",
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setWarshImageLoading(false);
+        }
+      }
+    }
+
+    void loadImagePage();
+
+    return () => controller.abort();
+  }, [isWarshImageMode, pageNumber]);
+
 
   const [selectedAyahId, setSelectedAyahId] = useState<number | undefined>(
     externalSelectedAyahId,
@@ -2100,8 +2250,49 @@ export function MushafPage({
   const [listeningRevealedAyahIds, setListeningRevealedAyahIds] = useState<
     Set<number>
   >(() => new Set());
+  // IMAGE_AYAH_CONTEXT_HIDE_V2
+  // Etats réservés au mode image : aucune modification du mode texte.
+  const [individuallyHiddenImageAyahIds, setIndividuallyHiddenImageAyahIds] =
+    useState<Set<number>>(() => new Set());
+  const [individuallyVisibleImageAyahIds, setIndividuallyVisibleImageAyahIds] =
+    useState<Set<number>>(() => new Set());
   const listeningAyahsHiddenRef = useRef(false);
   const audioCurrentAyahIdRef = useRef<number | null>(null);
+
+  // TARTIL_REVEAL_IMAGE_AYAH_V1
+  // Révèle uniquement l'ayah confirmée par la reconnaissance Tartil.
+  useEffect(() => {
+    function handleTartilAyahMatch(event: Event) {
+      const detail = (
+        event as CustomEvent<{ ayahId?: unknown }>
+      ).detail;
+
+      const ayahId = detail?.ayahId;
+
+      if (
+        typeof ayahId !== "number" ||
+        !Number.isSafeInteger(ayahId) ||
+        ayahId <= 0
+      ) {
+        return;
+      }
+
+      revealImageAyahFromActivity(ayahId);
+    }
+
+    window.addEventListener(
+      "irtaki:tartil-ayah-match",
+      handleTartilAyahMatch,
+    );
+
+    return () => {
+      window.removeEventListener(
+        "irtaki:tartil-ayah-match",
+        handleTartilAyahMatch,
+      );
+    };
+  }, []);
+
 
   const [listeningSummary, setListeningSummary] = useState<{
     startedAt: string;
@@ -2880,6 +3071,98 @@ export function MushafPage({
     setListeningRevealedAyahIds(new Set());
 
     showSecondaryMessage(nextHidden ? "إخفاء نص الآيات" : "إظهار نص الآيات");
+  }
+
+  // IMAGE_AYAH_CONTEXT_HIDE_V2
+  // Révélation déclenchée par une activité audio ou Tartil.
+  // Elle retire également un éventuel masquage individuel.
+  function revealImageAyahFromActivity(ayahId: number) {
+    if (!Number.isSafeInteger(ayahId) || ayahId <= 0) return;
+
+    setIndividuallyHiddenImageAyahIds((previous) => {
+      if (!previous.has(ayahId)) return previous;
+
+      const next = new Set(previous);
+      next.delete(ayahId);
+      return next;
+    });
+
+    setListeningRevealedAyahIds((previous) => {
+      if (previous.has(ayahId)) return previous;
+
+      const next = new Set(previous);
+      next.add(ayahId);
+      return next;
+    });
+  }
+
+  // Détermine l'état visible d'une ayah en mode image.
+  function isImageAyahMasked(ayahId: number): boolean {
+    if (individuallyHiddenImageAyahIds.has(ayahId)) {
+      return true;
+    }
+
+    if (individuallyVisibleImageAyahIds.has(ayahId)) {
+      return false;
+    }
+
+    return (
+      listeningAyahsHidden &&
+      !listeningRevealedAyahIds.has(ayahId)
+    );
+  }
+
+  // Action du menu contextuel : cacher ou afficher une seule ayah.
+  function toggleContextImageAyahVisibility() {
+    const currentMenu = menu;
+
+    if (
+      !isWarshImageMode ||
+      currentMenu?.type !== "ayah" ||
+      typeof currentMenu.ayahId !== "number"
+    ) {
+      return;
+    }
+
+    const ayahId = currentMenu.ayahId;
+
+    if (isImageAyahMasked(ayahId)) {
+      setIndividuallyHiddenImageAyahIds((previous) => {
+        if (!previous.has(ayahId)) return previous;
+
+        const next = new Set(previous);
+        next.delete(ayahId);
+        return next;
+      });
+
+      setIndividuallyVisibleImageAyahIds((previous) => {
+        if (previous.has(ayahId)) return previous;
+
+        const next = new Set(previous);
+        next.add(ayahId);
+        return next;
+      });
+
+      showSecondaryMessage("إظهار الآية");
+    } else {
+      setIndividuallyVisibleImageAyahIds((previous) => {
+        if (!previous.has(ayahId)) return previous;
+
+        const next = new Set(previous);
+        next.delete(ayahId);
+        return next;
+      });
+
+      setIndividuallyHiddenImageAyahIds((previous) => {
+        if (previous.has(ayahId)) return previous;
+
+        const next = new Set(previous);
+        next.add(ayahId);
+        return next;
+      });
+
+      showSecondaryMessage("إخفاء الآية");
+    }
   }
 
   function contextAyahId(): number | undefined {
@@ -6383,14 +6666,9 @@ export function MushafPage({
         }
       }
 
-      if (!listeningAyahsHiddenRef.current || ayahId === null) return;
+      if (ayahId === null) return;
 
-      setListeningRevealedAyahIds((revealed) => {
-        if (revealed.has(ayahId)) return revealed;
-        const next = new Set(revealed);
-        next.add(ayahId);
-        return next;
-      });
+      revealImageAyahFromActivity(ayahId);
     }
 
     function handleError() {
@@ -6869,12 +7147,7 @@ export function MushafPage({
       const ayahId = audioCurrentAyahIdRef.current;
       if (ayahId === null) return;
 
-      setListeningRevealedAyahIds((revealed) => {
-        if (revealed.has(ayahId)) return revealed;
-        const next = new Set(revealed);
-        next.add(ayahId);
-        return next;
-      });
+      revealImageAyahFromActivity(ayahId);
     };
 
     audio.addEventListener("playing", revealCurrentAudioAyah);
@@ -7016,7 +7289,21 @@ export function MushafPage({
             layout!.lines.filter((line) => line.type === "ayah").length
           }
         >
-          {layout!.lines.map((line) => (
+          {isWarshImageMode && pageNumber !== 605 ? (
+            <MushafWarshImagePage
+              data={warshImageData}
+              ayahs={ayahs}
+              globalAyahs={tarteelGlobalAyahsRef.current}
+              selectedAyahId={selectedAyahId}
+              loading={loading || warshImageLoading}
+              error={warshImageError}
+              hideUnrevealedAyahs={listeningAyahsHidden}
+              revealedAyahIds={listeningRevealedAyahIds}
+              individuallyHiddenAyahIds={individuallyHiddenImageAyahIds}
+              individuallyVisibleAyahIds={individuallyVisibleImageAyahIds}
+            />
+          ) : (
+layout!.lines.map((line) => (
             <MushafLine
               key={line.line}
               mushafId={mushafId}
@@ -7048,7 +7335,8 @@ export function MushafPage({
               hideUnrevealedAyahs={listeningAyahsHidden}
               revealedAyahIds={listeningRevealedAyahIds}
             />
-          ))}
+          ))
+          )}
         </div>
       )}
 
@@ -7091,7 +7379,42 @@ export function MushafPage({
                   />
                     <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">نسخ الآية</span>
                 </button>
-                <button
+                                {isWarshImageMode && menu.ayahId !== undefined && (
+                  <button
+                    type="button"
+                    className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
+                    aria-label={
+                      isImageAyahMasked(menu.ayahId)
+                        ? "إظهار الآية"
+                        : "إخفاء الآية"
+                    }
+                    title={
+                      isImageAyahMasked(menu.ayahId)
+                        ? "إظهار الآية"
+                        : "إخفاء الآية"
+                    }
+                    aria-pressed={isImageAyahMasked(menu.ayahId)}
+                    onClick={toggleContextImageAyahVisibility}
+                  >
+                    <img
+      src={
+        isImageAyahMasked(menu.ayahId)
+          ? "/icons/boutons/afficher.png"
+          : "/icons/boutons/cacher.png"
+      }
+      alt=""
+      aria-hidden="true"
+      className="h-10 w-10 object-contain"
+    />
+                    <span className="whitespace-nowrap text-xs leading-4 text-[var(--foreground)]">
+                      {isImageAyahMasked(menu.ayahId)
+                        ? "إظهار الآية"
+                        : "إخفاء الآية"}
+                    </span>
+                  </button>
+                )}
+
+<button
                   type="button"
                   className="flex w-16 shrink-0 flex-col items-center justify-start gap-0 border-0 bg-transparent p-0 text-xs"
                   aria-label="استماع"

@@ -1,0 +1,889 @@
+{
+  "schemaVersion": 2,
+  "riwayaId": 2,
+  "mushafId": 4,
+  "page": 441,
+  "image": {
+    "url": "https://files.irtaki.com/02/images/ahkamlq/441.jpg",
+    "width": 720,
+    "height": 1102,
+    "format": "jpeg"
+  },
+  "calibration": {
+    "horizontalCoordinateWidth": 1280.0,
+    "horizontalOffsetPx": 25.0,
+    "verticalReferenceHeight": 1922.25,
+    "verticalScale": 0.5732865132006763,
+    "topEmptyLines": 0.5,
+    "mushafLines": 15,
+    "bottomEmptyLines": 1.0,
+    "totalLines": 16.5
+  },
+  "uniqueAyahCount": 15,
+  "ayahRegions": [
+    {
+      "segmentId": "441:36:12:1:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 12,
+        "canonicalKey": "4:36:12"
+      },
+      "lineNumber": 1,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        23.0,
+        68.0,
+        1223.0,
+        168.0
+      ],
+      "imageBBox": [
+        37.9375,
+        38.983482897645985,
+        712.9375,
+        96.3121342177136
+      ],
+      "displayBBox": [
+        37.9375,
+        38.983482897645985,
+        712.9375,
+        96.3121342177136
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:13:2:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 13,
+        "canonicalKey": "4:36:13"
+      },
+      "lineNumber": 2,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        -37.0,
+        193.0,
+        1223.0,
+        293.0
+      ],
+      "imageBBox": [
+        4.1875,
+        110.64429704773052,
+        712.9375,
+        167.97294836779815
+      ],
+      "displayBBox": [
+        4.1875,
+        110.64429704773052,
+        712.9375,
+        167.97294836779815
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:13:3:2",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 13,
+        "canonicalKey": "4:36:13"
+      },
+      "lineNumber": 3,
+      "position": 2,
+      "glyphCount": 1,
+      "sourceBBox": [
+        776.0,
+        304.0,
+        1223.0,
+        404.0
+      ],
+      "imageBBox": [
+        461.5,
+        174.27910001300557,
+        712.9375,
+        231.6077513330732
+      ],
+      "displayBBox": [
+        461.5,
+        174.27910001300557,
+        712.9375,
+        231.6077513330732
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:14:3:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 14,
+        "canonicalKey": "4:36:14"
+      },
+      "lineNumber": 3,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        -37.0,
+        304.0,
+        776.0,
+        404.0
+      ],
+      "imageBBox": [
+        4.1875,
+        174.27910001300557,
+        461.5,
+        231.6077513330732
+      ],
+      "displayBBox": [
+        4.1875,
+        174.27910001300557,
+        461.5,
+        231.6077513330732
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:14:4:2",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 14,
+        "canonicalKey": "4:36:14"
+      },
+      "lineNumber": 4,
+      "position": 2,
+      "glyphCount": 1,
+      "sourceBBox": [
+        364.0,
+        423.0,
+        1223.0,
+        523.0
+      ],
+      "imageBBox": [
+        229.75,
+        242.50019508388604,
+        712.9375,
+        299.82884640395366
+      ],
+      "displayBBox": [
+        229.75,
+        242.50019508388604,
+        712.9375,
+        299.82884640395366
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:15:4:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 15,
+        "canonicalKey": "4:36:15"
+      },
+      "lineNumber": 4,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        -36.0,
+        423.0,
+        364.0,
+        523.0
+      ],
+      "imageBBox": [
+        4.75,
+        242.50019508388604,
+        229.75,
+        299.82884640395366
+      ],
+      "displayBBox": [
+        4.75,
+        242.50019508388604,
+        229.75,
+        299.82884640395366
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:15:5:2",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 15,
+        "canonicalKey": "4:36:15"
+      },
+      "lineNumber": 5,
+      "position": 2,
+      "glyphCount": 1,
+      "sourceBBox": [
+        753.0,
+        536.0,
+        1223.0,
+        636.0
+      ],
+      "imageBBox": [
+        448.5625,
+        307.28157107556245,
+        712.9375,
+        364.6102223956301
+      ],
+      "displayBBox": [
+        448.5625,
+        307.28157107556245,
+        712.9375,
+        364.6102223956301
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:16:5:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 16,
+        "canonicalKey": "4:36:16"
+      },
+      "lineNumber": 5,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        20.0,
+        536.0,
+        753.0,
+        636.0
+      ],
+      "imageBBox": [
+        36.25,
+        307.28157107556245,
+        448.5625,
+        364.6102223956301
+      ],
+      "displayBBox": [
+        36.25,
+        307.28157107556245,
+        448.5625,
+        364.6102223956301
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:17:6:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 17,
+        "canonicalKey": "4:36:17"
+      },
+      "lineNumber": 6,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        -37.0,
+        648.0,
+        1223.0,
+        748.0
+      ],
+      "imageBBox": [
+        4.1875,
+        371.4896605540382,
+        712.9375,
+        428.81831187410586
+      ],
+      "displayBBox": [
+        4.1875,
+        371.4896605540382,
+        712.9375,
+        428.81831187410586
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:17:7:2",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 17,
+        "canonicalKey": "4:36:17"
+      },
+      "lineNumber": 7,
+      "position": 2,
+      "glyphCount": 1,
+      "sourceBBox": [
+        772.0,
+        763.0,
+        1223.0,
+        863.0
+      ],
+      "imageBBox": [
+        459.25,
+        437.41760957211596,
+        712.9375,
+        494.7462608921836
+      ],
+      "displayBBox": [
+        459.25,
+        437.41760957211596,
+        712.9375,
+        494.7462608921836
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:18:7:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 18,
+        "canonicalKey": "4:36:18"
+      },
+      "lineNumber": 7,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        -37.0,
+        763.0,
+        772.0,
+        863.0
+      ],
+      "imageBBox": [
+        4.1875,
+        437.41760957211596,
+        459.25,
+        494.7462608921836
+      ],
+      "displayBBox": [
+        4.1875,
+        437.41760957211596,
+        459.25,
+        494.7462608921836
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:18:8:2",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 18,
+        "canonicalKey": "4:36:18"
+      },
+      "lineNumber": 8,
+      "position": 2,
+      "glyphCount": 1,
+      "sourceBBox": [
+        603.0,
+        893.0,
+        1223.0,
+        993.0
+      ],
+      "imageBBox": [
+        364.1875,
+        511.9448562882039,
+        712.9375,
+        569.2735076082715
+      ],
+      "displayBBox": [
+        364.1875,
+        511.9448562882039,
+        712.9375,
+        569.2735076082715
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:19:8:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 19,
+        "canonicalKey": "4:36:19"
+      },
+      "lineNumber": 8,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        -37.0,
+        893.0,
+        603.0,
+        993.0
+      ],
+      "imageBBox": [
+        4.1875,
+        511.9448562882039,
+        364.1875,
+        569.2735076082715
+      ],
+      "displayBBox": [
+        4.1875,
+        511.9448562882039,
+        364.1875,
+        569.2735076082715
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:19:9:2",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 19,
+        "canonicalKey": "4:36:19"
+      },
+      "lineNumber": 9,
+      "position": 2,
+      "glyphCount": 1,
+      "sourceBBox": [
+        248.0,
+        1007.0,
+        1223.0,
+        1107.0
+      ],
+      "imageBBox": [
+        164.5,
+        577.299518793081,
+        712.9375,
+        634.6281701131486
+      ],
+      "displayBBox": [
+        164.5,
+        577.299518793081,
+        712.9375,
+        634.6281701131486
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:20:9:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 20,
+        "canonicalKey": "4:36:20"
+      },
+      "lineNumber": 9,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        -37.0,
+        1007.0,
+        248.0,
+        1107.0
+      ],
+      "imageBBox": [
+        4.1875,
+        577.299518793081,
+        164.5,
+        634.6281701131486
+      ],
+      "displayBBox": [
+        4.1875,
+        577.299518793081,
+        164.5,
+        634.6281701131486
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:20:10:2",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 20,
+        "canonicalKey": "4:36:20"
+      },
+      "lineNumber": 10,
+      "position": 2,
+      "glyphCount": 1,
+      "sourceBBox": [
+        434.0,
+        1118.0,
+        1223.0,
+        1218.0
+      ],
+      "imageBBox": [
+        269.125,
+        640.9343217583561,
+        712.9375,
+        698.2629730784237
+      ],
+      "displayBBox": [
+        269.125,
+        640.9343217583561,
+        712.9375,
+        698.2629730784237
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:21:10:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 21,
+        "canonicalKey": "4:36:21"
+      },
+      "lineNumber": 10,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        -37.0,
+        1118.0,
+        434.0,
+        1218.0
+      ],
+      "imageBBox": [
+        4.1875,
+        640.9343217583561,
+        269.125,
+        698.2629730784237
+      ],
+      "displayBBox": [
+        4.1875,
+        640.9343217583561,
+        269.125,
+        698.2629730784237
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:21:11:2",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 21,
+        "canonicalKey": "4:36:21"
+      },
+      "lineNumber": 11,
+      "position": 2,
+      "glyphCount": 1,
+      "sourceBBox": [
+        625.0,
+        1237.0,
+        1223.0,
+        1337.0
+      ],
+      "imageBBox": [
+        376.5625,
+        709.1554168292365,
+        712.9375,
+        766.4840681493041
+      ],
+      "displayBBox": [
+        376.5625,
+        709.1554168292365,
+        712.9375,
+        766.4840681493041
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:22:11:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 22,
+        "canonicalKey": "4:36:22"
+      },
+      "lineNumber": 11,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        -36.0,
+        1237.0,
+        625.0,
+        1337.0
+      ],
+      "imageBBox": [
+        4.75,
+        709.1554168292365,
+        376.5625,
+        766.4840681493041
+      ],
+      "displayBBox": [
+        4.75,
+        709.1554168292365,
+        376.5625,
+        766.4840681493041
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:22:12:2",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 22,
+        "canonicalKey": "4:36:22"
+      },
+      "lineNumber": 12,
+      "position": 2,
+      "glyphCount": 1,
+      "sourceBBox": [
+        -36.0,
+        1357.0,
+        1223.0,
+        1457.0
+      ],
+      "imageBBox": [
+        4.75,
+        777.9497984133177,
+        712.9375,
+        835.2784497333853
+      ],
+      "displayBBox": [
+        4.75,
+        777.9497984133177,
+        712.9375,
+        835.2784497333853
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:22:13:3",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 22,
+        "canonicalKey": "4:36:22"
+      },
+      "lineNumber": 13,
+      "position": 3,
+      "glyphCount": 1,
+      "sourceBBox": [
+        904.0,
+        1477.0,
+        1223.0,
+        1577.0
+      ],
+      "imageBBox": [
+        533.5,
+        846.7441799973989,
+        712.9375,
+        904.0728313174665
+      ],
+      "displayBBox": [
+        533.5,
+        846.7441799973989,
+        712.9375,
+        904.0728313174665
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:23:13:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 23,
+        "canonicalKey": "4:36:23"
+      },
+      "lineNumber": 13,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        347.0,
+        1477.0,
+        904.0,
+        1577.0
+      ],
+      "imageBBox": [
+        220.1875,
+        846.7441799973989,
+        533.5,
+        904.0728313174665
+      ],
+      "displayBBox": [
+        220.1875,
+        846.7441799973989,
+        533.5,
+        904.0728313174665
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:24:13:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 24,
+        "canonicalKey": "4:36:24"
+      },
+      "lineNumber": 13,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        -37.0,
+        1477.0,
+        347.0,
+        1577.0
+      ],
+      "imageBBox": [
+        4.1875,
+        846.7441799973989,
+        220.1875,
+        904.0728313174665
+      ],
+      "displayBBox": [
+        4.1875,
+        846.7441799973989,
+        220.1875,
+        904.0728313174665
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:24:14:2",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 24,
+        "canonicalKey": "4:36:24"
+      },
+      "lineNumber": 14,
+      "position": 2,
+      "glyphCount": 1,
+      "sourceBBox": [
+        735.0,
+        1594.0,
+        1223.0,
+        1694.0
+      ],
+      "imageBBox": [
+        438.4375,
+        913.8187020418779,
+        712.9375,
+        971.1473533619455
+      ],
+      "displayBBox": [
+        438.4375,
+        913.8187020418779,
+        712.9375,
+        971.1473533619455
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:25:14:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 25,
+        "canonicalKey": "4:36:25"
+      },
+      "lineNumber": 14,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        -36.0,
+        1594.0,
+        735.0,
+        1694.0
+      ],
+      "imageBBox": [
+        4.75,
+        913.8187020418779,
+        438.4375,
+        971.1473533619455
+      ],
+      "displayBBox": [
+        4.75,
+        913.8187020418779,
+        438.4375,
+        971.1473533619455
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:25:15:2",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 25,
+        "canonicalKey": "4:36:25"
+      },
+      "lineNumber": 15,
+      "position": 2,
+      "glyphCount": 1,
+      "sourceBBox": [
+        918.0,
+        1711.0,
+        1223.0,
+        1811.0
+      ],
+      "imageBBox": [
+        541.375,
+        980.893224086357,
+        712.9375,
+        1038.2218754064247
+      ],
+      "displayBBox": [
+        541.375,
+        980.893224086357,
+        712.9375,
+        1038.2218754064247
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    },
+    {
+      "segmentId": "441:36:26:15:1",
+      "ayah": {
+        "mushafId": 4,
+        "surahNumber": 36,
+        "ayahNumber": 26,
+        "canonicalKey": "4:36:26"
+      },
+      "lineNumber": 15,
+      "position": 1,
+      "glyphCount": 1,
+      "sourceBBox": [
+        21.0,
+        1711.0,
+        918.0,
+        1811.0
+      ],
+      "imageBBox": [
+        36.8125,
+        980.893224086357,
+        541.375,
+        1038.2218754064247
+      ],
+      "displayBBox": [
+        36.8125,
+        980.893224086357,
+        541.375,
+        1038.2218754064247
+      ],
+      "outsideCanvas": false,
+      "visibleOnImage": true
+    }
+  ]
+}

@@ -288,7 +288,6 @@ export function MushafSecondaryToolbar(props: Props) {
                         onSelect={onAdaaSelect}
                       />
                         {QURAN_ACTIVITY_MODES.has(secondaryMode) &&
-                            secondaryMode !== "listening" &&
                             activeTarteelMode === null && (
                               <MushafSilentTrackingControl
                                 isExpanded={silentControlsOpen}

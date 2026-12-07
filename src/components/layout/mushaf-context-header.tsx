@@ -11,6 +11,8 @@ type Riwaya = {
   latinName?: string | null;
 };
 
+type MushafDisplayMode = "text" | "pages";
+
 function openAccountPanel() {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("irtaki:open-account-panel"));
@@ -155,6 +157,31 @@ export function MushafBarHeader() {
 
   const staticTitle = getStaticCompactTitle(pathname);
 
+  const displayModeStorageKey =
+    riwayaId === null
+      ? null
+      : `irtaki.mushaf.display-mode.v1.${riwayaId}`;
+
+  const [displayMode, setDisplayMode] =
+    useState<MushafDisplayMode>("text");
+
+  useEffect(() => {
+    if (displayModeStorageKey === null) {
+      setDisplayMode("text");
+      return;
+    }
+
+    try {
+      setDisplayMode(
+        window.localStorage.getItem(displayModeStorageKey) === "pages"
+          ? "pages"
+          : "text",
+      );
+    } catch {
+      setDisplayMode("text");
+    }
+  }, [displayModeStorageKey]);
+
   const [resolved, setResolved] = useState<{
     id: number;
     name: string | null;
@@ -269,11 +296,51 @@ export function MushafBarHeader() {
           : null) ??
         "الصفحة الحالية";
 
+  function selectMushafDisplayMode(mode: MushafDisplayMode) {
+    if (riwayaId === null) return;
+
+    setDisplayMode(mode);
+
+    if (displayModeStorageKey !== null) {
+      try {
+        window.localStorage.setItem(displayModeStorageKey, mode);
+      } catch {
+        // Le sélecteur reste utilisable si le stockage est indisponible.
+      }
+    }
+
+    window.dispatchEvent(
+      new CustomEvent("irtaki:mushaf-display-mode-change", {
+        detail: { riwayaId, mode },
+      }),
+    );
+  }
+
   return (
     <div
-      className="flex min-w-0 flex-1 items-center gap-1 md:hidden"
+      className="flex min-w-0 flex-1 items-center gap-1"
       dir="rtl"
     >
+      {isMushaf && (
+        <button
+          type="button"
+          onClick={() => selectMushafDisplayMode("pages")}
+          aria-label="عرض صفحات المصحف"
+          aria-pressed={displayMode === "pages"}
+          className={[
+            "shrink-0 rounded-md border px-1.5 py-1.5",
+            "text-[10px] font-bold leading-none transition",
+            "focus-visible:outline-none focus-visible:ring-2",
+            "focus-visible:ring-[var(--jannah-gold)]",
+            displayMode === "pages"
+              ? "border-[var(--jannah-green)] bg-[var(--jannah-green)] text-white"
+              : "border-[var(--jannah-gold)]/50 bg-white text-[var(--jannah-green)]",
+          ].join(" ")}
+        >
+          صفحات
+        </button>
+      )}
+
       <div className="min-w-0 flex-1 text-center">
         <div className="text-[9px] font-semibold leading-none tracking-[0.15em] text-[var(--jannah-gold)]">
           {isMushaf ? "المصحف" : "الصفحة"}
@@ -286,6 +353,26 @@ export function MushafBarHeader() {
           {pageTitle}
         </div>
       </div>
+
+      {isMushaf && (
+        <button
+          type="button"
+          onClick={() => selectMushafDisplayMode("text")}
+          aria-label="عرض نص المصحف"
+          aria-pressed={displayMode === "text"}
+          className={[
+            "shrink-0 rounded-md border px-1.5 py-1.5",
+            "text-[10px] font-bold leading-none transition",
+            "focus-visible:outline-none focus-visible:ring-2",
+            "focus-visible:ring-[var(--jannah-gold)]",
+            displayMode === "text"
+              ? "border-[var(--jannah-green)] bg-[var(--jannah-green)] text-white"
+              : "border-[var(--jannah-gold)]/50 bg-white text-[var(--jannah-green)]",
+          ].join(" ")}
+        >
+          نص
+        </button>
+      )}
 
       <button
         type="button"
